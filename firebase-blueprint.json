@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "Inquiry": {
+      "title": "Commercial B2B Inquiry (RFQ)",
+      "description": "Submitted commercial inquiry record captured from public RFQ form.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "locale": { "type": "string", "enum": ["en", "ar"] },
+        "fullName": { "type": "string" },
+        "company": { "type": "string" },
+        "businessEmail": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "country": { "type": "string" },
+        "inquiryType": { "type": "string" },
+        "requirements": { "type": "string" },
+        "privacyAccepted": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Quoted", "Won", "Lost"] }
+      },
+      "required": ["reference", "idempotencyKey", "fullName", "company", "businessEmail", "country", "inquiryType", "requirements", "privacyAccepted", "status"]
+    },
+    "Outbox": {
+      "title": "Notification Outbox Entry",
+      "description": "Queued outbound email or ERP sync notification paired with an inquiry.",
+      "type": "object",
+      "properties": {
+        "inquiryId": { "type": "string" },
+        "inquiryReference": { "type": "string" },
+        "channel": { "type": "string", "enum": ["email", "odoo_crm"] },
+        "status": { "type": "string", "enum": ["pending", "delivered", "failed", "disabled"] }
+      },
+      "required": ["inquiryId", "inquiryReference", "channel", "status"]
+    },
+    "Product": {
+      "title": "Frozen Potato Catalog Item",
+      "description": "Bilingual product catalog document with staging/verified approval status.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string" },
+        "cutType": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "approvalStatus": { "type": "string", "enum": ["staging_concept", "verified"] }
+      },
+      "required": ["slug", "cutType", "status", "approvalStatus"]
+    },
+    "SiteSettings": {
+      "title": "Verified Site Settings",
+      "description": "Singleton corporate settings document controlling siteMode and verified contacts.",
+      "type": "object",
+      "properties": {
+        "siteMode": { "type": "string", "enum": ["staging", "production"] },
+        "verifiedEmail": { "type": "string" },
+        "verifiedPhone": { "type": "string" }
+      },
+      "required": ["siteMode"]
+    },
+    "StaffUser": {
+      "title": "Authorized Staff Directory Entry",
+      "description": "Invitation-only RBAC user record for /admin portal.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "editor", "sales"] },
+        "active": { "type": "boolean" }
+      },
+      "required": ["email", "role", "active"]
+    },
+    "AuditLog": {
+      "title": "Immutable Staff Audit Log",
+      "description": "Append-only operational audit trail for staff portal mutations.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "summary": { "type": "string" }
+      },
+      "required": ["actorEmail", "actorRole", "action", "entityType", "entityId", "summary"]
+    }
+  },
+  "firestore": {
+    "/inquiries/{inquiryId}": { "schema": { "$ref": "#/entities/Inquiry" }, "description": "B2B RFQ records" },
+    "/outbox/{outboxId}": { "schema": { "$ref": "#/entities/Outbox" }, "description": "Delivery outbox queue" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Bilingual product catalog" },
+    "/siteSettings/{docId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Verified settings" },
+    "/staffUsers/{staffId}": { "schema": { "$ref": "#/entities/StaffUser" }, "description": "Staff RBAC directory" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit logs" }
+  }
+}

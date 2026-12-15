@@ -1,0 +1,159 @@
+export type Locale = 'en' | 'ar';
+export type SiteMode = 'staging' | 'production';
+export type StaffRole = 'admin' | 'editor' | 'sales';
+export type PublishStatus = 'draft' | 'review' | 'published' | 'archived';
+export type ApprovalStatus = 'staging_concept' | 'verified';
+export type ProductCutType = 'straight-cut' | 'crinkle-cut' | 'wedges' | 'foodservice-pack';
+export type PackagingChannel = 'horeca' | 'retail' | 'export' | 'distribution';
+export type InquiryType =
+  | 'horeca_supply'
+  | 'retail_supply'
+  | 'distribution'
+  | 'export_inquiry'
+  | 'specifications_samples'
+  | 'general_inquiry';
+export type InquiryStatus = 'New' | 'Contacted' | 'Qualified' | 'Quoted' | 'Won' | 'Lost';
+
+export interface BilingualText {
+  en: string;
+  ar: string;
+}
+
+export interface ProductVariant {
+  id: string;
+  code: string;
+  label: BilingualText;
+  channel: PackagingChannel;
+  packConcept: BilingualText;
+  approvalStatus: ApprovalStatus;
+}
+
+export interface ProductItem {
+  id: string;
+  slug: string;
+  family: string;
+  cutType: ProductCutType;
+  status: PublishStatus;
+  approvalStatus: ApprovalStatus;
+  name: BilingualText;
+  summary: BilingualText;
+  description: BilingualText;
+  imageUrl: string;
+  imageAlt: BilingualText;
+  gallery: Array<{ url: string; alt: BilingualText }>;
+  channels: PackagingChannel[];
+  packagingNote: BilingualText;
+  specifications: Array<{ label: BilingualText; value: BilingualText }>;
+  variants: ProductVariant[];
+  updatedAt: string;
+}
+
+export interface ShortlistItem {
+  productId: string;
+  productSlug: string;
+  variantId?: string;
+  quantity: number;
+}
+
+export interface InquiryNote {
+  id: string;
+  authorEmail: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface InquiryRecord {
+  id: string;
+  reference: string;
+  idempotencyKey: string;
+  locale: Locale;
+  fullName: string;
+  company: string;
+  businessEmail: string;
+  phone: string;
+  country: string;
+  inquiryType: InquiryType;
+  estimatedVolume: string;
+  packagingPreference: string;
+  orderFrequency: string;
+  targetDeliveryDate: string;
+  requirements: string;
+  privacyAccepted: boolean;
+  items: ShortlistItem[];
+  status: InquiryStatus;
+  assignedTo: string;
+  notes: InquiryNote[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OutboxRecord {
+  id: string;
+  inquiryId: string;
+  inquiryReference: string;
+  channel: 'email' | 'odoo_crm';
+  status: 'pending' | 'delivered' | 'failed' | 'disabled';
+  attempts: number;
+  lastError: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SiteSettings {
+  siteMode: SiteMode;
+  verifiedEmail: string;
+  verifiedPhone: string;
+  verifiedWhatsapp: string;
+  verifiedAddressEn: string;
+  verifiedAddressAr: string;
+  privateLabelEnabled: boolean;
+  tollProcessingEnabled: boolean;
+  coldStorageEnabled: boolean;
+  careersEnabled: boolean;
+  odooEnabled: boolean;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface StaffUser {
+  id: string;
+  uid: string;
+  email: string;
+  displayName: string;
+  role: StaffRole;
+  active: boolean;
+  invitedBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorEmail: string;
+  actorRole: StaffRole;
+  action: string;
+  entityType: string;
+  entityId: string;
+  summary: string;
+  createdAt: string;
+}
+
+export interface ResourceArticle {
+  slug: string;
+  category: 'guide' | 'update' | 'documentation';
+  approvalStatus: ApprovalStatus;
+  publishedDate: string;
+  title: BilingualText;
+  excerpt: BilingualText;
+  body: { en: string[]; ar: string[] };
+}
+
+export interface AssetManifestItem {
+  id: string;
+  path: string;
+  intendedDimensions: string;
+  altEn: string;
+  altAr: string;
+  source: string;
+  approvalStatus: 'brand_authoritative' | 'staging_concept';
+}

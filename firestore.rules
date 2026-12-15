@@ -1,0 +1,138 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function isBootstrappedOwner() {
+      return isSignedIn() &&
+        request.auth.token.email == 'ievolution0001@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function staffDocId() {
+      return request.auth.token.email.lower().replace('[^a-z0-9]', '_');
+    }
+
+    function hasActiveStaffRole(allowedRoles) {
+      return isSignedIn() && (
+        isBootstrappedOwner() ||
+        (
+          exists(/databases/$(database)/documents/staffUsers/$(staffDocId())) &&
+          get(/databases/$(database)/documents/staffUsers/$(staffDocId())).data.active == true &&
+          get(/databases/$(database)/documents/staffUsers/$(staffDocId())).data.role in allowedRoles
+        )
+      );
+    }
+
+    function isAdmin() {
+      return hasActiveStaffRole(['admin']);
+    }
+
+    function isCatalogEditor() {
+      return hasActiveStaffRole(['admin', 'editor']);
+    }
+
+    function isSalesOrAdmin() {
+      return hasActiveStaffRole(['admin', 'sales']);
+    }
+
+    function isValidPublicInquiry(data) {
+      return data.keys().hasOnly([
+        'reference', 'idempotencyKey', 'locale', 'fullName', 'company',
+        'businessEmail', 'phone', 'country', 'inquiryType', 'estimatedVolume',
+        'packagingPreference', 'orderFrequency', 'targetDeliveryDate',
+        'requirements', 'privacyAccepted', 'items', 'status', 'assignedTo',
+        'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.reference is string && data.reference.size() >= 10 && data.reference.size() <= 40 &&
+      data.idempotencyKey is string && data.idempotencyKey.size() >= 8 && data.idempotencyKey.size() <= 128 &&
+      data.locale in ['en', 'ar'] &&
+      data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+      data.company is string && data.company.size() >= 2 && data.company.size() <= 140 &&
+      data.businessEmail is string && data.businessEmail.size() >= 5 && data.businessEmail.size() <= 160 &&
+      data.phone is string && data.phone.size() <= 40 &&
+      data.country is string && data.country.size() >= 2 && data.country.size() <= 100 &&
+      data.inquiryType in [
+        'horeca_supply', 'retail_supply', 'distribution',
+        'export_inquiry', 'specifications_samples', 'general_inquiry'
+      ] &&
+      data.estimatedVolume is string && data.estimatedVolume.size() <= 160 &&
+      data.packagingPreference is string && data.packagingPreference.size() <= 160 &&
+      data.orderFrequency is string && data.orderFrequency.size() <= 100 &&
+      data.targetDeliveryDate is string && data.targetDeliveryDate.size() <= 40 &&
+      data.requirements is string && data.requirements.size() >= 10 && data.requirements.size() <= 3000 &&
+      data.privacyAccepted == true &&
+      data.items is list && data.items.size() <= 20 &&
+      data.status == 'New' &&
+      data.assignedTo == '' &&
+      data.notes is list && data.notes.size() == 0 &&
+      data.createdAt == request.time &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidPublicOutbox(data) {
+      return data.keys().hasOnly([
+        'inquiryId', 'inquiryReference', 'channel', 'status',
+        'attempts', 'lastError', 'createdAt', 'updatedAt'
+      ]) &&
+      data.inquiryId is string && data.inquiryId.size() >= 8 && data.inquiryId.size() <= 128 &&
+      data.inquiryReference is string && data.inquiryReference.size() >= 10 && data.inquiryReference.size() <= 40 &&
+      data.channel == 'email' &&
+      data.status == 'pending' &&
+      data.attempts == 0 &&
+      data.lastError is string && data.lastError.size() <= 400 &&
+      data.createdAt == request.time &&
+      data.updatedAt == request.time;
+    }
+
+    match /inquiries/{inquiryId} {
+      allow create: if isValidPublicInquiry(request.resource.data);
+      allow read: if isSalesOrAdmin();
+      allow update: if isSalesOrAdmin() &&
+        request.resource.data.reference == resource.data.reference &&
+        request.resource.data.idempotencyKey == resource.data.idempotencyKey &&
+        request.resource.data.status in ['New', 'Contacted', 'Qualified', 'Quoted', 'Won', 'Lost'];
+      allow delete: if false;
+    }
+
+    match /outbox/{outboxId} {
+      allow create: if isValidPublicOutbox(request.resource.data);
+      allow read, update: if isSalesOrAdmin();
+      allow delete: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.status == 'published' || isCatalogEditor();
+      allow create, update: if isCatalogEditor();
+      allow delete: if isAdmin();
+    }
+
+    match /siteSettings/{docId} {
+      allow read: if docId == 'main' || isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /staffUsers/{staffId} {
+      allow read: if isAdmin() || (isSignedIn() && staffId == staffDocId());
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if hasActiveStaffRole(['admin', 'editor', 'sales']) &&
+        request.resource.data.actorEmail is string &&
+        request.resource.data.action is string &&
+        request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { ContactRfqClient } from '@/components/inquiry/ContactRfqClient';
+import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { catalogRepository } from '@/lib/repository';
+import type { Locale } from '@/lib/types';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
+  const dict = getDictionary(locale);
+  return {
+    title: dict.nav.contact,
+    description: dict.rfq.pageSubtitle,
+  };
+}
+
+export default async function ContactPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  if (!isValidLocale(rawLocale)) notFound();
+
+  const locale: Locale = rawLocale;
+  const dict = getDictionary(locale);
+  const settings = await catalogRepository.getSiteSettings();
+
+  return (
+    <div className="bg-[#F3EFF5]/45 min-h-[75vh] py-12 lg:py-16">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="max-w-3xl space-y-3">
+          <span className="text-xs font-semibold text-[#3F7D20]">Tebara Foods — B2B</span>
+          <h1 className="font-editorial text-4xl sm:text-5xl text-[#454955]">
+            {dict.rfq.pageTitle}
+          </h1>
+          <p className="text-base text-[#454955]/80 leading-relaxed">
+            {dict.rfq.pageSubtitle}
+          </p>
+        </div>
+
+        <ContactRfqClient locale={locale} settings={settings} />
+      </div>
+    </div>
+  );
+}

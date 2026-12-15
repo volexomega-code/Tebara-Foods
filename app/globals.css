@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: #454955;
+    background-color: #ffffff;
+  }
+
+  body {
+    font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+    color: #454955;
+    background-color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  html[lang="ar"],
+  [lang="ar"] {
+    font-family: "Neo Sans W23", "Neo Sans Arabic", var(--font-readex), "Segoe UI", Tahoma, sans-serif;
+    letter-spacing: 0 !important;
+  }
+
+  html[lang="ar"] *,
+  [lang="ar"] * {
+    letter-spacing: 0 !important;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-sansita), Georgia, serif;
+  font-weight: 400;
+}
+
+html[lang="ar"] .font-editorial,
+[lang="ar"] .font-editorial {
+  font-family: "Neo Sans W23", "Neo Sans Arabic", var(--font-readex), "Segoe UI", Tahoma, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0 !important;
+}
