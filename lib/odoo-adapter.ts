@@ -20,12 +20,15 @@ export interface OdooSyncResult {
 
 const PRIVATE_IP_PATTERNS = [
   /^localhost$/i,
+  /\.local$/i,
+  /\.internal$/i,
   /^127\./,
   /^10\./,
   /^192\.168\./,
   /^169\.254\./,
   /^0\.0\.0\.0$/,
   /^::1$/,
+  /^\[?::1\]?$/,
   /^172\.(1[6-9]|2\d|3[01])\./,
 ];
 
@@ -46,7 +49,7 @@ export function isAllowedOdooEndpoint(
 
   const hostname = parsed.hostname.toLowerCase();
   if (PRIVATE_IP_PATTERNS.some((rx) => rx.test(hostname))) {
-    return { ok: false, reason: 'Blocked private or loopback host (SSRF protection).' };
+    return { ok: false, reason: 'Blocked private, loopback, or internal host (SSRF protection).' };
   }
 
   const normalizedAllowlist = allowedHosts.map((h) => h.trim().toLowerCase()).filter(Boolean);
@@ -93,6 +96,7 @@ export function mapInquiryToOdooLead(inquiry: InquiryRecord): Record<string, unk
     phone: inquiry.phone || undefined,
     description: [
       `Reference: ${inquiry.reference}`,
+      `IdempotencyKey: ${inquiry.idempotencyKey}`,
       `Country: ${inquiry.country}`,
       `Channel / Type: ${inquiry.inquiryType}`,
       `Volume: ${inquiry.estimatedVolume || 'N/A'}`,
@@ -123,7 +127,7 @@ export async function syncInquiryToOdoo(
       mode: 'test_double',
       externalId: `odoo-dryrun-${inquiry.reference}`,
       payloadPreview: leadPayload,
-      message: 'Dry-run test double validated crm.lead mapping without external ERP writes.',
+      message: 'Dry-run test double validated crm.lead mapping and idempotency key without external ERP writes.',
     };
   }
 
@@ -136,10 +140,50 @@ export async function syncInquiryToOdoo(
     };
   }
 
-  return {
-    synced: false,
-    mode: 'live',
-    payloadPreview: leadPayload,
-    message: 'Live Odoo sync requires verified server-side credentials and production activation.',
-  };
+  const apiKey = process.env.ODOO_API_KEY || '';
+  if (!apiKey || !config.database) {
+    return {
+      synced: false,
+      mode: 'live',
+      payloadPreview: leadPayload,
+      message: 'Live Odoo sync aborted: ODOO_DATABASE or ODOO_API_KEY missing in server environment.',
+    };
+  }
+
+  try {
+    const endpoint = `${config.baseUrl.replace(/\/$/, '')}/json/2/crm.lead/create`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'X-Odoo-Database': config.database,
+        'Idempotency-Key': inquiry.idempotencyKey,
+      },
+      body: JSON.stringify({ vals_list: [leadPayload] }),
+    });
+
+    if (!response.ok) {
+      return {
+        synced: false,
+        mode: 'live',
+        message: `Odoo endpoint returned HTTP ${response.status}.`,
+      };
+    }
+
+    const resultJson = (await response.json()) as { result?: unknown };
+    return {
+      synced: true,
+      mode: 'live',
+      externalId: String(resultJson.result ?? inquiry.reference),
+      payloadPreview: leadPayload,
+      message: 'Synced inquiry lead directly to allowlisted Odoo ERP endpoint.',
+    };
+  } catch (err) {
+    return {
+      synced: false,
+      mode: 'live',
+      message: err instanceof Error ? err.message : 'Network error calling Odoo endpoint.',
+    };
+  }
 }

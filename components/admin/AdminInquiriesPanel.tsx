@@ -3,11 +3,12 @@
 import React, { useMemo, useState } from 'react';
 import { Download, MessageSquarePlus, Search } from 'lucide-react';
 import { exportInquiriesToCsv, INQUIRY_STATUSES } from '@/lib/domain';
-import type { InquiryRecord, InquiryStatus, OutboxRecord } from '@/lib/types';
+import type { InquiryRecord, InquiryStatus, OutboxRecord, SyncJobRecord } from '@/lib/types';
 
 interface AdminInquiriesPanelProps {
   inquiries: InquiryRecord[];
   outbox: OutboxRecord[];
+  syncJobs: SyncJobRecord[];
   canExportCsv: boolean;
   onUpdateInquiry: (
     id: string,
@@ -19,6 +20,7 @@ interface AdminInquiriesPanelProps {
 export function AdminInquiriesPanel({
   inquiries,
   outbox,
+  syncJobs,
   canExportCsv,
   onUpdateInquiry,
   onAddNote,
@@ -57,6 +59,11 @@ export function AdminInquiriesPanel({
   const activeOutbox = useMemo(
     () => (activeInquiry ? outbox.filter((o) => o.inquiryId === activeInquiry.id) : []),
     [outbox, activeInquiry]
+  );
+
+  const activeSyncJobs = useMemo(
+    () => (activeInquiry ? syncJobs.filter((j) => j.inquiryId === activeInquiry.id) : []),
+    [syncJobs, activeInquiry]
   );
 
   const handleExport = () => {
@@ -104,7 +111,7 @@ export function AdminInquiriesPanel({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-5 border border-[#454955]/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white p-5 border border-[#454955]/12 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-1 flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px] max-w-sm">
             <Search className="w-4 h-4 text-[#454955]/50 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -113,7 +120,7 @@ export function AdminInquiriesPanel({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ref, company, buyer, country..."
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#454955]/20 focus:outline-none focus:border-[#3F7D20]"
+              className="w-full pl-9 pr-3 py-2 text-sm border border-[#454955]/20 focus:outline-none focus:border-[#3F7D20]"
             />
           </div>
 
@@ -121,7 +128,7 @@ export function AdminInquiriesPanel({
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter inquiries by status"
-            className="px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white focus:outline-none focus:border-[#3F7D20]"
+            className="px-3 py-2 text-sm border border-[#454955]/20 bg-white focus:outline-none focus:border-[#3F7D20]"
           >
             <option value="ALL">All statuses ({inquiries.length})</option>
             {INQUIRY_STATUSES.map((st) => (
@@ -137,7 +144,7 @@ export function AdminInquiriesPanel({
             type="button"
             onClick={handleExport}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
           >
             <Download className="w-4 h-4 stroke-[2]" />
             <span>Export Safe CSV ({filtered.length})</span>
@@ -146,7 +153,7 @@ export function AdminInquiriesPanel({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#454955]/10 overflow-hidden">
+        <div className="lg:col-span-5 bg-white border border-[#454955]/12 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#454955]/10 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[#454955]">
               B2B Inquiry Queue ({filtered.length})
@@ -177,9 +184,7 @@ export function AdminInquiriesPanel({
                         <span className="text-xs font-mono font-semibold text-[#3F7D20]">
                           {inq.reference}
                         </span>
-                        <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#454955]/10 text-[#454955]">
-                          {inq.status}
-                        </span>
+                        <span className="text-xs font-semibold text-[#454955]">{inq.status}</span>
                       </div>
                       <p className="text-sm font-semibold text-[#454955] mt-1">{inq.company}</p>
                       <p className="text-xs text-[#454955]/75 mt-0.5">
@@ -193,7 +198,7 @@ export function AdminInquiriesPanel({
           )}
         </div>
 
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#454955]/10 p-6">
+        <div className="lg:col-span-7 bg-white border border-[#454955]/12 p-6">
           {!activeInquiry ? (
             <div className="py-12 text-center text-sm text-[#454955]/70">
               Select an inquiry from the queue to review commercial details and update CRM status.
@@ -223,7 +228,7 @@ export function AdminInquiriesPanel({
                     value={activeInquiry.status}
                     disabled={saving}
                     onChange={(e) => handleStatusChange(e.target.value as InquiryStatus)}
-                    className="px-3 py-1.5 text-sm font-semibold rounded-lg border border-[#3F7D20]/40 bg-white text-[#454955]"
+                    className="px-3 py-1.5 text-sm font-semibold border border-[#3F7D20]/40 bg-white text-[#454955]"
                   >
                     {INQUIRY_STATUSES.map((st) => (
                       <option key={st} value={st}>
@@ -235,24 +240,24 @@ export function AdminInquiriesPanel({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                <div className="rounded-xl bg-[#F3EFF5]/70 p-3.5">
+                <div className="bg-[#F3EFF5]/70 p-3.5">
                   <span className="text-xs text-[#454955]/65 block">Destination Market</span>
                   <span className="font-medium text-[#454955]">{activeInquiry.country}</span>
                 </div>
-                <div className="rounded-xl bg-[#F3EFF5]/70 p-3.5">
+                <div className="bg-[#F3EFF5]/70 p-3.5">
                   <span className="text-xs text-[#454955]/65 block">Inquiry Type</span>
                   <span className="font-medium text-[#454955]">
                     {activeInquiry.inquiryType.replace(/_/g, ' ')}
                   </span>
                 </div>
-                <div className="rounded-xl bg-[#F3EFF5]/70 p-3.5">
+                <div className="bg-[#F3EFF5]/70 p-3.5">
                   <span className="text-xs text-[#454955]/65 block">Estimated Volume</span>
                   <span className="font-medium text-[#454955]">
                     {activeInquiry.estimatedVolume || 'Not specified'}
                   </span>
                 </div>
-                <div className="rounded-xl bg-[#F3EFF5]/70 p-3.5">
-                  <span className="text-xs text-[#454955]/65 block">Packaging & Frequency</span>
+                <div className="bg-[#F3EFF5]/70 p-3.5">
+                  <span className="text-xs text-[#454955]/65 block">Packaging &amp; Frequency</span>
                   <span className="font-medium text-[#454955]">
                     {[activeInquiry.packagingPreference, activeInquiry.orderFrequency]
                       .filter(Boolean)
@@ -265,7 +270,7 @@ export function AdminInquiriesPanel({
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-[#454955]/65">
                   Commercial Requirements
                 </h4>
-                <p className="text-sm text-[#454955] bg-[#F3EFF5]/50 rounded-xl p-4 leading-relaxed whitespace-pre-wrap">
+                <p className="text-sm text-[#454955] bg-[#F3EFF5]/50 p-4 leading-relaxed whitespace-pre-wrap">
                   {activeInquiry.requirements}
                 </p>
               </div>
@@ -279,7 +284,7 @@ export function AdminInquiriesPanel({
                     {activeInquiry.items.map((item, idx) => (
                       <span
                         key={`${item.productId}-${idx}`}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-[#72B01D]/15 text-[#3F7D20] font-medium"
+                        className="text-xs px-3 py-1.5 bg-[#72B01D]/15 text-[#3F7D20] font-medium"
                       >
                         {item.productSlug} × {item.quantity}
                       </span>
@@ -299,14 +304,14 @@ export function AdminInquiriesPanel({
                     value={assigneeDraft || activeInquiry.assignedTo || ''}
                     onChange={(e) => setAssigneeDraft(e.target.value)}
                     placeholder="sales@tebarafoods.com"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 focus:outline-none focus:border-[#3F7D20]"
+                    className="w-full px-3 py-2 text-sm border border-[#454955]/20 focus:outline-none focus:border-[#3F7D20]"
                   />
                 </div>
                 <button
                   type="button"
                   disabled={saving}
                   onClick={handleAssignSave}
-                  className="px-4 py-2 rounded-lg border border-[#3F7D20] text-[#3F7D20] hover:bg-[#3F7D20]/5 text-sm font-semibold transition-colors"
+                  className="px-5 py-2 rounded-full border border-[#3F7D20] text-[#3F7D20] hover:bg-[#F3EFF5] text-sm font-semibold transition-colors"
                 >
                   Save Owner
                 </button>
@@ -314,23 +319,28 @@ export function AdminInquiriesPanel({
 
               <div className="space-y-3 pt-2 border-t border-[#454955]/10">
                 <h4 className="text-xs font-semibold uppercase tracking-wide text-[#454955]/65">
-                  Delivery Outbox Status
+                  Delivery Outbox &amp; Odoo Sync Jobs
                 </h4>
-                {activeOutbox.length === 0 ? (
-                  <p className="text-xs text-[#454955]/65">No outbox delivery records attached.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {activeOutbox.map((rec) => (
-                      <div
-                        key={rec.id}
-                        className="text-xs rounded-lg border border-[#454955]/15 px-3 py-2 flex items-center justify-between"
-                      >
-                        <span className="font-medium text-[#454955]">{rec.channel}</span>
-                        <span className="font-semibold text-[#3F7D20]">{rec.status}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {activeOutbox.map((rec) => (
+                    <div
+                      key={rec.id}
+                      className="border border-[#454955]/15 px-3 py-2 flex items-center justify-between"
+                    >
+                      <span className="font-medium text-[#454955]">Outbox · {rec.channel}</span>
+                      <span className="font-semibold text-[#3F7D20]">{rec.status}</span>
+                    </div>
+                  ))}
+                  {activeSyncJobs.map((job) => (
+                    <div
+                      key={job.id}
+                      className="border border-[#454955]/15 px-3 py-2 flex items-center justify-between"
+                    >
+                      <span className="font-medium text-[#454955]">Sync · {job.target}</span>
+                      <span className="font-semibold text-[#3F7D20]">{job.status}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="space-y-3 pt-2 border-t border-[#454955]/10">
@@ -340,7 +350,7 @@ export function AdminInquiriesPanel({
                 {activeInquiry.notes.length > 0 && (
                   <ul className="space-y-2">
                     {activeInquiry.notes.map((n) => (
-                      <li key={n.id} className="rounded-xl bg-[#F3EFF5]/60 p-3 text-xs space-y-1">
+                      <li key={n.id} className="bg-[#F3EFF5]/60 p-3 text-xs space-y-1">
                         <div className="flex items-center justify-between text-[#454955]/65">
                           <span className="font-semibold text-[#454955]">{n.authorEmail}</span>
                           <span>{n.createdAt.slice(0, 16).replace('T', ' ')}</span>
@@ -357,12 +367,12 @@ export function AdminInquiriesPanel({
                     value={noteDraft}
                     onChange={(e) => setNoteDraft(e.target.value)}
                     placeholder="Add commercial follow-up note..."
-                    className="flex-1 px-3 py-2 text-sm rounded-lg border border-[#454955]/20 focus:outline-none focus:border-[#3F7D20]"
+                    className="flex-1 px-3 py-2 text-sm border border-[#454955]/20 focus:outline-none focus:border-[#3F7D20]"
                   />
                   <button
                     type="submit"
                     disabled={saving || !noteDraft.trim()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-50 text-white text-sm font-semibold transition-colors"
                   >
                     <MessageSquarePlus className="w-4 h-4 stroke-[2]" />
                     <span>Add Note</span>

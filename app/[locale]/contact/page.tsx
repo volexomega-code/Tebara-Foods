@@ -29,11 +29,14 @@ export default async function ContactPage({
 
   const locale: Locale = rawLocale;
   const dict = getDictionary(locale);
-  const settings = await catalogRepository.getSiteSettings();
+  const [settings, products] = await Promise.all([
+    catalogRepository.getSiteSettings(),
+    catalogRepository.listPublicProducts(),
+  ]);
 
   return (
-    <div className="bg-[#F3EFF5]/45 min-h-[75vh] py-12 lg:py-16">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="bg-[#F3EFF5] min-h-[75vh] py-14 lg:py-20">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-10">
         <div className="max-w-3xl space-y-3">
           <span className="text-xs font-semibold text-[#3F7D20]">Tebara Foods — B2B</span>
           <h1 className="font-editorial text-4xl sm:text-5xl text-[#454955]">
@@ -44,7 +47,7 @@ export default async function ContactPage({
           </p>
         </div>
 
-        <ContactRfqClient locale={locale} settings={settings} />
+        <ContactRfqClient locale={locale} settings={settings} products={products} />
       </div>
     </div>
   );

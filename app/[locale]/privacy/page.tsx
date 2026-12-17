@@ -25,10 +25,10 @@ export default async function PrivacyPage({
   const isRtl = rawLocale === 'ar';
 
   return (
-    <div className="bg-[#F3EFF5]/45 py-12 lg:py-16">
+    <div className="bg-[#F3EFF5] py-14 lg:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <article className="bg-white rounded-2xl p-7 sm:p-10 border border-[#454955]/10 space-y-6">
-          <div className="rounded-lg bg-[#F3EFF5] border border-[#454955]/15 px-4 py-3 text-xs text-[#454955]">
+        <article className="bg-white p-8 sm:p-12 border-t border-b border-[#454955]/15 space-y-6">
+          <div className="bg-[#F3EFF5] border-s-2 border-[#3F7D20] px-4 py-3 text-xs text-[#454955]">
             {isRtl
               ? 'مسودة ما قبل الإطلاق: تخضع هذه الوثيقة للمراجعة والاعتماد القانوني الرسمي من إدارة Tebara Foods قبل النشر الإنتاجي.'
               : 'Pre-Production Legal Draft: Subject to formal legal review and sign-off by Tebara Foods management prior to production launch.'}

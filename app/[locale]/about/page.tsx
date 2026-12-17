@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle2, Leaf, Sprout } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Leaf, Sprout } from 'lucide-react';
 import { GreenWaveDivider } from '@/components/brand/GreenWaveDivider';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
@@ -68,15 +68,15 @@ export default async function AboutPage({
 
   return (
     <div>
-      <section className="bg-white pt-12 pb-16 lg:pt-16 lg:pb-20">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <section className="bg-white pt-14 pb-16 lg:pt-20 lg:pb-24">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
                 <Leaf className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
                 <span>{isRtl ? 'عن Tebara Foods' : 'About Tebara Foods'}</span>
               </div>
-              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.1] text-[#454955]">
+              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[60px] leading-[1.06] text-[#454955]">
                 {isRtl
                   ? 'علامة غذائية بروح زراعية أصيلة ومعايير تجارية دولية'
                   : 'An agricultural food brand built for modern commercial standards'}
@@ -89,14 +89,14 @@ export default async function AboutPage({
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   href={`/${locale}/products`}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#3F7D20] hover:bg-[#34691a] text-white text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
                 >
                   <span>{dict.home.exploreProducts}</span>
                   <ArrowIcon className="w-4 h-4 stroke-[2]" />
                 </Link>
                 <Link
-                  href={`/${locale}/contact`}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border-2 border-[#3F7D20] text-[#3F7D20] hover:bg-[#3F7D20]/5 text-sm font-semibold transition-colors"
+                  href={`/${locale}/contact#rfq-form`}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#3F7D20] text-[#3F7D20] hover:bg-[#F3EFF5] text-sm font-semibold transition-colors"
                 >
                   <span>{dict.nav.startInquiry}</span>
                 </Link>
@@ -104,7 +104,7 @@ export default async function AboutPage({
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden shadow-lg border border-[#454955]/10 bg-[#F3EFF5]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F3EFF5]">
                 <Image
                   src="/images/sourcing-potato-harvest.jpg"
                   alt={
@@ -126,26 +126,22 @@ export default async function AboutPage({
 
       <GreenWaveDivider fillBottom="#F3EFF5" accentTone="apple" />
 
-      <section className="bg-[#F3EFF5] py-16 lg:py-20">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-10">
+      <section className="bg-[#F3EFF5] py-16 lg:py-24">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
           <div className="max-w-2xl space-y-3">
             <span className="text-xs font-semibold text-[#3F7D20]">
               {isRtl ? 'ركائز العلامة التجارية' : 'Brand Principles'}
             </span>
-            <h2 className="font-editorial text-3xl sm:text-4xl text-[#454955]">
+            <h2 className="font-editorial text-3xl sm:text-5xl text-[#454955]">
               {isRtl
                 ? 'ما يميز منهجية العمل في Tebara Foods'
                 : 'How Tebara Foods approaches commercial supply'}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[#454955]/15 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#454955]/15">
             {pillars.map((pillar) => (
-              <div
-                key={pillar.title}
-                className="bg-white rounded-2xl p-6 border border-[#454955]/10 space-y-3"
-              >
-                <CheckCircle2 className="w-6 h-6 text-[#3F7D20] stroke-[1.75]" />
+              <div key={pillar.title} className="py-8 md:px-8 first:md:ps-0 last:md:pe-0 space-y-3">
                 <h3 className="font-editorial text-2xl text-[#454955]">{pillar.title}</h3>
                 <p className="text-sm text-[#454955]/80 leading-relaxed">{pillar.body}</p>
               </div>
@@ -154,14 +150,14 @@ export default async function AboutPage({
         </div>
       </section>
 
-      <section id="sourcing" className="bg-white py-16 lg:py-20 scroll-mt-24">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-10">
+      <section id="sourcing" className="bg-white py-16 lg:py-24 scroll-mt-24">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
               <Sprout className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
               <span>{dict.home.sourcingEyebrow}</span>
             </div>
-            <h2 className="font-editorial text-3xl sm:text-4xl text-[#454955]">
+            <h2 className="font-editorial text-3xl sm:text-5xl text-[#454955]">
               {dict.home.sourcingTitle}
             </h2>
             <p className="text-base text-[#454955]/80 leading-relaxed">
@@ -169,13 +165,18 @@ export default async function AboutPage({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#454955]/15">
             {dict.home.sourcingSteps.map((step) => (
               <div
                 key={step.step}
-                className="rounded-2xl bg-[#F3EFF5] p-6 border border-[#454955]/10 space-y-3"
+                className="pt-6 pb-4 pe-6 border-b lg:border-b-0 border-[#454955]/10 space-y-2.5"
               >
-                <span className="inline-block text-sm font-bold text-[#3F7D20]">{step.step}</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#72B01D]" />
+                  <span className="text-xs font-bold tracking-wider text-[#3F7D20]">
+                    {step.step}
+                  </span>
+                </div>
                 <h3 className="font-editorial text-2xl text-[#454955]">{step.title}</h3>
                 <p className="text-sm text-[#454955]/80 leading-relaxed">{step.desc}</p>
               </div>

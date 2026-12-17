@@ -9,6 +9,7 @@ import {
   localizePath,
   rfqSubmissionSchema,
   sanitizeShortlist,
+  toStaffDocId,
 } from './domain.ts';
 import { isAllowedOdooEndpoint, syncInquiryToOdoo } from './odoo-adapter.ts';
 import { SEED_PRODUCTS } from './seed-data.ts';
@@ -65,9 +66,12 @@ test('CSV export neutralizes spreadsheet formula injection', () => {
   assert.equal(escapeCsvCell('+123'), "'+123");
   assert.equal(escapeCsvCell('@SUM(A1:A2)'), "'@SUM(A1:A2)");
 
+  const ref = generateRfqReference(new Date('2026-02-01T00:00:00Z'), 'ABCD00');
+  assert.match(ref, /^TEB-RFQ-20260201-[A-F0-9]{6}$/);
+
   const sample: InquiryRecord = {
     id: 'inq1',
-    reference: generateRfqReference(new Date('2026-02-01T00:00:00Z'), 'ABCD'),
+    reference: ref,
     idempotencyKey: 'idem_12345678',
     locale: 'en',
     fullName: '=HYPERLINK("http://evil")',
@@ -90,9 +94,13 @@ test('CSV export neutralizes spreadsheet formula injection', () => {
     updatedAt: '2026-02-01T00:00:00.000Z',
   };
   const csv = exportInquiriesToCsv([sample]);
-  assert.ok(csv.includes('TEB-RFQ-20260201-ABCD'));
+  assert.ok(csv.includes('TEB-RFQ-20260201-ABCD00'));
   assert.ok(csv.includes('"\'=HYPERLINK(""http://evil"")"'));
   assert.ok(csv.includes('"Safe, Co."'));
+});
+
+test('toStaffDocId normalizes staff email addresses deterministically', () => {
+  assert.equal(toStaffDocId('Ops.Lead+Egypt@TebaraFoods.com'), 'ops_lead_egypt_tebarafoods_com');
 });
 
 test('RBAC role permissions enforce least privilege', () => {
@@ -115,7 +123,7 @@ test('Odoo host allowlist blocks SSRF private/loopback/HTTP targets', () => {
 test('Odoo adapter stays disabled by default and syncs cleanly with test double', async () => {
   const sample: InquiryRecord = {
     id: 'inq2',
-    reference: 'TEB-RFQ-20260201-1234',
+    reference: 'TEB-RFQ-20260201-123400',
     idempotencyKey: 'idem_12345678',
     locale: 'en',
     fullName: 'Buyer',

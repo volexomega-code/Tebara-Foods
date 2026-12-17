@@ -58,12 +58,12 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <div className="bg-[#F3EFF5]/45 min-h-[70vh] py-12 lg:py-16">
+    <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
       />
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <ProductDetailClient
           locale={locale}
           product={product}

@@ -37,17 +37,17 @@ export default async function ResourceDetailPage({
   if (!article) notFound();
 
   return (
-    <div className="bg-[#F3EFF5]/45 min-h-[70vh] py-12 lg:py-16">
+    <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
         <Link
           href={`/${locale}/resources`}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#3F7D20] hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#3F7D20] hover:underline"
         >
           <BackArrow className="w-4 h-4 stroke-[1.75]" />
           <span>{isRtl ? 'العودة إلى المصادر' : 'Back to resources'}</span>
         </Link>
 
-        <article className="bg-white rounded-2xl p-7 sm:p-10 border border-[#454955]/10 space-y-6">
+        <article className="bg-white p-8 sm:p-12 border-t border-b border-[#454955]/15 space-y-6">
           <div className="flex items-center justify-between text-xs text-[#454955]/65">
             <span className="font-semibold text-[#3F7D20] uppercase">{article.category}</span>
             <span>{article.publishedDate}</span>
@@ -64,15 +64,15 @@ export default async function ResourceDetailPage({
             ))}
           </div>
 
-          <div className="pt-4 border-t border-[#454955]/10 flex flex-wrap items-center justify-between gap-4">
-            <span className="text-xs text-[#454955]/65">
+          <div className="pt-6 border-t border-[#454955]/12 flex flex-wrap items-center justify-between gap-4">
+            <span className="text-xs text-[#454955]/70">
               {isRtl
                 ? 'هل تحتاج إلى بطاقة مواصفات معتمدة لمنتج محدد؟'
                 : 'Need an official specification sheet for a specific SKU?'}
             </span>
             <Link
-              href={`/${locale}/contact`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3F7D20] hover:bg-[#34691a] text-white text-sm font-semibold transition-colors"
+              href={`/${locale}/contact#rfq-form`}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
             >
               <span>{dict.nav.startInquiry}</span>
             </Link>

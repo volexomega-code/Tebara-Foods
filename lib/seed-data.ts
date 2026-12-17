@@ -30,18 +30,45 @@ export const ASSET_MANIFEST: AssetManifestItem[] = [
     approvalStatus: 'brand_authoritative',
   },
   {
-    id: 'asset-hero-fries-field',
-    path: '/images/hero-fries-field.jpg',
-    intendedDimensions: '1600x900 (16:9 editorial hero)',
-    altEn: 'Crispy golden straight-cut French fries in a ceramic bowl overlooking sunlit green potato fields',
-    altAr: 'بطاطس مقلية ذهبية مقرمشة في وعاء خزفي تطل على حقول بطاطس خضراء مشمسة',
-    source: 'Staging editorial visual generated per brand art direction',
+    id: 'asset-v4-hero-composition',
+    path: '/images/v4-hero-composition.jpg',
+    intendedDimensions: '1600x900 (16:9 full-bleed cinematic hero)',
+    altEn: 'Crispy golden straight-cut French fries beside forest-green packaging overlooking Egyptian potato fields',
+    altAr: 'بطاطس مقلية ذهبية مقرمشة بجانب عبوة خضراء تطل على حقول البطاطس المصرية',
+    source: 'V4 bespoke editorial photography (staging concept)',
+    approvalStatus: 'staging_concept',
+  },
+  {
+    id: 'asset-v4-packaging-collection',
+    path: '/images/v4-packaging-collection.jpg',
+    intendedDimensions: '1600x900 (16:9 retail & bulk packaging studio lineup)',
+    altEn: 'Forest green, apple green, and transparent foodservice frozen potato packaging lineup',
+    altAr: 'مجموعة عبوات التجزئة الخضراء وكيس الهوريكا الشفاف للبطاطس المجمدة',
+    source: 'V4 bespoke packaging photography (staging concept)',
+    approvalStatus: 'staging_concept',
+  },
+  {
+    id: 'asset-v4-horeca-kitchen',
+    path: '/images/v4-horeca-kitchen.jpg',
+    intendedDimensions: '1600x900 (16:9 commercial kitchen pass)',
+    altEn: 'Chef plating golden French fries and potato wedges on a stainless commercial kitchen pass',
+    altAr: 'شيف يقدم البطاطس المقلية والودجز الذهبية في مطبخ تجاري احترافي',
+    source: 'V4 bespoke culinary foodservice photography (staging concept)',
+    approvalStatus: 'staging_concept',
+  },
+  {
+    id: 'asset-v4-iqf-sorting',
+    path: '/images/v4-iqf-sorting.jpg',
+    intendedDimensions: '1600x900 (16:9 IQF sorting & stainless cold-chain belt)',
+    altEn: 'Uniform potato strips moving along a stainless steel individual quick freezing conveyor line',
+    altAr: 'شرائح بطاطس متجانسة على خط التجميد السريع الفردي المصنوع من الفولاذ المقاوم للصدأ',
+    source: 'V4 bespoke industrial processing photography (staging concept)',
     approvalStatus: 'staging_concept',
   },
   {
     id: 'asset-straight-cut',
     path: '/images/product-straight-cut.jpg',
-    intendedDimensions: '1200x900 (4:3 catalog card)',
+    intendedDimensions: '1200x900 (4:3 catalog visual)',
     altEn: 'Golden straight-cut frozen potato fries served on a light ceramic plate',
     altAr: 'بطاطس أصابع مستقيمة ذهبية مقرمشة على طبق خزفي فاتح',
     source: 'Staging concept visual — replace with approved commercial photography',
@@ -50,7 +77,7 @@ export const ASSET_MANIFEST: AssetManifestItem[] = [
   {
     id: 'asset-crinkle-cut',
     path: '/images/product-crinkle-cut.jpg',
-    intendedDimensions: '1200x900 (4:3 catalog card)',
+    intendedDimensions: '1200x900 (4:3 catalog visual)',
     altEn: 'Crispy ridged crinkle-cut French fries plated on neutral stone',
     altAr: 'بطاطس مموجة ذهبية مقرمشة على طبق خزفي طبيعي',
     source: 'Staging concept visual — replace with approved commercial photography',
@@ -59,7 +86,7 @@ export const ASSET_MANIFEST: AssetManifestItem[] = [
   {
     id: 'asset-potato-wedges',
     path: '/images/product-potato-wedges.jpg',
-    intendedDimensions: '1200x900 (4:3 catalog card)',
+    intendedDimensions: '1200x900 (4:3 catalog visual)',
     altEn: 'Golden skin-on potato wedges with light herbs on stoneware',
     altAr: 'بطاطس ودجز ذهبية بقشرتها مع أعشاب خفيفة على طبق خزفي',
     source: 'Staging concept visual — replace with approved commercial photography',
@@ -116,10 +143,10 @@ export const SEED_PRODUCTS: ProductItem[] = [
         },
       },
       {
-        url: '/images/product-horeca-pack.jpg',
+        url: '/images/v4-packaging-collection.jpg',
         alt: {
-          en: 'Transparent foodservice packaging concept',
-          ar: 'نموذج تغليف شفاف لقطاع الهوريكا',
+          en: 'Retail and bulk packaging collection concept',
+          ar: 'تشكيلة عبوات التجزئة والهوريكا — نموذج تجريبي',
         },
       },
     ],
@@ -201,6 +228,13 @@ export const SEED_PRODUCTS: ProductItem[] = [
           ar: 'تقديم بطاطس مموجة — نموذج تجريبي',
         },
       },
+      {
+        url: '/images/v4-packaging-collection.jpg',
+        alt: {
+          en: 'Retail frozen pouch lineup concept',
+          ar: 'تشكيلة عبوات التجزئة — نموذج تجريبي',
+        },
+      },
     ],
     channels: ['horeca', 'retail', 'distribution', 'export'],
     packagingNote: {
@@ -280,6 +314,13 @@ export const SEED_PRODUCTS: ProductItem[] = [
           ar: 'تقديم بطاطس ودجز — نموذج تجريبي',
         },
       },
+      {
+        url: '/images/v4-horeca-kitchen.jpg',
+        alt: {
+          en: 'HoReCa kitchen service presentation concept',
+          ar: 'تقديم بطاطس ودجز في مطبخ الضيافة — نموذج تجريبي',
+        },
+      },
     ],
     channels: ['horeca', 'retail', 'export'],
     packagingNote: {
@@ -357,6 +398,13 @@ export const SEED_PRODUCTS: ProductItem[] = [
         alt: {
           en: 'Transparent HoReCa pack concept on stainless prep counter',
           ar: 'نموذج عبوة الهوريكا الشفافة في مطبخ تجهيز تجاري',
+        },
+      },
+      {
+        url: '/images/v4-packaging-collection.jpg',
+        alt: {
+          en: 'Foodservice and retail pouch packaging collection concept',
+          ar: 'مجموعة عبوات الجملة والتجزئة — نموذج تجريبي',
         },
       },
     ],

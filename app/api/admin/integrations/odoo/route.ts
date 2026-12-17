@@ -1,12 +1,28 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerOdooConfig, isAllowedOdooEndpoint, syncInquiryToOdoo } from '@/lib/odoo-adapter';
-import type { InquiryRecord } from '@/lib/types';
+import { commitWrites, getDocument, listCollection } from '@/lib/firestore-rest';
+import { requireStaffCapability } from '@/lib/server-auth';
+import type { InquiryRecord, SyncJobRecord } from '@/lib/types';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const authz = await requireStaffCapability(req, 'manage_integrations');
+  if (!authz.ok) return authz.response;
+
   const config = getServerOdooConfig();
   const endpointCheck = config.baseUrl
     ? isAllowedOdooEndpoint(config.baseUrl, config.allowedHosts)
     : { ok: false, reason: 'No Odoo base URL configured (expected while disabled).' };
+
+  let syncJobs: SyncJobRecord[] = [];
+  try {
+    syncJobs = await listCollection<SyncJobRecord>('syncJobs', {
+      pageSize: 30,
+      bearerToken: authz.user.idToken,
+    });
+  } catch {
+    syncJobs = [];
+  }
 
   return NextResponse.json({
     enabled: config.enabled,
@@ -25,15 +41,81 @@ export async function GET() {
       !config.baseUrl ? 'Confirm production Odoo instance URL and add host to ODOO_ALLOWED_HOSTS.' : null,
       !config.apiKeyPresent ? 'Provision least-privilege crm.lead API key in server-only ODOO_API_KEY.' : null,
     ].filter(Boolean),
+    syncJobs,
   });
 }
 
 export async function POST(req: NextRequest) {
-  let body: { action?: string } = {};
+  const authz = await requireStaffCapability(req, 'manage_integrations');
+  if (!authz.ok) return authz.response;
+
+  let body: { action?: string; jobId?: string } = {};
   try {
-    body = (await req.json()) as { action?: string };
+    body = (await req.json()) as { action?: string; jobId?: string };
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
+  }
+
+  if (body.action === 'run_job' && body.jobId) {
+    const cleanJobId = body.jobId.trim();
+    if (!/^[a-zA-Z0-9_-]{4,128}$/.test(cleanJobId)) {
+      return NextResponse.json({ error: 'Invalid sync job ID.' }, { status: 400 });
+    }
+    const job = await getDocument<SyncJobRecord>(`syncJobs/${cleanJobId}`, authz.user.idToken);
+    if (!job) {
+      return NextResponse.json({ error: 'Sync job not found.' }, { status: 404 });
+    }
+    const inquiry = await getDocument<InquiryRecord>(
+      `inquiries/${job.inquiryId}`,
+      authz.user.idToken
+    );
+    if (!inquiry) {
+      return NextResponse.json({ error: 'Coupled inquiry record not found.' }, { status: 404 });
+    }
+
+    const result = await syncInquiryToOdoo(inquiry, getServerOdooConfig());
+    const nextStatus =
+      result.mode === 'disabled'
+        ? 'disabled'
+        : result.mode === 'test_double' && result.synced
+        ? 'test_double_synced'
+        : result.synced
+        ? 'synced'
+        : 'failed';
+
+    const logId = `aud_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    await commitWrites(
+      [
+        {
+          docPath: `syncJobs/${cleanJobId}`,
+          existsPrecondition: true,
+          data: {
+            status: nextStatus,
+            externalId: (result.externalId ?? '').slice(0, 128),
+            attempts: (job.attempts ?? 0) + 1,
+            lastMessage: result.message.slice(0, 400),
+          },
+          updateMaskFields: ['status', 'externalId', 'attempts', 'lastMessage', 'updatedAt'],
+          serverTimestampFields: ['updatedAt'],
+        },
+        {
+          docPath: `auditLogs/${logId}`,
+          existsPrecondition: false,
+          data: {
+            actorEmail: authz.user.email,
+            actorRole: authz.role,
+            action: 'ODOO_SYNC_JOB_EXECUTED',
+            entityType: 'syncJob',
+            entityId: cleanJobId,
+            summary: `Executed Odoo sync job for ${inquiry.reference} -> ${nextStatus}`,
+          },
+          serverTimestampFields: ['createdAt'],
+        },
+      ],
+      authz.user.idToken
+    );
+
+    return NextResponse.json({ ok: true, status: nextStatus, result });
   }
 
   if (body.action !== 'dry_run_test_double') {
@@ -45,7 +127,7 @@ export async function POST(req: NextRequest) {
 
   const sampleInquiry: InquiryRecord = {
     id: 'dry_run_sample',
-    reference: 'TEB-RFQ-20260101-TEST',
+    reference: 'TEB-RFQ-20260101-TEST01',
     idempotencyKey: 'dry-run-idem-0001',
     locale: 'en',
     fullName: 'Dry Run Test Buyer',
@@ -73,6 +155,26 @@ export async function POST(req: NextRequest) {
     enabled: true,
     mode: 'test_double',
   });
+
+  const logId = `aud_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+  await commitWrites(
+    [
+      {
+        docPath: `auditLogs/${logId}`,
+        existsPrecondition: false,
+        data: {
+          actorEmail: authz.user.email,
+          actorRole: authz.role,
+          action: 'ODOO_DRY_RUN_TESTED',
+          entityType: 'integration',
+          entityId: 'odoo_crm',
+          summary: `Executed Odoo test-double payload validation (${result.externalId ?? 'preview'})`,
+        },
+        serverTimestampFields: ['createdAt'],
+      },
+    ],
+    authz.user.idToken
+  );
 
   return NextResponse.json({ ok: true, result });
 }

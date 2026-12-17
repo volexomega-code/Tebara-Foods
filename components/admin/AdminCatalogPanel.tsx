@@ -79,12 +79,13 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
     const next = exists
       ? editing.channels.filter((c) => c !== ch)
       : [...editing.channels, ch];
+    if (next.length === 0) return;
     setEditing({ ...editing, channels: next });
   };
 
   return (
     <div className="space-y-8">
-      <div className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-5">
+      <div className="bg-white border border-[#454955]/12 p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-editorial text-2xl text-[#454955]">
@@ -97,7 +98,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
           <button
             type="button"
             onClick={startNewProduct}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] text-white text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
           >
             <PlusCircle className="w-4 h-4 stroke-[2]" />
             <span>New Product Entry</span>
@@ -107,7 +108,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
         {editing && (
           <form
             onSubmit={handleSave}
-            className="rounded-2xl bg-[#F3EFF5]/70 border border-[#3F7D20]/25 p-5 space-y-4"
+            className="bg-[#F3EFF5]/70 border border-[#3F7D20]/25 p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#454955]">
@@ -122,7 +123,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div>
                 <label className="text-xs font-medium text-[#454955]/75 block mb-1">Slug</label>
                 <input
@@ -130,7 +131,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   required
                   value={editing.slug}
                   onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 />
               </div>
               <div>
@@ -140,7 +141,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, cutType: e.target.value as ProductCutType })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 >
                   {CUT_TYPES.map((c) => (
                     <option key={c} value={c}>
@@ -158,7 +159,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, status: e.target.value as PublishStatus })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 >
                   <option value="draft">draft</option>
                   <option value="review">review</option>
@@ -178,10 +179,26 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       approvalStatus: e.target.value as ApprovalStatus,
                     })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 >
                   <option value="staging_concept">staging_concept</option>
                   <option value="verified">verified</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#454955]/75 block mb-1">
+                  Primary Visual
+                </label>
+                <select
+                  value={editing.imageUrl}
+                  onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                >
+                  {ASSET_MANIFEST.filter((a) => a.path.startsWith('/images/')).map((asset) => (
+                    <option key={asset.id} value={asset.path}>
+                      {asset.path.replace('/images/', '')}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -198,7 +215,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, name: { ...editing.name, en: e.target.value } })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 />
               </div>
               <div>
@@ -213,7 +230,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, name: { ...editing.name, ar: e.target.value } })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 />
               </div>
               <div>
@@ -229,7 +246,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       summary: { ...editing.summary, en: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 />
               </div>
               <div>
@@ -246,7 +263,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       summary: { ...editing.summary, ar: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
                 />
               </div>
             </div>
@@ -273,10 +290,10 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] disabled:opacity-50 text-white text-sm font-semibold"
+                className="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-50 text-white text-sm font-semibold"
               >
                 <Save className="w-4 h-4 stroke-[2]" />
-                <span>{saving ? 'Saving...' : 'Save to Firestore'}</span>
+                <span>{saving ? 'Saving...' : 'Save via RBAC API'}</span>
               </button>
             </div>
           </form>
@@ -303,21 +320,9 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                     </div>
                   </td>
                   <td className="py-3 pr-4 text-xs text-[#454955]/80">{prod.cutType}</td>
-                  <td className="py-3 pr-4">
-                    <span className="text-xs font-medium px-2 py-0.5 rounded bg-[#F3EFF5] text-[#454955]">
-                      {prod.status}
-                    </span>
-                  </td>
-                  <td className="py-3 pr-4">
-                    <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded ${
-                        prod.approvalStatus === 'verified'
-                          ? 'bg-[#72B01D]/20 text-[#3F7D20]'
-                          : 'bg-[#454955]/10 text-[#454955]'
-                      }`}
-                    >
-                      {prod.approvalStatus}
-                    </span>
+                  <td className="py-3 pr-4 text-xs font-medium text-[#454955]">{prod.status}</td>
+                  <td className="py-3 pr-4 text-xs font-semibold text-[#3F7D20]">
+                    {prod.approvalStatus}
                   </td>
                   <td className="py-3 text-right">
                     <button
@@ -335,11 +340,11 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-4">
+      <div className="bg-white border border-[#454955]/12 p-6 space-y-4">
         <div className="flex items-center gap-2">
           <ImageIcon className="w-5 h-5 text-[#3F7D20] stroke-[1.75]" />
           <h2 className="font-editorial text-2xl text-[#454955]">
-            Media & Asset Approval Manifest ({ASSET_MANIFEST.length})
+            Media &amp; Asset Approval Manifest ({ASSET_MANIFEST.length})
           </h2>
         </div>
         <div className="overflow-x-auto">

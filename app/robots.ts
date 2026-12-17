@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { getActiveSiteMode } from '@/lib/repository';
+import { catalogRepository } from '@/lib/repository';
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
   const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
-  const isProduction = getActiveSiteMode() === 'production';
+  const settings = await catalogRepository.getSiteSettings();
+  const isProduction = settings.siteMode === 'production';
 
   if (!isProduction) {
     return {

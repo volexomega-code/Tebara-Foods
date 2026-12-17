@@ -13,6 +13,7 @@ export type InquiryType =
   | 'specifications_samples'
   | 'general_inquiry';
 export type InquiryStatus = 'New' | 'Contacted' | 'Qualified' | 'Quoted' | 'Won' | 'Lost';
+export type SyncJobStatus = 'disabled' | 'queued' | 'test_double_synced' | 'synced' | 'failed';
 
 export interface BilingualText {
   en: string;
@@ -66,6 +67,7 @@ export interface InquiryRecord {
   id: string;
   reference: string;
   idempotencyKey: string;
+  idempotencyHash?: string;
   locale: Locale;
   fullName: string;
   company: string;
@@ -99,6 +101,19 @@ export interface OutboxRecord {
   updatedAt: string;
 }
 
+export interface SyncJobRecord {
+  id: string;
+  inquiryId: string;
+  inquiryReference: string;
+  target: 'odoo_crm';
+  status: SyncJobStatus;
+  externalId: string;
+  attempts: number;
+  lastMessage: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SiteSettings {
   siteMode: SiteMode;
   verifiedEmail: string;
@@ -125,6 +140,15 @@ export interface StaffUser {
   invitedBy: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface StaffSessionContext {
+  authenticated: boolean;
+  email: string;
+  uid: string;
+  role: StaffRole | null;
+  bootstrapAvailable: boolean;
+  bootstrappedOwnerEmail: string | null;
 }
 
 export interface AuditLogEntry {

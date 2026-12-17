@@ -36,11 +36,11 @@ export default async function ProductsPage({
   ]);
 
   return (
-    <div className="bg-[#F3EFF5]/45 min-h-[70vh] py-12 lg:py-16">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-10">
         <div className="max-w-3xl space-y-3">
           <span className="text-xs font-semibold text-[#3F7D20]">{dict.home.rangeEyebrow}</span>
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#454955]">
+          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.06] text-[#454955]">
             {dict.catalog.title}
           </h1>
           <p className="text-base text-[#454955]/80 leading-relaxed">
@@ -50,7 +50,7 @@ export default async function ProductsPage({
 
         <Suspense
           fallback={
-            <div className="rounded-2xl bg-white border border-[#454955]/10 p-10 text-center text-sm text-[#454955]/70">
+            <div className="bg-white border-t border-b border-[#454955]/15 p-10 text-center text-sm text-[#454955]/70">
               {locale === 'ar' ? 'جاري تحميل الكتالوج...' : 'Loading product catalog...'}
             </div>
           }

@@ -7,9 +7,15 @@ import { Minus, Plus, Trash2, X, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useShortlist } from '@/components/providers/AppProviders';
 import { SEED_PRODUCTS } from '@/lib/seed-data';
 import { getDictionary } from '@/lib/i18n';
-import type { Locale } from '@/lib/types';
+import type { Locale, ProductItem } from '@/lib/types';
 
-export function ShortlistDrawer({ locale }: { locale: Locale }) {
+export function ShortlistDrawer({
+  locale,
+  products = SEED_PRODUCTS,
+}: {
+  locale: Locale;
+  products?: ProductItem[];
+}) {
   const dict = getDictionary(locale);
   const isRtl = locale === 'ar';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
@@ -60,23 +66,25 @@ export function ShortlistDrawer({ locale }: { locale: Locale }) {
               <Link
                 href={`/${locale}/products`}
                 onClick={() => setDrawerOpen(false)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3F7D20] text-white text-sm font-medium"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#3F7D20] text-white text-sm font-medium"
               >
                 <span>{dict.shortlist.browseProducts}</span>
               </Link>
             </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-[#454955]/10 border-t border-b border-[#454955]/10">
               {items.map((item) => {
-                const product = SEED_PRODUCTS.find((p) => p.id === item.productId);
+                const product =
+                  products.find((p) => p.id === item.productId) ??
+                  SEED_PRODUCTS.find((p) => p.id === item.productId);
                 if (!product) return null;
                 const variant = product.variants.find((v) => v.id === item.variantId);
                 return (
                   <li
                     key={`${item.productId}-${item.variantId ?? 'base'}`}
-                    className="rounded-2xl border border-[#454955]/12 p-3.5 flex gap-3.5 items-center"
+                    className="py-4 flex gap-3.5 items-center"
                   >
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[#F3EFF5]">
+                    <div className="relative w-16 h-16 overflow-hidden shrink-0 bg-[#F3EFF5]">
                       <Image
                         src={product.imageUrl}
                         alt={product.imageAlt[locale]}
@@ -134,7 +142,7 @@ export function ShortlistDrawer({ locale }: { locale: Locale }) {
           )}
         </div>
 
-        <div className="p-6 border-t border-[#454955]/10 bg-[#F3EFF5]/50 space-y-3">
+        <div className="p-6 border-t border-[#454955]/10 bg-[#F3EFF5]/60 space-y-3">
           <p className="text-[11px] text-[#454955]/70 leading-relaxed">
             {dict.shortlist.nonPiiNote}
           </p>

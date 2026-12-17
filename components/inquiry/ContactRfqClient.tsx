@@ -2,14 +2,12 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { doc, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { CheckCircle2, Mail, MapPin, Phone, ShieldCheck, Trash2 } from 'lucide-react';
-import { db } from '@/lib/firebase';
 import { INQUIRY_TYPES, rfqSubmissionSchema } from '@/lib/domain';
 import { getDictionary } from '@/lib/i18n';
 import { SEED_PRODUCTS } from '@/lib/seed-data';
 import { useShortlist } from '@/components/providers/AppProviders';
-import type { InquiryType, Locale, SiteSettings } from '@/lib/types';
+import type { InquiryType, Locale, ProductItem, SiteSettings } from '@/lib/types';
 
 interface SubmissionReceipt {
   reference: string;
@@ -22,7 +20,15 @@ function createIdempotencyKey(): string {
   return `teb_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function ContactRfqClient({ locale, settings }: { locale: Locale; settings: SiteSettings }) {
+export function ContactRfqClient({
+  locale,
+  settings,
+  products = SEED_PRODUCTS,
+}: {
+  locale: Locale;
+  settings: SiteSettings;
+  products?: ProductItem[];
+}) {
   const dict = getDictionary(locale);
   const { items, removeItem, clearShortlist } = useShortlist();
 
@@ -49,11 +55,13 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
     () =>
       items
         .map((entry) => {
-          const product = SEED_PRODUCTS.find((p) => p.id === entry.productId);
+          const product =
+            products.find((p) => p.id === entry.productId) ??
+            SEED_PRODUCTS.find((p) => p.id === entry.productId);
           return product ? { entry, product } : null;
         })
         .filter((x): x is NonNullable<typeof x> => x !== null),
-    [items]
+    [items, products]
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -106,59 +114,16 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
         reference?: string;
         notificationNote?: string;
         odooStatus?: string;
-        sanitized?: typeof clientCheck.data;
       };
 
       if (!apiRes.ok || !apiData.ok || !apiData.inquiryId || !apiData.reference) {
         setErrorMessage(
           apiData.error ||
-            (locale === 'ar' ? 'تعذر التحقق من الطلب.' : 'Could not validate inquiry.')
+            (locale === 'ar'
+              ? 'تعذر تسجيل الطلب التجاري. يرجى المحاولة مرة أخرى.'
+              : 'Could not record inquiry. Please review fields and retry.')
         );
         return;
-      }
-
-      if (!apiData.duplicate) {
-        const clean = apiData.sanitized ?? clientCheck.data;
-        const batch = writeBatch(db);
-        const inquiryRef = doc(db, 'inquiries', apiData.inquiryId);
-        const outboxRef = doc(db, 'outbox', `out_${apiData.inquiryId}`);
-
-        batch.set(inquiryRef, {
-          reference: apiData.reference,
-          idempotencyKey: clean.idempotencyKey,
-          locale: clean.locale,
-          fullName: clean.fullName,
-          company: clean.company,
-          businessEmail: clean.businessEmail,
-          phone: clean.phone,
-          country: clean.country,
-          inquiryType: clean.inquiryType,
-          estimatedVolume: clean.estimatedVolume,
-          packagingPreference: clean.packagingPreference,
-          orderFrequency: clean.orderFrequency,
-          targetDeliveryDate: clean.targetDeliveryDate,
-          requirements: clean.requirements,
-          privacyAccepted: true,
-          items: clean.items,
-          status: 'New',
-          assignedTo: '',
-          notes: [],
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-
-        batch.set(outboxRef, {
-          inquiryId: apiData.inquiryId,
-          inquiryReference: apiData.reference,
-          channel: 'email',
-          status: 'pending',
-          attempts: 0,
-          lastError: (apiData.notificationNote || '').slice(0, 400),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-
-        await batch.commit();
       }
 
       clearShortlist();
@@ -168,12 +133,14 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
         notificationNote: apiData.notificationNote || dict.rfq.notificationPendingNote,
         odooStatus: apiData.odooStatus || 'disabled',
       });
+
+      document.getElementById('rfq-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
-      const detail = err instanceof Error ? err.message : 'Database write failed.';
+      const detail = err instanceof Error ? err.message : 'Network error.';
       setErrorMessage(
         locale === 'ar'
-          ? `تعذر حفظ الطلب في قاعدة البيانات: ${detail}`
-          : `Could not persist inquiry to database: ${detail}`
+          ? `تعذر إرسال الطلب: ${detail}`
+          : `Could not submit inquiry: ${detail}`
       );
     } finally {
       setSubmitting(false);
@@ -205,10 +172,10 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <div
         id="rfq-form"
-        className="lg:col-span-8 bg-white rounded-2xl border border-[#454955]/10 p-6 sm:p-8 lg:p-10"
+        className="lg:col-span-8 bg-white border border-[#454955]/12 p-6 sm:p-10 scroll-mt-24"
       >
         {receipt ? (
           <div className="space-y-6 py-4" data-testid="rfq-receipt">
@@ -222,7 +189,7 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 {dict.rfq.receiptSubtitle}
               </p>
             </div>
-            <div className="rounded-2xl bg-[#F3EFF5] border border-[#3F7D20]/25 p-6 space-y-2">
+            <div className="bg-[#F3EFF5] border border-[#3F7D20]/25 p-6 space-y-2">
               <p className="text-xs font-semibold text-[#3F7D20]">{dict.rfq.referenceLabel}</p>
               <p
                 className="font-editorial text-3xl tabular-nums text-[#454955]"
@@ -231,13 +198,13 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 {receipt.reference}
               </p>
             </div>
-            <div className="rounded-xl border border-[#454955]/12 p-4 text-xs text-[#454955]/80 leading-relaxed">
-              {dict.rfq.notificationPendingNote}
+            <div className="border border-[#454955]/12 p-4 text-xs text-[#454955]/80 leading-relaxed">
+              {receipt.notificationNote || dict.rfq.notificationPendingNote}
             </div>
             <button
               type="button"
               onClick={resetForAnother}
-              className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#3F7D20] px-6 text-sm font-medium text-white hover:bg-[#326619]"
+              className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#3F7D20] px-7 text-sm font-medium text-white hover:bg-[#326619]"
             >
               {dict.rfq.startAnother}
             </button>
@@ -248,7 +215,7 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
               {dict.rfq.formTitle}
             </h2>
 
-            <div className="rounded-2xl bg-[#F3EFF5]/70 border border-[#454955]/10 p-5 space-y-3">
+            <div className="bg-[#F3EFF5]/70 border border-[#454955]/10 p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#454955]">
                   {dict.rfq.selectedProductsTitle}
@@ -269,7 +236,7 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                   {resolvedShortlist.map(({ entry, product }) => (
                     <li
                       key={`${entry.productId}-${entry.variantId ?? 'base'}`}
-                      className="flex items-center justify-between gap-3 bg-white rounded-xl px-3.5 py-2.5 text-sm border border-[#454955]/10"
+                      className="flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 text-sm border border-[#454955]/10"
                     >
                       <span className="font-medium text-[#454955]">
                         {product.name[locale]}{' '}
@@ -310,12 +277,13 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-fullname"
+                  name="fullName"
                   type="text"
                   required
                   maxLength={120}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -325,12 +293,13 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-company"
+                  name="company"
                   type="text"
                   required
                   maxLength={140}
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -340,12 +309,13 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-email"
+                  name="businessEmail"
                   type="email"
                   required
                   maxLength={160}
                   value={businessEmail}
                   onChange={(e) => setBusinessEmail(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -356,11 +326,12 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-phone"
+                  name="phone"
                   type="tel"
                   maxLength={40}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -370,12 +341,13 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-country"
+                  name="country"
                   type="text"
                   required
                   maxLength={100}
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -385,9 +357,10 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <select
                   id="rfq-type"
+                  name="inquiryType"
                   value={inquiryType}
                   onChange={(e) => setInquiryType(e.target.value as InquiryType)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 bg-white px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 bg-white px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 >
                   {INQUIRY_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -404,11 +377,12 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-volume"
+                  name="estimatedVolume"
                   type="text"
                   maxLength={160}
                   value={estimatedVolume}
                   onChange={(e) => setEstimatedVolume(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -419,11 +393,12 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-packaging"
+                  name="packagingPreference"
                   type="text"
                   maxLength={160}
                   value={packagingPreference}
                   onChange={(e) => setPackagingPreference(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -434,11 +409,12 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-frequency"
+                  name="orderFrequency"
                   type="text"
                   maxLength={100}
                   value={orderFrequency}
                   onChange={(e) => setOrderFrequency(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
 
@@ -449,10 +425,11 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
                 </label>
                 <input
                   id="rfq-delivery"
+                  name="targetDeliveryDate"
                   type="date"
                   value={targetDeliveryDate}
                   onChange={(e) => setTargetDeliveryDate(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className="w-full min-h-[44px] border border-[#454955]/20 px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
                 />
               </div>
             </div>
@@ -463,23 +440,25 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
               </label>
               <textarea
                 id="rfq-requirements"
+                name="requirements"
                 required
                 rows={4}
                 maxLength={3000}
                 value={requirements}
                 onChange={(e) => setRequirements(e.target.value)}
                 placeholder={dict.rfq.requirementsPlaceholder}
-                className="w-full rounded-xl border border-[#454955]/20 p-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                className="w-full border border-[#454955]/20 p-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
               />
             </div>
 
             <label className="flex items-start gap-3 cursor-pointer text-xs text-[#454955]/85 leading-relaxed">
               <input
                 id="rfq-privacy"
+                name="privacyAccepted"
                 type="checkbox"
                 checked={privacyAccepted}
                 onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded accent-[#3F7D20]"
+                className="mt-0.5 w-4 h-4 accent-[#3F7D20]"
               />
               <span>
                 {dict.rfq.privacyText}{' '}
@@ -493,7 +472,7 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-xl bg-red-50 border border-red-200 p-3.5 text-xs font-medium text-red-800"
+                className="bg-red-50 border border-red-200 p-3.5 text-xs font-medium text-red-800"
               >
                 {errorMessage}
               </div>
@@ -501,6 +480,7 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
 
             <button
               type="submit"
+              data-testid="rfq-submit-btn"
               disabled={submitting}
               className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#3F7D20] px-8 text-sm font-medium text-white hover:bg-[#326619] disabled:opacity-60 transition-colors"
             >
@@ -511,7 +491,7 @@ export function ContactRfqClient({ locale, settings }: { locale: Locale; setting
       </div>
 
       <aside className="lg:col-span-4 space-y-5">
-        <div className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-4">
+        <div className="bg-white border border-[#454955]/12 p-6 sm:p-8 space-y-4">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
             <ShieldCheck className="w-4 h-4 stroke-[1.75]" />
             <span>{dict.rfq.verifiedContactsTitle}</span>

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { SEED_PRODUCTS, SEED_RESOURCES } from '@/lib/seed-data';
+import { catalogRepository } from '@/lib/repository';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
   const staticPaths = [
     '',
@@ -14,6 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/privacy',
     '/terms',
   ];
+
+  const [products, resources] = await Promise.all([
+    catalogRepository.listPublicProducts(),
+    catalogRepository.listResources(),
+  ]);
 
   const entries: MetadataRoute.Sitemap = [];
   const now = new Date();
@@ -33,7 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const prod of SEED_PRODUCTS) {
+  for (const prod of products) {
     for (const locale of ['en', 'ar'] as const) {
       entries.push({
         url: `${baseUrl}/${locale}/products/${prod.slug}`,
@@ -48,7 +53,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  for (const article of SEED_RESOURCES) {
+  for (const article of resources) {
     for (const locale of ['en', 'ar'] as const) {
       entries.push({
         url: `${baseUrl}/${locale}/resources/${article.slug}`,

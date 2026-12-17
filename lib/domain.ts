@@ -69,11 +69,108 @@ export const rfqSubmissionSchema = z.object({
 
 export type RfqSubmissionInput = z.infer<typeof rfqSubmissionSchema>;
 
+export const productSaveSchema = z.object({
+  id: z.string().min(2).max(128).regex(/^[a-zA-Z0-9_-]+$/),
+  slug: z.string().min(2).max(128).regex(/^[a-z0-9-]+$/),
+  family: z.string().min(2).max(80).default('frozen-potato'),
+  cutType: z.enum(['straight-cut', 'crinkle-cut', 'wedges', 'foodservice-pack']),
+  status: z.enum(['draft', 'review', 'published', 'archived']),
+  approvalStatus: z.enum(['staging_concept', 'verified']),
+  name: z.object({
+    en: z.string().trim().min(2).max(160),
+    ar: z.string().trim().min(2).max(160),
+  }),
+  summary: z.object({
+    en: z.string().trim().max(600),
+    ar: z.string().trim().max(600),
+  }),
+  description: z.object({
+    en: z.string().trim().max(2400).default(''),
+    ar: z.string().trim().max(2400).default(''),
+  }),
+  imageUrl: z.string().trim().min(1).max(400),
+  imageAlt: z.object({
+    en: z.string().trim().max(240).default('Frozen potato product visual'),
+    ar: z.string().trim().max(240).default('صورة منتج بطاطس مجمدة'),
+  }),
+  gallery: z
+    .array(
+      z.object({
+        url: z.string().trim().min(1).max(400),
+        alt: z.object({
+          en: z.string().trim().max(240),
+          ar: z.string().trim().max(240),
+        }),
+      })
+    )
+    .max(10)
+    .default([]),
+  channels: z.array(z.enum(['horeca', 'retail', 'distribution', 'export'])).min(1).max(4),
+  packagingNote: z.object({
+    en: z.string().trim().max(600).default(''),
+    ar: z.string().trim().max(600).default(''),
+  }),
+  specifications: z
+    .array(
+      z.object({
+        label: z.object({ en: z.string().trim().max(120), ar: z.string().trim().max(120) }),
+        value: z.object({ en: z.string().trim().max(240), ar: z.string().trim().max(240) }),
+      })
+    )
+    .max(20)
+    .default([]),
+  variants: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/),
+        code: z.string().trim().min(1).max(60),
+        label: z.object({ en: z.string().trim().max(140), ar: z.string().trim().max(140) }),
+        channel: z.enum(['horeca', 'retail', 'distribution', 'export']),
+        packConcept: z.object({ en: z.string().trim().max(300), ar: z.string().trim().max(300) }),
+        approvalStatus: z.enum(['staging_concept', 'verified']),
+      })
+    )
+    .max(12)
+    .default([]),
+});
+
+export const siteSettingsSchema = z.object({
+  siteMode: z.enum(['staging', 'production']),
+  verifiedEmail: z.string().trim().max(160).default(''),
+  verifiedPhone: z.string().trim().max(40).default(''),
+  verifiedWhatsapp: z.string().trim().max(40).default(''),
+  verifiedAddressEn: z.string().trim().max(240).default(''),
+  verifiedAddressAr: z.string().trim().max(240).default(''),
+  privateLabelEnabled: z.boolean().default(false),
+  tollProcessingEnabled: z.boolean().default(false),
+  coldStorageEnabled: z.boolean().default(false),
+  careersEnabled: z.boolean().default(false),
+  odooEnabled: z.boolean().default(false),
+});
+
+export const staffInviteSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(160),
+  displayName: z.string().trim().min(2).max(120),
+  role: z.enum(['admin', 'editor', 'sales']),
+});
+
+export const inquiryPatchSchema = z.object({
+  id: z.string().min(4).max(128).regex(/^[a-zA-Z0-9_-]+$/),
+  status: z.enum(['New', 'Contacted', 'Qualified', 'Quoted', 'Won', 'Lost']).optional(),
+  assignedTo: z.string().trim().max(160).optional(),
+  noteText: z.string().trim().min(1).max(1000).optional(),
+});
+
+export function toStaffDocId(email: string): string {
+  return email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+}
+
 export function generateRfqReference(date: Date = new Date(), randomHex?: string): string {
   const yyyy = date.getUTCFullYear();
   const mm = String(date.getUTCMonth() + 1).padStart(2, '0');
   const dd = String(date.getUTCDate()).padStart(2, '0');
-  const suffix = (randomHex ?? Math.random().toString(16).slice(2, 6)).toUpperCase().slice(0, 6);
+  const rawHex = (randomHex ?? Math.random().toString(16).slice(2, 8)).replace(/[^a-fA-F0-9]/g, '');
+  const suffix = rawHex.toUpperCase().padEnd(6, '0').slice(0, 6);
   return `TEB-RFQ-${yyyy}${mm}${dd}-${suffix}`;
 }
 

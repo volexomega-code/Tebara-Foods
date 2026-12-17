@@ -2,7 +2,13 @@
 
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, Save, ShieldCheck, UserPlus } from 'lucide-react';
-import type { AuditLogEntry, SiteSettings, StaffRole, StaffUser } from '@/lib/types';
+import type {
+  AuditLogEntry,
+  SiteSettings,
+  StaffRole,
+  StaffUser,
+  SyncJobRecord,
+} from '@/lib/types';
 
 interface OdooStatusResponse {
   enabled: boolean;
@@ -15,6 +21,7 @@ interface OdooStatusResponse {
   endpointPolicyOk: boolean;
   endpointPolicyMessage: string;
   blockers: string[];
+  syncJobs?: SyncJobRecord[];
 }
 
 interface AdminOperationsPanelProps {
@@ -22,6 +29,7 @@ interface AdminOperationsPanelProps {
   settings: SiteSettings;
   staffUsers: StaffUser[];
   auditLogs: AuditLogEntry[];
+  getBearerHeaders: () => Promise<Record<string, string>>;
   onSaveSettings: (next: SiteSettings) => Promise<void>;
   onInviteStaff: (email: string, displayName: string, role: StaffRole) => Promise<void>;
   onToggleStaffActive: (staff: StaffUser) => Promise<void>;
@@ -32,6 +40,7 @@ export function AdminOperationsPanel({
   settings,
   staffUsers,
   auditLogs,
+  getBearerHeaders,
   onSaveSettings,
   onInviteStaff,
   onToggleStaffActive,
@@ -58,7 +67,8 @@ export function AdminOperationsPanel({
   useEffect(() => {
     if (section !== 'integrations') return;
     let active = true;
-    fetch('/api/admin/integrations/odoo')
+    getBearerHeaders()
+      .then((headers) => fetch('/api/admin/integrations/odoo', { headers }))
       .then((res) => res.json())
       .then((data: OdooStatusResponse) => {
         if (active) setOdooStatus(data);
@@ -69,7 +79,7 @@ export function AdminOperationsPanel({
     return () => {
       active = false;
     };
-  }, [section]);
+  }, [section, getBearerHeaders]);
 
   if (section === 'settings') {
     const handleSettingsSubmit = async (e: React.FormEvent) => {
@@ -85,11 +95,11 @@ export function AdminOperationsPanel({
     return (
       <form
         onSubmit={handleSettingsSubmit}
-        className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-6"
+        className="bg-white border border-[#454955]/12 p-6 space-y-6"
       >
         <div>
           <h2 className="font-editorial text-2xl text-[#454955]">
-            Verified Corporate Settings & Feature Flags
+            Verified Corporate Settings &amp; Feature Flags
           </h2>
           <p className="text-xs text-[#454955]/70 mt-1">
             Only populate contact fields after formal verification by Tebara Foods management. Leave
@@ -108,7 +118,7 @@ export function AdminOperationsPanel({
                   siteMode: e.target.value as 'staging' | 'production',
                 })
               }
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
             >
               <option value="staging">staging (noindex + concept labels)</option>
               <option value="production">production (verified SKUs only)</option>
@@ -123,7 +133,7 @@ export function AdminOperationsPanel({
               value={formSettings.verifiedEmail}
               onChange={(e) => setFormSettings({ ...formSettings, verifiedEmail: e.target.value })}
               placeholder="Leave blank until officially verified"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
             />
           </div>
           <div>
@@ -135,7 +145,7 @@ export function AdminOperationsPanel({
               value={formSettings.verifiedPhone}
               onChange={(e) => setFormSettings({ ...formSettings, verifiedPhone: e.target.value })}
               placeholder="Leave blank until officially verified"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
             />
           </div>
           <div>
@@ -149,7 +159,7 @@ export function AdminOperationsPanel({
                 setFormSettings({ ...formSettings, verifiedWhatsapp: e.target.value })
               }
               placeholder="Leave blank until officially verified"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
             />
           </div>
           <div>
@@ -163,7 +173,7 @@ export function AdminOperationsPanel({
                 setFormSettings({ ...formSettings, verifiedAddressEn: e.target.value })
               }
               placeholder="Leave blank until officially verified"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
             />
           </div>
           <div>
@@ -178,7 +188,7 @@ export function AdminOperationsPanel({
                 setFormSettings({ ...formSettings, verifiedAddressAr: e.target.value })
               }
               placeholder="يُترك فارغاً حتى الاعتماد الرسمي"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
             />
           </div>
         </div>
@@ -198,7 +208,7 @@ export function AdminOperationsPanel({
             ).map(([key, label]) => (
               <label
                 key={key}
-                className="flex items-center gap-2 rounded-xl border border-[#454955]/15 px-3.5 py-2.5"
+                className="flex items-center gap-2 border border-[#454955]/15 px-3.5 py-2.5"
               >
                 <input
                   type="checkbox"
@@ -216,7 +226,7 @@ export function AdminOperationsPanel({
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] disabled:opacity-50 text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-50 text-white text-sm font-semibold"
           >
             <Save className="w-4 h-4 stroke-[2]" />
             <span>{savingSettings ? 'Saving...' : 'Save Settings'}</span>
@@ -244,7 +254,7 @@ export function AdminOperationsPanel({
       <div className="space-y-6">
         <form
           onSubmit={handleInviteSubmit}
-          className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-4"
+          className="bg-white border border-[#454955]/12 p-6 space-y-4"
         >
           <h2 className="font-editorial text-2xl text-[#454955]">
             Invite Authorized Staff Member
@@ -256,7 +266,7 @@ export function AdminOperationsPanel({
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               placeholder="staff@tebarafoods.com"
-              className="px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="px-3 py-2 text-sm border border-[#454955]/20"
             />
             <input
               type="text"
@@ -264,12 +274,12 @@ export function AdminOperationsPanel({
               value={inviteName}
               onChange={(e) => setInviteName(e.target.value)}
               placeholder="Full Name"
-              className="px-3 py-2 text-sm rounded-lg border border-[#454955]/20"
+              className="px-3 py-2 text-sm border border-[#454955]/20"
             />
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as StaffRole)}
-              className="px-3 py-2 text-sm rounded-lg border border-[#454955]/20 bg-white"
+              className="px-3 py-2 text-sm border border-[#454955]/20 bg-white"
             >
               <option value="sales">sales (Inquiries + CSV)</option>
               <option value="editor">editor (Catalog only)</option>
@@ -278,7 +288,7 @@ export function AdminOperationsPanel({
             <button
               type="submit"
               disabled={inviting}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] disabled:opacity-50 text-white text-sm font-semibold"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-50 text-white text-sm font-semibold"
             >
               <UserPlus className="w-4 h-4 stroke-[2]" />
               <span>{inviting ? 'Inviting...' : 'Add Staff'}</span>
@@ -286,14 +296,12 @@ export function AdminOperationsPanel({
           </div>
         </form>
 
-        <div className="bg-white rounded-2xl border border-[#454955]/10 p-6">
+        <div className="bg-white border border-[#454955]/12 p-6">
           <h3 className="text-sm font-semibold text-[#454955] mb-4">
             Staff Directory ({staffUsers.length})
           </h3>
           {staffUsers.length === 0 ? (
-            <p className="text-sm text-[#454955]/70">
-              No additional staff invited yet. Bootstrapped owner account remains active.
-            </p>
+            <p className="text-sm text-[#454955]/70">No staff entries returned yet.</p>
           ) : (
             <div className="divide-y divide-[#454955]/10">
               {staffUsers.map((st) => (
@@ -309,9 +317,9 @@ export function AdminOperationsPanel({
                   <button
                     type="button"
                     onClick={() => onToggleStaffActive(st)}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#454955]/20 hover:bg-[#F3EFF5]"
+                    className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#454955]/20 hover:bg-[#F3EFF5]"
                   >
-                    {st.active ? 'Active (Click to Deactivate)' : 'Inactive (Click to Activate)'}
+                    {st.active ? 'Active (Deactivate)' : 'Inactive (Activate)'}
                   </button>
                 </div>
               ))}
@@ -327,9 +335,10 @@ export function AdminOperationsPanel({
       setTestingOdoo(true);
       setDryRunResult('');
       try {
+        const headers = await getBearerHeaders();
         const res = await fetch('/api/admin/integrations/odoo', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ action: 'dry_run_test_double' }),
         });
         const data = await res.json();
@@ -341,13 +350,32 @@ export function AdminOperationsPanel({
       }
     };
 
+    const runSyncJob = async (jobId: string) => {
+      setTestingOdoo(true);
+      try {
+        const headers = await getBearerHeaders();
+        const res = await fetch('/api/admin/integrations/odoo', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ action: 'run_job', jobId }),
+        });
+        const data = await res.json();
+        setDryRunResult(JSON.stringify(data, null, 2));
+        const reloadRes = await fetch('/api/admin/integrations/odoo', { headers });
+        const reloadData = (await reloadRes.json()) as OdooStatusResponse;
+        setOdooStatus(reloadData);
+      } finally {
+        setTestingOdoo(false);
+      }
+    };
+
     return (
-      <div className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-6">
+      <div className="bg-white border border-[#454955]/12 p-6 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
               <ShieldCheck className="w-4 h-4 stroke-[1.75]" />
-              <span>Server-Only Integration Boundary</span>
+              <span>RBAC Server-Only Integration Boundary</span>
             </div>
             <h2 className="font-editorial text-2xl text-[#454955] mt-1">
               Odoo ERP Readiness Console (Disabled by Default)
@@ -362,7 +390,7 @@ export function AdminOperationsPanel({
             type="button"
             disabled={testingOdoo}
             onClick={runDryTest}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#3F7D20] hover:bg-[#34691a] disabled:opacity-50 text-white text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-50 text-white text-sm font-semibold"
           >
             <RefreshCw className={`w-4 h-4 ${testingOdoo ? 'animate-spin' : ''}`} />
             <span>Run Dry-Run Test Double</span>
@@ -371,17 +399,17 @@ export function AdminOperationsPanel({
 
         {odooStatus && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div className="rounded-xl bg-[#F3EFF5]/70 p-4">
+            <div className="bg-[#F3EFF5]/70 p-4">
               <span className="text-xs text-[#454955]/65 block">Status / Mode</span>
               <span className="font-semibold text-[#454955]">
                 {odooStatus.enabled ? 'ENABLED' : 'DISABLED'} · {odooStatus.mode}
               </span>
             </div>
-            <div className="rounded-xl bg-[#F3EFF5]/70 p-4">
+            <div className="bg-[#F3EFF5]/70 p-4">
               <span className="text-xs text-[#454955]/65 block">Protocol Target</span>
               <span className="font-semibold text-[#454955]">{odooStatus.version}</span>
             </div>
-            <div className="rounded-xl bg-[#F3EFF5]/70 p-4">
+            <div className="bg-[#F3EFF5]/70 p-4">
               <span className="text-xs text-[#454955]/65 block">SSRF Allowlist Policy</span>
               <span className="font-semibold text-[#454955]">{odooStatus.endpointPolicyMessage}</span>
             </div>
@@ -389,7 +417,7 @@ export function AdminOperationsPanel({
         )}
 
         {odooStatus && odooStatus.blockers.length > 0 && (
-          <div className="rounded-xl border border-[#454955]/15 p-4 space-y-2">
+          <div className="border border-[#454955]/15 p-4 space-y-2">
             <h3 className="text-xs font-semibold uppercase text-[#454955]/70">
               Production Activation Checklist
             </h3>
@@ -401,17 +429,45 @@ export function AdminOperationsPanel({
           </div>
         )}
 
+        {odooStatus?.syncJobs && odooStatus.syncJobs.length > 0 && (
+          <div className="border border-[#454955]/15 p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase text-[#454955]/70">
+              Coupled Inquiry Sync Jobs ({odooStatus.syncJobs.length})
+            </h3>
+            <div className="divide-y divide-[#454955]/10">
+              {odooStatus.syncJobs.map((job) => (
+                <div key={job.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                  <div>
+                    <span className="font-mono font-semibold text-[#3F7D20]">
+                      {job.inquiryReference}
+                    </span>
+                    <span className="ms-2 text-[#454955]/75">
+                      status: <strong>{job.status}</strong> · {job.lastMessage}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={testingOdoo}
+                    onClick={() => void runSyncJob(job.id)}
+                    className="px-3 py-1 rounded-full border border-[#3F7D20] text-[#3F7D20] font-semibold hover:bg-[#F3EFF5]"
+                  >
+                    Evaluate Job
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {dryRunResult && (
-          <pre className="rounded-xl bg-[#454955] text-white p-4 text-xs overflow-x-auto">
-            {dryRunResult}
-          </pre>
+          <pre className="bg-[#454955] text-white p-4 text-xs overflow-x-auto">{dryRunResult}</pre>
         )}
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-[#454955]/10 p-6 space-y-4">
+    <div className="bg-white border border-[#454955]/12 p-6 space-y-4">
       <h2 className="font-editorial text-2xl text-[#454955]">
         Immutable Audit Log ({auditLogs.length})
       </h2>

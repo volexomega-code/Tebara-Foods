@@ -70,7 +70,10 @@ export default async function LocaleLayout({
 
   const locale: Locale = rawLocale;
   const dict = getDictionary(locale);
-  const settings = await catalogRepository.getSiteSettings();
+  const [settings, products] = await Promise.all([
+    catalogRepository.getSiteSettings(),
+    catalogRepository.listPublicProducts(),
+  ]);
   const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
 
   const organizationLd = {
@@ -103,7 +106,7 @@ export default async function LocaleLayout({
 
       {settings.siteMode === 'staging' && (
         <div className="bg-[#F3EFF5] border-b border-[#454955]/10 text-[#454955]">
-          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-2 text-xs leading-relaxed text-center">
+          <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 py-2 text-xs leading-relaxed text-center">
             {dict.stagingNotice}
           </div>
         </div>
@@ -116,7 +119,7 @@ export default async function LocaleLayout({
       </main>
 
       <SiteFooter locale={locale} settings={settings} />
-      <ShortlistDrawer locale={locale} />
+      <ShortlistDrawer locale={locale} products={products} />
     </div>
   );
 }

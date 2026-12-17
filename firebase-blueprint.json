@@ -1,92 +1,212 @@
 {
   "entities": {
     "Inquiry": {
-      "title": "Commercial B2B Inquiry (RFQ)",
-      "description": "Submitted commercial inquiry record captured from public RFQ form.",
+      "title": "Inquiry",
+      "description": "Server-validated commercial B2B RFQ submission.",
       "type": "object",
       "properties": {
-        "reference": { "type": "string" },
-        "idempotencyKey": { "type": "string" },
+        "reference": { "type": "string", "minLength": 23, "maxLength": 23, "pattern": "^TEB-RFQ-[0-9]{8}-[A-F0-9]{6}$" },
+        "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "idempotencyHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
         "locale": { "type": "string", "enum": ["en", "ar"] },
-        "fullName": { "type": "string" },
-        "company": { "type": "string" },
-        "businessEmail": { "type": "string", "format": "email" },
-        "phone": { "type": "string" },
-        "country": { "type": "string" },
-        "inquiryType": { "type": "string" },
-        "requirements": { "type": "string" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "company": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "businessEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "inquiryType": {
+          "type": "string",
+          "enum": ["horeca_supply", "retail_supply", "distribution", "export_inquiry", "specifications_samples", "general_inquiry"]
+        },
+        "estimatedVolume": { "type": "string", "maxLength": 160 },
+        "packagingPreference": { "type": "string", "maxLength": 160 },
+        "orderFrequency": { "type": "string", "maxLength": 100 },
+        "targetDeliveryDate": { "type": "string", "maxLength": 40 },
+        "requirements": { "type": "string", "minLength": 10, "maxLength": 3000 },
         "privacyAccepted": { "type": "boolean" },
-        "status": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Quoted", "Won", "Lost"] }
+        "items": { "type": "array" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Quoted", "Won", "Lost"] },
+        "assignedTo": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["reference", "idempotencyKey", "fullName", "company", "businessEmail", "country", "inquiryType", "requirements", "privacyAccepted", "status"]
+      "required": ["reference", "idempotencyKey", "idempotencyHash", "locale", "fullName", "company", "businessEmail", "country", "inquiryType", "requirements", "privacyAccepted", "items", "status", "assignedTo", "notes", "createdAt", "updatedAt"]
+    },
+    "RfqIdempotency": {
+      "title": "RfqIdempotency",
+      "description": "Deduplication lock record keyed by SHA-256 of client idempotencyKey.",
+      "type": "object",
+      "properties": {
+        "inquiryId": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "reference": { "type": "string", "minLength": 23, "maxLength": 23, "pattern": "^TEB-RFQ-[0-9]{8}-[A-F0-9]{6}$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inquiryId", "reference", "createdAt"]
     },
     "Outbox": {
-      "title": "Notification Outbox Entry",
-      "description": "Queued outbound email or ERP sync notification paired with an inquiry.",
+      "title": "Outbox",
+      "description": "Transactional email / notification dispatch outbox.",
       "type": "object",
       "properties": {
-        "inquiryId": { "type": "string" },
-        "inquiryReference": { "type": "string" },
+        "inquiryId": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "inquiryReference": { "type": "string", "minLength": 23, "maxLength": 23 },
         "channel": { "type": "string", "enum": ["email", "odoo_crm"] },
-        "status": { "type": "string", "enum": ["pending", "delivered", "failed", "disabled"] }
+        "status": { "type": "string", "enum": ["pending", "delivered", "failed", "disabled"] },
+        "attempts": { "type": "integer" },
+        "lastError": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["inquiryId", "inquiryReference", "channel", "status"]
+      "required": ["inquiryId", "inquiryReference", "channel", "status", "attempts", "lastError", "createdAt", "updatedAt"]
+    },
+    "SyncJob": {
+      "title": "SyncJob",
+      "description": "Odoo CRM sync readiness queue record coupled atomically to each inquiry.",
+      "type": "object",
+      "properties": {
+        "inquiryId": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "inquiryReference": { "type": "string", "minLength": 23, "maxLength": 23 },
+        "target": { "type": "string", "enum": ["odoo_crm"] },
+        "status": { "type": "string", "enum": ["disabled", "queued", "test_double_synced", "synced", "failed"] },
+        "externalId": { "type": "string", "maxLength": 128 },
+        "attempts": { "type": "integer" },
+        "lastMessage": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inquiryId", "inquiryReference", "target", "status", "externalId", "attempts", "lastMessage", "createdAt", "updatedAt"]
     },
     "Product": {
-      "title": "Frozen Potato Catalog Item",
-      "description": "Bilingual product catalog document with staging/verified approval status.",
+      "title": "Product",
+      "description": "Bilingual frozen potato product with publication and approval gate.",
       "type": "object",
       "properties": {
-        "slug": { "type": "string" },
-        "cutType": { "type": "string" },
+        "id": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "family": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "cutType": { "type": "string", "enum": ["straight-cut", "crinkle-cut", "wedges", "foodservice-pack"] },
         "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
-        "approvalStatus": { "type": "string", "enum": ["staging_concept", "verified"] }
+        "approvalStatus": { "type": "string", "enum": ["staging_concept", "verified"] },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["slug", "cutType", "status", "approvalStatus"]
+      "required": ["id", "slug", "family", "cutType", "status", "approvalStatus", "name", "summary", "description", "imageUrl", "imageAlt", "channels", "packagingNote", "updatedAt"]
     },
     "SiteSettings": {
-      "title": "Verified Site Settings",
-      "description": "Singleton corporate settings document controlling siteMode and verified contacts.",
+      "title": "SiteSettings",
+      "description": "Global site mode, verified corporate contact details, and feature flags.",
       "type": "object",
       "properties": {
         "siteMode": { "type": "string", "enum": ["staging", "production"] },
-        "verifiedEmail": { "type": "string" },
-        "verifiedPhone": { "type": "string" }
+        "verifiedEmail": { "type": "string", "maxLength": 160 },
+        "verifiedPhone": { "type": "string", "maxLength": 40 },
+        "verifiedWhatsapp": { "type": "string", "maxLength": 40 },
+        "verifiedAddressEn": { "type": "string", "maxLength": 240 },
+        "verifiedAddressAr": { "type": "string", "maxLength": 240 },
+        "privateLabelEnabled": { "type": "boolean" },
+        "tollProcessingEnabled": { "type": "boolean" },
+        "coldStorageEnabled": { "type": "boolean" },
+        "careersEnabled": { "type": "boolean" },
+        "odooEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["siteMode"]
+      "required": ["siteMode", "verifiedEmail", "verifiedPhone", "verifiedWhatsapp", "verifiedAddressEn", "verifiedAddressAr", "privateLabelEnabled", "tollProcessingEnabled", "coldStorageEnabled", "careersEnabled", "odooEnabled", "updatedBy", "updatedAt"]
     },
     "StaffUser": {
-      "title": "Authorized Staff Directory Entry",
-      "description": "Invitation-only RBAC user record for /admin portal.",
+      "title": "StaffUser",
+      "description": "Authorized RBAC staff member keyed by sanitized lowercase email.",
       "type": "object",
       "properties": {
-        "email": { "type": "string", "format": "email" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
         "role": { "type": "string", "enum": ["admin", "editor", "sales"] },
-        "active": { "type": "boolean" }
+        "active": { "type": "boolean" },
+        "invitedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["email", "role", "active"]
+      "required": ["uid", "email", "displayName", "role", "active", "invitedBy", "createdAt", "updatedAt"]
+    },
+    "SystemBootstrap": {
+      "title": "SystemBootstrap",
+      "description": "One-time immutable bootstrap sentinel recording initial staff owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "ownerEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "bootstrappedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerEmail", "bootstrappedAt"]
     },
     "AuditLog": {
-      "title": "Immutable Staff Audit Log",
-      "description": "Append-only operational audit trail for staff portal mutations.",
+      "title": "AuditLog",
+      "description": "Immutable operational audit entry.",
       "type": "object",
       "properties": {
-        "actorEmail": { "type": "string" },
-        "actorRole": { "type": "string" },
-        "action": { "type": "string" },
-        "entityType": { "type": "string" },
-        "entityId": { "type": "string" },
-        "summary": { "type": "string" }
+        "actorEmail": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "actorRole": { "type": "string", "enum": ["admin", "editor", "sales"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["actorEmail", "actorRole", "action", "entityType", "entityId", "summary"]
+      "required": ["actorEmail", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "RfqRateLimit": {
+      "title": "RfqRateLimit",
+      "description": "Server-only IP sliding-window counter (all client access denied).",
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer" },
+        "resetAt": { "type": "integer" }
+      },
+      "required": ["count", "resetAt"]
     }
   },
   "firestore": {
-    "/inquiries/{inquiryId}": { "schema": { "$ref": "#/entities/Inquiry" }, "description": "B2B RFQ records" },
-    "/outbox/{outboxId}": { "schema": { "$ref": "#/entities/Outbox" }, "description": "Delivery outbox queue" },
-    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Bilingual product catalog" },
-    "/siteSettings/{docId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Verified settings" },
-    "/staffUsers/{staffId}": { "schema": { "$ref": "#/entities/StaffUser" }, "description": "Staff RBAC directory" },
-    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit logs" }
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Commercial B2B RFQ submissions with strict PII restriction to sales/admin staff."
+    },
+    "/rfqIdempotency/{idemHash}": {
+      "schema": { "$ref": "#/entities/RfqIdempotency" },
+      "description": "SHA-256 idempotency keys atomically created alongside each inquiry."
+    },
+    "/outbox/{outboxId}": {
+      "schema": { "$ref": "#/entities/Outbox" },
+      "description": "Transactional email notification queue coupled atomically to inquiries."
+    },
+    "/syncJobs/{jobId}": {
+      "schema": { "$ref": "#/entities/SyncJob" },
+      "description": "Odoo ERP integration job queue coupled atomically to inquiries."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Bilingual frozen potato product catalog."
+    },
+    "/siteSettings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Verified corporate settings and feature flags (public doc: main)."
+    },
+    "/staffUsers/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Invitation-only RBAC staff registry."
+    },
+    "/systemConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SystemBootstrap" },
+      "description": "One-time immutable bootstrap sentinel (doc: bootstrap)."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only staff operational audit trail."
+    },
+    "/rfqRateLimits/{bucketId}": {
+      "schema": { "$ref": "#/entities/RfqRateLimit" },
+      "description": "Denied to all client SDKs."
+    }
   }
 }

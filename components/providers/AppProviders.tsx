@@ -1,12 +1,17 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore } from 'react';
 import { sanitizeShortlist } from '@/lib/domain';
 import { SEED_PRODUCTS } from '@/lib/seed-data';
 import type { ShortlistItem } from '@/lib/types';
 
 const STORAGE_KEY = 'tebara_shortlist_v1';
+const SHORTLIST_EVENT = 'tebara-shortlist-change';
 const VALID_PRODUCT_IDS = new Set(SEED_PRODUCTS.map((p) => p.id));
+const EMPTY_SHORTLIST: ShortlistItem[] = [];
+
+let cachedRaw: string | null = null;
+let cachedParsed: ShortlistItem[] = EMPTY_SHORTLIST;
 
 interface ShortlistContextValue {
   items: ShortlistItem[];
@@ -22,40 +27,55 @@ interface ShortlistContextValue {
 const ShortlistContext = createContext<ShortlistContextValue | null>(null);
 
 function readStoredShortlist(): ShortlistItem[] {
-  if (typeof window === 'undefined') return [];
+  if (typeof window === 'undefined') return EMPTY_SHORTLIST;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    return sanitizeShortlist(JSON.parse(raw), VALID_PRODUCT_IDS);
+    if (raw === cachedRaw) return cachedParsed;
+    cachedRaw = raw;
+    if (!raw) {
+      cachedParsed = EMPTY_SHORTLIST;
+      return cachedParsed;
+    }
+    cachedParsed = sanitizeShortlist(JSON.parse(raw), VALID_PRODUCT_IDS);
+    return cachedParsed;
   } catch {
-    return [];
+    return EMPTY_SHORTLIST;
   }
 }
 
+function subscribeShortlist(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === STORAGE_KEY) callback();
+  };
+  const onCustom = () => callback();
+  window.addEventListener('storage', onStorage);
+  window.addEventListener(SHORTLIST_EVENT, onCustom);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener(SHORTLIST_EVENT, onCustom);
+  };
+}
+
+function getServerShortlistSnapshot(): ShortlistItem[] {
+  return EMPTY_SHORTLIST;
+}
+
 export function AppProviders({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<ShortlistItem[]>([]);
+  const items = useSyncExternalStore(
+    subscribeShortlist,
+    readStoredShortlist,
+    getServerShortlistSnapshot
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setItems(readStoredShortlist());
-    }, 0);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) {
-        setItems(readStoredShortlist());
-      }
-    };
-    window.addEventListener('storage', onStorage);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('storage', onStorage);
-    };
-  }, []);
-
   const persist = useCallback((next: ShortlistItem[]) => {
-    setItems(next);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      const serialized = JSON.stringify(next);
+      cachedRaw = serialized;
+      cachedParsed = next;
+      window.localStorage.setItem(STORAGE_KEY, serialized);
+      window.dispatchEvent(new Event(SHORTLIST_EVENT));
     } catch {
       // Ignore storage quota errors in private browsing
     }
@@ -63,7 +83,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   const addItem = useCallback(
     (incoming: ShortlistItem) => {
-      const next = [...items];
+      const current = readStoredShortlist();
+      const next = [...current];
       const idx = next.findIndex(
         (i) => i.productId === incoming.productId && (i.variantId ?? '') === (incoming.variantId ?? '')
       );
@@ -77,34 +98,36 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       }
       persist(next);
     },
-    [items, persist]
+    [persist]
   );
 
   const updateQuantity = useCallback(
     (productId: string, variantId: string | undefined, quantity: number) => {
       const safeQty = Math.max(1, Math.min(9999, Math.floor(quantity)));
-      const next = items.map((i) =>
+      const current = readStoredShortlist();
+      const next = current.map((i) =>
         i.productId === productId && (i.variantId ?? '') === (variantId ?? '')
           ? { ...i, quantity: safeQty }
           : i
       );
       persist(next);
     },
-    [items, persist]
+    [persist]
   );
 
   const removeItem = useCallback(
     (productId: string, variantId: string | undefined) => {
-      const next = items.filter(
+      const current = readStoredShortlist();
+      const next = current.filter(
         (i) => !(i.productId === productId && (i.variantId ?? '') === (variantId ?? ''))
       );
       persist(next);
     },
-    [items, persist]
+    [persist]
   );
 
   const clearShortlist = useCallback(() => {
-    persist([]);
+    persist(EMPTY_SHORTLIST);
   }, [persist]);
 
   const totalCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);

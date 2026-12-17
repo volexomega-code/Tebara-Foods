@@ -10,9 +10,6 @@ const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 
-export const BOOTSTRAPPED_ADMIN_EMAIL =
-  process.env.NEXT_PUBLIC_ADMIN_BOOTSTRAP_EMAIL || 'ievolution0001@gmail.com';
-
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 

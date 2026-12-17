@@ -17,7 +17,7 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
 
   return (
     <footer className="bg-white border-t border-[#454955]/10 text-[#454955]">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           <div className="lg:col-span-4 space-y-5">
             <Link href={`/${locale}`} className="inline-block">
@@ -26,6 +26,7 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
                 alt={dict.brandName}
                 width={156}
                 height={52}
+                loading="eager"
                 referrerPolicy="no-referrer"
                 className="w-[144px] h-auto object-contain"
               />

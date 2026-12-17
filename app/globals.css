@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+:root {
+  --color-charcoal: #454955;
+  --color-magnolia: #F3EFF5;
+  --color-apple-green: #72B01D;
+  --color-office-green: #3F7D20;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -37,4 +44,17 @@ html[lang="ar"] .font-editorial,
   font-family: "Neo Sans W23", "Neo Sans Arabic", var(--font-readex), "Segoe UI", Tahoma, sans-serif;
   font-weight: 500;
   letter-spacing: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

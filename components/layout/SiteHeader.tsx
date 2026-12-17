@@ -79,12 +79,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#454955]/10">
       <div
         ref={navRef}
-        className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4"
+        className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4"
       >
         <Link
           href={`/${locale}`}
           aria-label={`${dict.brandName} — ${dict.nav.home}`}
-          className="shrink-0 py-1.5 focus-visible:outline-2 focus-visible:outline-[#3F7D20] rounded-lg"
+          className="shrink-0 py-1.5 focus-visible:outline-2 focus-visible:outline-[#3F7D20]"
         >
           <Image
             src={BRAND_LOGO_PATH}
@@ -103,7 +103,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         >
           <Link
             href={`/${locale}`}
-            className={`px-3.5 py-2 text-sm font-medium transition-colors border-b-2 ${
+            className={`whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
               isActive(`/${locale}`)
                 ? 'border-[#3F7D20] text-[#3F7D20]'
                 : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -134,12 +134,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               },
             ] as const
           ).map((menu) => (
-            <div key={menu.id} className="relative">
+            <div key={menu.id} className="relative shrink-0">
               <button
                 type="button"
                 aria-expanded={openDropdown === menu.id}
                 onClick={() => toggleDropdown(menu.id)}
-                className={`inline-flex items-center gap-1 px-3.5 py-2 text-sm font-medium transition-colors border-b-2 ${
+                className={`whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
                   isActive(menu.prefix)
                     ? 'border-[#3F7D20] text-[#3F7D20]'
                     : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -154,13 +154,13 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               </button>
 
               {openDropdown === menu.id && (
-                <div className="absolute top-full start-0 mt-2 w-80 rounded-2xl bg-white border border-[#454955]/12 shadow-xl p-2 z-50">
+                <div className="absolute top-full start-0 mt-2 w-80 bg-white border border-[#454955]/15 shadow-2xl p-2 z-50">
                   {menu.items.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setDropdownState(null)}
-                      className="block rounded-xl px-3.5 py-3 hover:bg-[#F3EFF5] transition-colors"
+                      className="block px-3.5 py-3 hover:bg-[#F3EFF5] transition-colors"
                     >
                       <span className="block text-sm font-semibold text-[#454955]">
                         {item.label}
@@ -177,7 +177,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/quality`}
-            className={`px-3.5 py-2 text-sm font-medium transition-colors border-b-2 ${
+            className={`whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
               isActive(`/${locale}/quality`)
                 ? 'border-[#3F7D20] text-[#3F7D20]'
                 : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -188,7 +188,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/contact`}
-            className={`px-3.5 py-2 text-sm font-medium transition-colors border-b-2 ${
+            className={`whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
               isActive(`/${locale}/contact`)
                 ? 'border-[#3F7D20] text-[#3F7D20]'
                 : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -198,11 +198,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <Link
             href={switchHref}
             aria-label={`Switch language to ${dict.nav.languageSwitchLabel}`}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] transition-colors"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#454955] hover:text-[#3F7D20] transition-colors"
           >
             <Globe className="w-4 h-4 stroke-[1.75] text-[#3F7D20]" />
             <span>{dict.nav.languageSwitchLabel}</span>
@@ -212,7 +212,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             type="button"
             onClick={() => setDrawerOpen(true)}
             aria-label={`${dict.nav.inquiryShortlist} (${totalCount})`}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full border border-[#454955]/15 hover:border-[#3F7D20]/40 text-sm font-medium text-[#454955] transition-colors"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-full border border-[#454955]/20 hover:border-[#3F7D20]/50 text-sm font-medium text-[#454955] transition-colors"
           >
             <ClipboardList className="w-4 h-4 stroke-[1.75] text-[#3F7D20]" />
             <span data-testid="shortlist-counter" className="tabular-nums font-semibold">
@@ -222,7 +222,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/contact#rfq-form`}
-            className="hidden sm:inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-medium transition-colors"
+            className="whitespace-nowrap shrink-0 hidden sm:inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-medium transition-colors"
           >
             <span>{dict.nav.startInquiry}</span>
             <ArrowIcon className="w-4 h-4 stroke-[2]" />
@@ -234,7 +234,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             aria-expanded={mobileMenuOpen}
             data-testid="mobile-menu-toggle"
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#454955]/15 text-[#454955]"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#454955]/20 text-[#454955]"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -260,7 +260,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 rounded-xl text-sm font-medium text-[#454955] hover:bg-[#F3EFF5]"
+                className="px-3 py-2.5 text-sm font-medium text-[#454955] hover:bg-[#F3EFF5]"
               >
                 {item.label}
               </Link>

@@ -2,13 +2,26 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
-      return request.auth != null && request.auth.token.email != null;
+    match /{document=**} {
+      allow read, write: if false;
     }
 
-    function isBootstrappedOwner() {
-      return isSignedIn() &&
-        request.auth.token.email == 'ievolution0001@gmail.com' &&
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null &&
+        request.auth.token.email != null &&
+        request.auth.token.email is string &&
         request.auth.token.email_verified == true;
     }
 
@@ -17,14 +30,10 @@ service cloud.firestore {
     }
 
     function hasActiveStaffRole(allowedRoles) {
-      return isSignedIn() && (
-        isBootstrappedOwner() ||
-        (
-          exists(/databases/$(database)/documents/staffUsers/$(staffDocId())) &&
-          get(/databases/$(database)/documents/staffUsers/$(staffDocId())).data.active == true &&
-          get(/databases/$(database)/documents/staffUsers/$(staffDocId())).data.role in allowedRoles
-        )
-      );
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/staffUsers/$(staffDocId())) &&
+        get(/databases/$(database)/documents/staffUsers/$(staffDocId())).data.active == true &&
+        get(/databases/$(database)/documents/staffUsers/$(staffDocId())).data.role in allowedRoles;
     }
 
     function isAdmin() {
@@ -39,16 +48,35 @@ service cloud.firestore {
       return hasActiveStaffRole(['admin', 'sales']);
     }
 
-    function isValidPublicInquiry(data) {
-      return data.keys().hasOnly([
-        'reference', 'idempotencyKey', 'locale', 'fullName', 'company',
+    function isValidBilingualPair(obj, minLen, maxLen) {
+      return obj is map &&
+        obj.keys().hasAll(['en', 'ar']) &&
+        obj.keys().hasOnly(['en', 'ar']) &&
+        obj.en is string && obj.en.size() >= minLen && obj.en.size() <= maxLen &&
+        obj.ar is string && obj.ar.size() >= minLen && obj.ar.size() <= maxLen;
+    }
+
+    function isValidInquiryFields(data) {
+      return data.keys().hasAll([
+        'reference', 'idempotencyKey', 'idempotencyHash', 'locale', 'fullName', 'company',
         'businessEmail', 'phone', 'country', 'inquiryType', 'estimatedVolume',
         'packagingPreference', 'orderFrequency', 'targetDeliveryDate',
         'requirements', 'privacyAccepted', 'items', 'status', 'assignedTo',
         'notes', 'createdAt', 'updatedAt'
       ]) &&
-      data.reference is string && data.reference.size() >= 10 && data.reference.size() <= 40 &&
+      data.keys().hasOnly([
+        'reference', 'idempotencyKey', 'idempotencyHash', 'locale', 'fullName', 'company',
+        'businessEmail', 'phone', 'country', 'inquiryType', 'estimatedVolume',
+        'packagingPreference', 'orderFrequency', 'targetDeliveryDate',
+        'requirements', 'privacyAccepted', 'items', 'status', 'assignedTo',
+        'notes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.reference is string &&
+      data.reference.size() == 23 &&
+      data.reference.matches('^TEB-RFQ-[0-9]{8}-[A-F0-9]{6}$') &&
       data.idempotencyKey is string && data.idempotencyKey.size() >= 8 && data.idempotencyKey.size() <= 128 &&
+      data.idempotencyHash is string && data.idempotencyHash.size() == 64 &&
+      data.idempotencyHash.matches('^[a-f0-9]{64}$') &&
       data.locale in ['en', 'ar'] &&
       data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
       data.company is string && data.company.size() >= 2 && data.company.size() <= 140 &&
@@ -66,72 +94,302 @@ service cloud.firestore {
       data.requirements is string && data.requirements.size() >= 10 && data.requirements.size() <= 3000 &&
       data.privacyAccepted == true &&
       data.items is list && data.items.size() <= 20 &&
-      data.status == 'New' &&
-      data.assignedTo == '' &&
-      data.notes is list && data.notes.size() == 0 &&
-      data.createdAt == request.time &&
-      data.updatedAt == request.time;
+      (data.items.size() == 0 || data.items[0] is map) &&
+      data.status in ['New', 'Contacted', 'Qualified', 'Quoted', 'Won', 'Lost'] &&
+      data.assignedTo is string && data.assignedTo.size() <= 160 &&
+      data.notes is list && data.notes.size() <= 50 &&
+      (data.notes.size() == 0 || data.notes[0] is map) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
     }
 
-    function isValidPublicOutbox(data) {
-      return data.keys().hasOnly([
+    function isValidPublicOutboxCreate(data, outboxId) {
+      return data.keys().hasAll([
         'inquiryId', 'inquiryReference', 'channel', 'status',
         'attempts', 'lastError', 'createdAt', 'updatedAt'
       ]) &&
-      data.inquiryId is string && data.inquiryId.size() >= 8 && data.inquiryId.size() <= 128 &&
-      data.inquiryReference is string && data.inquiryReference.size() >= 10 && data.inquiryReference.size() <= 40 &&
+      data.keys().hasOnly([
+        'inquiryId', 'inquiryReference', 'channel', 'status',
+        'attempts', 'lastError', 'createdAt', 'updatedAt'
+      ]) &&
+      data.inquiryId is string && isValidId(data.inquiryId) &&
+      outboxId == 'out_' + data.inquiryId &&
+      data.inquiryReference is string && data.inquiryReference.size() == 23 &&
+      data.inquiryReference.matches('^TEB-RFQ-[0-9]{8}-[A-F0-9]{6}$') &&
       data.channel == 'email' &&
       data.status == 'pending' &&
       data.attempts == 0 &&
       data.lastError is string && data.lastError.size() <= 400 &&
       data.createdAt == request.time &&
+      data.updatedAt == request.time &&
+      existsAfter(/databases/$(database)/documents/inquiries/$(data.inquiryId));
+    }
+
+    function isValidPublicSyncJobCreate(data, jobId) {
+      return data.keys().hasAll([
+        'inquiryId', 'inquiryReference', 'target', 'status',
+        'externalId', 'attempts', 'lastMessage', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'inquiryId', 'inquiryReference', 'target', 'status',
+        'externalId', 'attempts', 'lastMessage', 'createdAt', 'updatedAt'
+      ]) &&
+      data.inquiryId is string && isValidId(data.inquiryId) &&
+      jobId == 'job_' + data.inquiryId &&
+      data.inquiryReference is string && data.inquiryReference.size() == 23 &&
+      data.inquiryReference.matches('^TEB-RFQ-[0-9]{8}-[A-F0-9]{6}$') &&
+      data.target == 'odoo_crm' &&
+      data.status in ['disabled', 'queued'] &&
+      data.externalId is string && data.externalId.size() <= 128 &&
+      data.attempts == 0 &&
+      data.lastMessage is string && data.lastMessage.size() <= 400 &&
+      data.createdAt == request.time &&
+      data.updatedAt == request.time &&
+      existsAfter(/databases/$(database)/documents/inquiries/$(data.inquiryId));
+    }
+
+    function isValidRfqIdempotencyCreate(data, idemHash) {
+      return idemHash.size() == 64 && idemHash.matches('^[a-f0-9]{64}$') &&
+        data.keys().hasAll(['inquiryId', 'reference', 'createdAt']) &&
+        data.keys().hasOnly(['inquiryId', 'reference', 'createdAt']) &&
+        data.inquiryId is string && isValidId(data.inquiryId) &&
+        data.reference is string && data.reference.size() == 23 &&
+        data.reference.matches('^TEB-RFQ-[0-9]{8}-[A-F0-9]{6}$') &&
+        data.createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/inquiries/$(data.inquiryId));
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+        'id', 'slug', 'family', 'cutType', 'status', 'approvalStatus',
+        'name', 'summary', 'description', 'imageUrl', 'imageAlt',
+        'gallery', 'channels', 'packagingNote', 'specifications', 'variants', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'slug', 'family', 'cutType', 'status', 'approvalStatus',
+        'name', 'summary', 'description', 'imageUrl', 'imageAlt',
+        'gallery', 'channels', 'packagingNote', 'specifications', 'variants', 'updatedAt'
+      ]) &&
+      data.id == productId &&
+      data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 128 &&
+      data.family is string && data.family.size() >= 2 && data.family.size() <= 80 &&
+      data.cutType in ['straight-cut', 'crinkle-cut', 'wedges', 'foodservice-pack'] &&
+      data.status in ['draft', 'review', 'published', 'archived'] &&
+      data.approvalStatus in ['staging_concept', 'verified'] &&
+      isValidBilingualPair(data.name, 2, 160) &&
+      isValidBilingualPair(data.summary, 0, 600) &&
+      isValidBilingualPair(data.description, 0, 2400) &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 400 &&
+      isValidBilingualPair(data.imageAlt, 1, 240) &&
+      data.gallery is list && data.gallery.size() <= 10 &&
+      data.channels is list && data.channels.size() >= 1 && data.channels.size() <= 4 &&
+      data.channels.hasOnly(['horeca', 'retail', 'distribution', 'export']) &&
+      isValidBilingualPair(data.packagingNote, 0, 600) &&
+      data.specifications is list && data.specifications.size() <= 20 &&
+      data.variants is list && data.variants.size() <= 12 &&
       data.updatedAt == request.time;
     }
 
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+        'siteMode', 'verifiedEmail', 'verifiedPhone', 'verifiedWhatsapp',
+        'verifiedAddressEn', 'verifiedAddressAr', 'privateLabelEnabled',
+        'tollProcessingEnabled', 'coldStorageEnabled', 'careersEnabled',
+        'odooEnabled', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'siteMode', 'verifiedEmail', 'verifiedPhone', 'verifiedWhatsapp',
+        'verifiedAddressEn', 'verifiedAddressAr', 'privateLabelEnabled',
+        'tollProcessingEnabled', 'coldStorageEnabled', 'careersEnabled',
+        'odooEnabled', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.siteMode in ['staging', 'production'] &&
+      data.verifiedEmail is string && data.verifiedEmail.size() <= 160 &&
+      data.verifiedPhone is string && data.verifiedPhone.size() <= 40 &&
+      data.verifiedWhatsapp is string && data.verifiedWhatsapp.size() <= 40 &&
+      data.verifiedAddressEn is string && data.verifiedAddressEn.size() <= 240 &&
+      data.verifiedAddressAr is string && data.verifiedAddressAr.size() <= 240 &&
+      data.privateLabelEnabled is bool &&
+      data.tollProcessingEnabled is bool &&
+      data.coldStorageEnabled is bool &&
+      data.careersEnabled is bool &&
+      data.odooEnabled is bool &&
+      data.updatedBy is string && data.updatedBy.size() >= 2 && data.updatedBy.size() <= 160 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidStaffUser(data) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'role', 'active', 'invitedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'role', 'active', 'invitedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() <= 128 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+      data.displayName is string && data.displayName.size() <= 120 &&
+      data.role in ['admin', 'editor', 'sales'] &&
+      data.active is bool &&
+      data.invitedBy is string && data.invitedBy.size() >= 2 && data.invitedBy.size() <= 160 &&
+      data.createdAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+        'actorEmail', 'actorRole', 'action', 'entityType', 'entityId', 'summary', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'actorEmail', 'actorRole', 'action', 'entityType', 'entityId', 'summary', 'createdAt'
+      ]) &&
+      data.actorEmail is string && data.actorEmail.size() >= 5 && data.actorEmail.size() <= 160 &&
+      data.actorRole in ['admin', 'editor', 'sales'] &&
+      data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+      data.entityType is string && data.entityType.size() >= 2 && data.entityType.size() <= 60 &&
+      data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128 &&
+      data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500 &&
+      data.createdAt == request.time;
+    }
+
     match /inquiries/{inquiryId} {
-      allow create: if isValidPublicInquiry(request.resource.data);
-      allow read: if isSalesOrAdmin();
-      allow update: if isSalesOrAdmin() &&
-        request.resource.data.reference == resource.data.reference &&
-        request.resource.data.idempotencyKey == resource.data.idempotencyKey &&
-        request.resource.data.status in ['New', 'Contacted', 'Qualified', 'Quoted', 'Won', 'Lost'];
+      allow get: if isValidId(inquiryId) && isSalesOrAdmin();
+      allow list: if isSalesOrAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiryFields(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().assignedTo == '' &&
+        incoming().notes.size() == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/rfqIdempotency/$(incoming().idempotencyHash)) &&
+        existsAfter(/databases/$(database)/documents/outbox/$('out_' + inquiryId)) &&
+        existsAfter(/databases/$(database)/documents/syncJobs/$('job_' + inquiryId));
+      allow update: if isValidId(inquiryId) &&
+        isSalesOrAdmin() &&
+        isValidInquiryFields(incoming()) &&
+        incoming().reference == existing().reference &&
+        incoming().idempotencyKey == existing().idempotencyKey &&
+        incoming().idempotencyHash == existing().idempotencyHash &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedTo', 'notes', 'updatedAt']);
       allow delete: if false;
     }
 
+    match /rfqIdempotency/{idemHash} {
+      allow get: if isValidId(idemHash) && isSalesOrAdmin();
+      allow list: if isSalesOrAdmin();
+      allow create: if isValidId(idemHash) && isValidRfqIdempotencyCreate(incoming(), idemHash);
+      allow update, delete: if false;
+    }
+
     match /outbox/{outboxId} {
-      allow create: if isValidPublicOutbox(request.resource.data);
-      allow read, update: if isSalesOrAdmin();
+      allow get: if isValidId(outboxId) && isSalesOrAdmin();
+      allow list: if isSalesOrAdmin();
+      allow create: if isValidId(outboxId) && isValidPublicOutboxCreate(incoming(), outboxId);
+      allow update: if isValidId(outboxId) &&
+        isSalesOrAdmin() &&
+        incoming().inquiryId == existing().inquiryId &&
+        incoming().inquiryReference == existing().inquiryReference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'attempts', 'lastError', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /syncJobs/{jobId} {
+      allow get: if isValidId(jobId) && isSalesOrAdmin();
+      allow list: if isSalesOrAdmin();
+      allow create: if isValidId(jobId) && isValidPublicSyncJobCreate(incoming(), jobId);
+      allow update: if isValidId(jobId) &&
+        hasActiveStaffRole(['admin']) &&
+        incoming().inquiryId == existing().inquiryId &&
+        incoming().inquiryReference == existing().inquiryReference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().status in ['disabled', 'queued', 'test_double_synced', 'synced', 'failed'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'externalId', 'attempts', 'lastMessage', 'updatedAt']);
       allow delete: if false;
     }
 
     match /products/{productId} {
-      allow read: if resource.data.status == 'published' || isCatalogEditor();
-      allow create, update: if isCatalogEditor();
-      allow delete: if isAdmin();
+      allow get: if isValidId(productId) && (existing().status == 'published' || isCatalogEditor());
+      allow list: if resource.data.status == 'published' || isCatalogEditor();
+      allow create: if isValidId(productId) && isCatalogEditor() && isValidProduct(incoming(), productId);
+      allow update: if isValidId(productId) && isCatalogEditor() && isValidProduct(incoming(), productId);
+      allow delete: if isValidId(productId) && isAdmin();
     }
 
     match /siteSettings/{docId} {
-      allow read: if docId == 'main' || isAdmin();
-      allow create, update: if isAdmin();
+      allow get: if isValidId(docId) && (docId == 'main' || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(docId) && docId == 'main' && isAdmin() && isValidSiteSettings(incoming());
       allow delete: if false;
     }
 
+    match /systemConfig/{docId} {
+      allow get: if isValidId(docId) && docId == 'bootstrap' && isSignedIn();
+      allow list: if false;
+      allow create: if isValidId(docId) &&
+        docId == 'bootstrap' &&
+        isSignedIn() &&
+        !exists(/databases/$(database)/documents/systemConfig/bootstrap) &&
+        incoming().keys().hasAll(['ownerUid', 'ownerEmail', 'bootstrappedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'ownerEmail', 'bootstrappedAt']) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().ownerEmail == request.auth.token.email.lower() &&
+        incoming().bootstrappedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/staffUsers/$(staffDocId()));
+      allow update, delete: if false;
+    }
+
     match /staffUsers/{staffId} {
-      allow read: if isAdmin() || (isSignedIn() && staffId == staffDocId());
-      allow create, update: if isAdmin();
+      allow get: if isValidId(staffId) && (isAdmin() || (isSignedIn() && staffId == staffDocId()));
+      allow list: if isAdmin();
+      allow create: if isValidId(staffId) &&
+        isValidStaffUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isSignedIn() &&
+            staffId == staffDocId() &&
+            !exists(/databases/$(database)/documents/systemConfig/bootstrap) &&
+            existsAfter(/databases/$(database)/documents/systemConfig/bootstrap) &&
+            incoming().uid == request.auth.uid &&
+            incoming().email == request.auth.token.email.lower() &&
+            incoming().role == 'admin' &&
+            incoming().active == true
+          )
+        );
+      allow update: if isValidId(staffId) &&
+        isAdmin() &&
+        isValidStaffUser(incoming()) &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['uid', 'displayName', 'role', 'active', 'invitedBy', 'updatedAt']);
       allow delete: if false;
     }
 
     match /auditLogs/{logId} {
-      allow read: if isAdmin();
-      allow create: if hasActiveStaffRole(['admin', 'editor', 'sales']) &&
-        request.resource.data.actorEmail is string &&
-        request.resource.data.action is string &&
-        request.resource.data.createdAt == request.time;
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        (
+          hasActiveStaffRole(['admin', 'editor', 'sales']) ||
+          (
+            isSignedIn() &&
+            !exists(/databases/$(database)/documents/systemConfig/bootstrap) &&
+            existsAfter(/databases/$(database)/documents/systemConfig/bootstrap) &&
+            incoming().actorEmail == request.auth.token.email.lower() &&
+            incoming().actorRole == 'admin'
+          )
+        );
       allow update, delete: if false;
     }
 
-    match /{document=**} {
+    match /rfqRateLimits/{bucketId} {
       allow read, write: if false;
     }
   }

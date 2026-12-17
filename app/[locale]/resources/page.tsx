@@ -35,8 +35,8 @@ export default async function ResourcesPage({
   const resources = await catalogRepository.listResources();
 
   return (
-    <div className="bg-[#F3EFF5]/45 min-h-[70vh] py-12 lg:py-16">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-10">
+    <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
         <div className="max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
             <BookOpen className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
@@ -52,11 +52,11 @@ export default async function ResourcesPage({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-b border-[#454955]/15 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#454955]/15 bg-white">
           {resources.map((article) => (
             <article
               key={article.slug}
-              className="bg-white rounded-2xl p-7 border border-[#454955]/10 flex flex-col justify-between gap-5"
+              className="p-8 lg:p-10 flex flex-col justify-between gap-6"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs text-[#454955]/65">
