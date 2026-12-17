@@ -2,11 +2,18 @@
 
 import React, { useState } from 'react';
 import { CheckCircle2, Image as ImageIcon, PlusCircle, Save } from 'lucide-react';
+import {
+  PRODUCT_CATEGORIES,
+  PRODUCT_CUT_TYPES,
+  PRODUCT_FAMILIES,
+} from '@/lib/domain';
 import { ASSET_MANIFEST } from '@/lib/seed-data';
 import type {
   ApprovalStatus,
   PackagingChannel,
+  ProductCategory,
   ProductCutType,
+  ProductFamily,
   ProductItem,
   PublishStatus,
 } from '@/lib/types';
@@ -16,12 +23,6 @@ interface AdminCatalogPanelProps {
   onSaveProduct: (product: ProductItem) => Promise<void>;
 }
 
-const CUT_TYPES: ProductCutType[] = [
-  'straight-cut',
-  'crinkle-cut',
-  'wedges',
-  'foodservice-pack',
-];
 const CHANNELS: PackagingChannel[] = ['horeca', 'retail', 'distribution', 'export'];
 
 export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanelProps) {
@@ -33,23 +34,31 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
     setEditing({
       id,
       slug: `new-product-${Date.now().toString().slice(-4)}`,
-      family: 'frozen-potato',
+      primaryCategory: 'Frozen Potatoes',
+      category: 'Fries',
+      family: 'classic-french-fries',
       cutType: 'straight-cut',
+      skinOn: false,
+      attributes: ['frozen', 'peeled'],
       status: 'draft',
       approvalStatus: 'staging_concept',
       name: { en: '', ar: '' },
       summary: { en: '', ar: '' },
       description: { en: '', ar: '' },
-      imageUrl: '/images/product-straight-cut.jpg',
+      imageUrl: '/images/products/tebara_foods_straight_cut_french_fries.png',
       imageAlt: { en: 'Frozen potato product visual', ar: 'صورة منتج بطاطس مجمدة' },
       gallery: [],
-      channels: ['horeca', 'export'],
+      channels: ['horeca', 'retail', 'distribution', 'export'],
+      culinaryApplications: { en: [], ar: [] },
       packagingNote: {
         en: 'Packaging specifications confirmed upon commercial inquiry.',
         ar: 'يتم تأكيد مواصفات التغليف عند الطلب التجاري.',
       },
       specifications: [],
       variants: [],
+      relatedProductIds: [],
+      sku: '',
+      odooProductId: '',
       updatedAt: new Date().toISOString(),
     });
   };
@@ -85,7 +94,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
 
   return (
     <div className="space-y-8">
-      <div className="bg-white border border-[#454955]/12 p-6 space-y-5">
+      <div className="bg-white border border-[#454955]/12 rounded-[10px] p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-editorial text-2xl text-[#454955]">
@@ -108,7 +117,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
         {editing && (
           <form
             onSubmit={handleSave}
-            className="bg-[#F3EFF5]/70 border border-[#3F7D20]/25 p-5 space-y-4"
+            className="bg-[#F3EFF5]/70 border border-[#3F7D20]/25 rounded-[10px] p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#454955]">
@@ -123,7 +132,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
               <div>
                 <label className="text-xs font-medium text-[#454955]/75 block mb-1">Slug</label>
                 <input
@@ -131,8 +140,40 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   required
                   value={editing.slug}
                   onChange={(e) => setEditing({ ...editing, slug: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#454955]/75 block mb-1">Category</label>
+                <select
+                  value={editing.category}
+                  onChange={(e) =>
+                    setEditing({ ...editing, category: e.target.value as ProductCategory })
+                  }
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
+                >
+                  {PRODUCT_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#454955]/75 block mb-1">Family</label>
+                <select
+                  value={editing.family}
+                  onChange={(e) =>
+                    setEditing({ ...editing, family: e.target.value as ProductFamily })
+                  }
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
+                >
+                  {PRODUCT_FAMILIES.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="text-xs font-medium text-[#454955]/75 block mb-1">Cut Type</label>
@@ -141,9 +182,9 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, cutType: e.target.value as ProductCutType })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 >
-                  {CUT_TYPES.map((c) => (
+                  {PRODUCT_CUT_TYPES.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -159,7 +200,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, status: e.target.value as PublishStatus })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 >
                   <option value="draft">draft</option>
                   <option value="review">review</option>
@@ -179,7 +220,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       approvalStatus: e.target.value as ApprovalStatus,
                     })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 >
                   <option value="staging_concept">staging_concept</option>
                   <option value="verified">verified</option>
@@ -192,7 +233,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                 <select
                   value={editing.imageUrl}
                   onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 >
                   {ASSET_MANIFEST.filter((a) => a.path.startsWith('/images/')).map((asset) => (
                     <option key={asset.id} value={asset.path}>
@@ -215,7 +256,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, name: { ...editing.name, en: e.target.value } })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 />
               </div>
               <div>
@@ -230,7 +271,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                   onChange={(e) =>
                     setEditing({ ...editing, name: { ...editing.name, ar: e.target.value } })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 />
               </div>
               <div>
@@ -246,7 +287,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       summary: { ...editing.summary, en: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 />
               </div>
               <div>
@@ -263,9 +304,45 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       summary: { ...editing.summary, ar: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
                 />
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+              <div>
+                <label className="text-xs font-medium text-[#454955]/75 block mb-1">
+                  Internal SKU (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={editing.sku ?? ''}
+                  onChange={(e) => setEditing({ ...editing, sku: e.target.value })}
+                  placeholder="Pending ERP SKU"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[#454955]/75 block mb-1">
+                  Odoo Product ID (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={editing.odooProductId ?? ''}
+                  onChange={(e) => setEditing({ ...editing, odooProductId: e.target.value })}
+                  placeholder="Sync ready"
+                  className="w-full px-3 py-2 text-sm border border-[#454955]/20 rounded-[10px] bg-white"
+                />
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#454955] pt-4">
+                <input
+                  type="checkbox"
+                  checked={editing.skinOn}
+                  onChange={(e) => setEditing({ ...editing, skinOn: e.target.checked })}
+                  className="accent-[#3F7D20]"
+                />
+                <span>Skin-On Cut</span>
+              </label>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -304,7 +381,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
             <thead>
               <tr className="border-b border-[#454955]/10 text-xs text-[#454955]/65">
                 <th className="py-2.5 pr-4 font-semibold">Product (EN / AR)</th>
-                <th className="py-2.5 pr-4 font-semibold">Cut</th>
+                <th className="py-2.5 pr-4 font-semibold">Category / Cut</th>
                 <th className="py-2.5 pr-4 font-semibold">Status</th>
                 <th className="py-2.5 pr-4 font-semibold">Approval</th>
                 <th className="py-2.5 font-semibold text-right">Action</th>
@@ -319,7 +396,13 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
                       {prod.name.ar}
                     </div>
                   </td>
-                  <td className="py-3 pr-4 text-xs text-[#454955]/80">{prod.cutType}</td>
+                  <td className="py-3 pr-4 text-xs text-[#454955]/80">
+                    <div>{prod.category}</div>
+                    <div className="text-[#454955]/60">
+                      {prod.cutType}
+                      {prod.skinOn ? ' · skin-on' : ''}
+                    </div>
+                  </td>
                   <td className="py-3 pr-4 text-xs font-medium text-[#454955]">{prod.status}</td>
                   <td className="py-3 pr-4 text-xs font-semibold text-[#3F7D20]">
                     {prod.approvalStatus}
@@ -340,7 +423,7 @@ export function AdminCatalogPanel({ products, onSaveProduct }: AdminCatalogPanel
         </div>
       </div>
 
-      <div className="bg-white border border-[#454955]/12 p-6 space-y-4">
+      <div className="bg-white border border-[#454955]/12 rounded-[10px] p-6 space-y-4">
         <div className="flex items-center gap-2">
           <ImageIcon className="w-5 h-5 text-[#3F7D20] stroke-[1.75]" />
           <h2 className="font-editorial text-2xl text-[#454955]">

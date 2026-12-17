@@ -167,7 +167,7 @@ export default async function WorkWithUsPage({
           {/* HoReCa Editorial Split */}
           <article
             id="horeca"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white scroll-mt-24"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white rounded-[10px] border border-[#454955]/12 overflow-hidden scroll-mt-24"
           >
             <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden">
               <Image
@@ -223,7 +223,7 @@ export default async function WorkWithUsPage({
           {/* Retail Editorial Split */}
           <article
             id="retail"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white scroll-mt-24"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white rounded-[10px] border border-[#454955]/12 overflow-hidden scroll-mt-24"
           >
             <div className="lg:col-span-6 p-8 lg:p-10 space-y-5 order-2 lg:order-1">
               <div>

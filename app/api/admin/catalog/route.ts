@@ -16,9 +16,15 @@ export async function GET(req: NextRequest) {
     bearerToken: authz.user.idToken,
   }).catch(() => []);
 
+  const mergedById = new Map<string, ProductItem>(SEED_PRODUCTS.map((p) => [p.id, p]));
+  for (const doc of docs) {
+    const existing = mergedById.get(doc.id);
+    mergedById.set(doc.id, existing ? { ...existing, ...doc } : doc);
+  }
+
   return NextResponse.json({
     ok: true,
-    products: docs.length > 0 ? docs : SEED_PRODUCTS,
+    products: Array.from(mergedById.values()),
   });
 }
 
@@ -41,7 +47,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const product = parsed.data;
+  const rawProduct = parsed.data;
+  const product = {
+    ...rawProduct,
+    ...(rawProduct.sku ? { sku: rawProduct.sku } : {}),
+    ...(rawProduct.odooProductId ? { odooProductId: rawProduct.odooProductId } : {}),
+  };
+  if (!rawProduct.sku) delete product.sku;
+  if (!rawProduct.odooProductId) delete product.odooProductId;
+
   const logId = `aud_prod_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
 
   await commitWrites(

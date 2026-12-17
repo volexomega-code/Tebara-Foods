@@ -79,19 +79,76 @@
     },
     "Product": {
       "title": "Product",
-      "description": "Bilingual frozen potato product with publication and approval gate.",
+      "description": "Bilingual frozen potato product with full category/family/cut taxonomy, attributes, culinary applications, and publication gate.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 2, "maxLength": 128 },
         "slug": { "type": "string", "minLength": 2, "maxLength": 128 },
-        "family": { "type": "string", "minLength": 2, "maxLength": 80 },
-        "cutType": { "type": "string", "enum": ["straight-cut", "crinkle-cut", "wedges", "foodservice-pack"] },
+        "primaryCategory": { "type": "string", "enum": ["Frozen Potatoes"] },
+        "category": { "type": "string", "enum": ["Fries", "Wedges", "Slices", "Potato Specialties"] },
+        "family": {
+          "type": "string",
+          "enum": [
+            "classic-french-fries",
+            "crinkle-cut-fries",
+            "shoestring-fries",
+            "steak-fries",
+            "steakhouse-fries",
+            "dipper-fries",
+            "potato-wedges",
+            "potato-slices",
+            "potato-specialties"
+          ]
+        },
+        "cutType": {
+          "type": "string",
+          "enum": [
+            "classic-cut",
+            "straight-cut",
+            "crinkle-cut",
+            "thin-cut",
+            "thick-cut",
+            "wide-cut",
+            "scoop-cut",
+            "wedge-cut",
+            "round-cut",
+            "diced-cut",
+            "cubed-cut",
+            "whole-potatoes"
+          ]
+        },
+        "skinOn": { "type": "boolean" },
+        "attributes": { "type": "array" },
         "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
         "approvalStatus": { "type": "string", "enum": ["staging_concept", "verified"] },
         "imageUrl": { "type": "string", "maxLength": 400 },
+        "relatedProductIds": { "type": "array" },
+        "sku": { "type": "string", "maxLength": 64 },
+        "odooProductId": { "type": "string", "maxLength": 64 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "slug", "family", "cutType", "status", "approvalStatus", "name", "summary", "description", "imageUrl", "imageAlt", "channels", "packagingNote", "updatedAt"]
+      "required": [
+        "id",
+        "slug",
+        "primaryCategory",
+        "category",
+        "family",
+        "cutType",
+        "skinOn",
+        "attributes",
+        "status",
+        "approvalStatus",
+        "name",
+        "summary",
+        "description",
+        "imageUrl",
+        "imageAlt",
+        "channels",
+        "culinaryApplications",
+        "packagingNote",
+        "relatedProductIds",
+        "updatedAt"
+      ]
     },
     "SiteSettings": {
       "title": "SiteSettings",
@@ -186,7 +243,7 @@
     },
     "/products/{productId}": {
       "schema": { "$ref": "#/entities/Product" },
-      "description": "Bilingual frozen potato product catalog."
+      "description": "Bilingual frozen potato product catalog (24 canonical SKUs)."
     },
     "/siteSettings/{docId}": {
       "schema": { "$ref": "#/entities/SiteSettings" },

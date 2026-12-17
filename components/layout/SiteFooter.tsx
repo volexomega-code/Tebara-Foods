@@ -19,8 +19,8 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
     <footer className="bg-white border-t border-[#454955]/10 text-[#454955]">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 py-14 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
-          <div className="lg:col-span-4 space-y-5">
-            <Link href={`/${locale}`} className="inline-block">
+          <div className="lg:col-span-3 space-y-5">
+            <Link href={`/${locale}`} className="inline-block rounded-[10px]">
               <Image
                 src={BRAND_LOGO_PATH}
                 alt={dict.brandName}
@@ -47,7 +47,18 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
             </ul>
           </div>
 
-          <div className="lg:col-span-3 space-y-3">
+          <div className="lg:col-span-2 space-y-3">
+            <h2 className="text-sm font-semibold text-[#454955]">{dict.footer.categoriesTitle}</h2>
+            <ul className="space-y-2.5 text-sm text-[#454955]/80">
+              <li><Link href={`/${locale}/products?category=Fries`} className="hover:text-[#3F7D20] transition-colors">{dict.categoryLabels.Fries}</Link></li>
+              <li><Link href={`/${locale}/products?category=Wedges`} className="hover:text-[#3F7D20] transition-colors">{dict.categoryLabels.Wedges}</Link></li>
+              <li><Link href={`/${locale}/products?category=Slices`} className="hover:text-[#3F7D20] transition-colors">{dict.categoryLabels.Slices}</Link></li>
+              <li><Link href={`/${locale}/products?category=Potato+Specialties`} className="hover:text-[#3F7D20] transition-colors">{dict.categoryLabels['Potato Specialties']}</Link></li>
+              <li><Link href={`/${locale}/products?skinOn=skin-on`} className="hover:text-[#3F7D20] transition-colors">{dict.catalog.skinOnOnly}</Link></li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2 space-y-3">
             <h2 className="text-sm font-semibold text-[#454955]">{dict.footer.commercialTitle}</h2>
             <ul className="space-y-2.5 text-sm text-[#454955]/80">
               <li><Link href={`/${locale}/work-with-us#horeca`} className="hover:text-[#3F7D20] transition-colors">{dict.dropdowns.workItems[0].label}</Link></li>

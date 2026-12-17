@@ -16,23 +16,36 @@ export async function generateMetadata({
   return {
     title: dict.nav.contact,
     description: dict.rfq.pageSubtitle,
+    alternates: {
+      canonical: `/${locale}/contact`,
+      languages: {
+        en: '/en/contact',
+        ar: '/ar/contact',
+      },
+    },
   };
 }
 
 export default async function ContactPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
   const dict = getDictionary(locale);
-  const [settings, products] = await Promise.all([
+  const [settings, products, sp] = await Promise.all([
     catalogRepository.getSiteSettings(),
     catalogRepository.listPublicProducts(),
+    searchParams,
   ]);
+
+  const initialProductSlug =
+    typeof sp.product === 'string' && /^[a-z0-9-]+$/.test(sp.product) ? sp.product : undefined;
 
   return (
     <div className="bg-[#F3EFF5] min-h-[75vh] py-14 lg:py-20">
@@ -47,7 +60,12 @@ export default async function ContactPage({
           </p>
         </div>
 
-        <ContactRfqClient locale={locale} settings={settings} products={products} />
+        <ContactRfqClient
+          locale={locale}
+          settings={settings}
+          products={products}
+          initialProductSlug={initialProductSlug}
+        />
       </div>
     </div>
   );

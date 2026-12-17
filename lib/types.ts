@@ -3,8 +3,45 @@ export type SiteMode = 'staging' | 'production';
 export type StaffRole = 'admin' | 'editor' | 'sales';
 export type PublishStatus = 'draft' | 'review' | 'published' | 'archived';
 export type ApprovalStatus = 'staging_concept' | 'verified';
-export type ProductCutType = 'straight-cut' | 'crinkle-cut' | 'wedges' | 'foodservice-pack';
+
+export type ProductCategory = 'Fries' | 'Wedges' | 'Slices' | 'Potato Specialties';
+
+export type ProductFamily =
+  | 'classic-french-fries'
+  | 'crinkle-cut-fries'
+  | 'shoestring-fries'
+  | 'steak-fries'
+  | 'steakhouse-fries'
+  | 'dipper-fries'
+  | 'potato-wedges'
+  | 'potato-slices'
+  | 'potato-specialties';
+
+export type ProductCutType =
+  | 'classic-cut'
+  | 'straight-cut'
+  | 'crinkle-cut'
+  | 'thin-cut'
+  | 'thick-cut'
+  | 'wide-cut'
+  | 'scoop-cut'
+  | 'wedge-cut'
+  | 'round-cut'
+  | 'diced-cut'
+  | 'cubed-cut'
+  | 'whole-potatoes';
+
+export type ProductAttribute =
+  | 'frozen'
+  | 'skin-on'
+  | 'peeled'
+  | 'blanched'
+  | 'ridged'
+  | 'scoop-shape'
+  | 'specialty-bite';
+
 export type PackagingChannel = 'horeca' | 'retail' | 'export' | 'distribution';
+
 export type InquiryType =
   | 'horeca_supply'
   | 'retail_supply'
@@ -12,6 +49,7 @@ export type InquiryType =
   | 'export_inquiry'
   | 'specifications_samples'
   | 'general_inquiry';
+
 export type InquiryStatus = 'New' | 'Contacted' | 'Qualified' | 'Quoted' | 'Won' | 'Lost';
 export type SyncJobStatus = 'disabled' | 'queued' | 'test_double_synced' | 'synced' | 'failed';
 
@@ -32,8 +70,12 @@ export interface ProductVariant {
 export interface ProductItem {
   id: string;
   slug: string;
-  family: string;
+  primaryCategory: 'Frozen Potatoes';
+  category: ProductCategory;
+  family: ProductFamily;
   cutType: ProductCutType;
+  skinOn: boolean;
+  attributes: ProductAttribute[];
   status: PublishStatus;
   approvalStatus: ApprovalStatus;
   name: BilingualText;
@@ -43,9 +85,16 @@ export interface ProductItem {
   imageAlt: BilingualText;
   gallery: Array<{ url: string; alt: BilingualText }>;
   channels: PackagingChannel[];
+  culinaryApplications: { en: string[]; ar: string[] };
   packagingNote: BilingualText;
   specifications: Array<{ label: BilingualText; value: BilingualText }>;
   variants: ProductVariant[];
+  relatedProductIds: string[];
+  searchKeywords?: string[];
+  seoTitle?: BilingualText;
+  seoDescription?: BilingualText;
+  sku?: string;
+  odooProductId?: string;
   updatedAt: string;
 }
 

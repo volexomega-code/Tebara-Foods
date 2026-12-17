@@ -5,10 +5,58 @@ import type {
   InquiryType,
   Locale,
   PackagingChannel,
+  ProductAttribute,
+  ProductCategory,
+  ProductCutType,
+  ProductFamily,
   ProductItem,
   ShortlistItem,
   StaffRole,
 } from './types';
+
+export const PRODUCT_CATEGORIES: ProductCategory[] = [
+  'Fries',
+  'Wedges',
+  'Slices',
+  'Potato Specialties',
+];
+
+export const PRODUCT_FAMILIES: ProductFamily[] = [
+  'classic-french-fries',
+  'crinkle-cut-fries',
+  'shoestring-fries',
+  'steak-fries',
+  'steakhouse-fries',
+  'dipper-fries',
+  'potato-wedges',
+  'potato-slices',
+  'potato-specialties',
+];
+
+export const PRODUCT_CUT_TYPES: ProductCutType[] = [
+  'straight-cut',
+  'classic-cut',
+  'crinkle-cut',
+  'thin-cut',
+  'thick-cut',
+  'wide-cut',
+  'scoop-cut',
+  'wedge-cut',
+  'round-cut',
+  'diced-cut',
+  'cubed-cut',
+  'whole-potatoes',
+];
+
+export const PRODUCT_ATTRIBUTES: ProductAttribute[] = [
+  'frozen',
+  'skin-on',
+  'peeled',
+  'blanched',
+  'ridged',
+  'scoop-shape',
+  'specialty-bite',
+];
 
 export const INQUIRY_STATUSES: InquiryStatus[] = [
   'New',
@@ -72,8 +120,49 @@ export type RfqSubmissionInput = z.infer<typeof rfqSubmissionSchema>;
 export const productSaveSchema = z.object({
   id: z.string().min(2).max(128).regex(/^[a-zA-Z0-9_-]+$/),
   slug: z.string().min(2).max(128).regex(/^[a-z0-9-]+$/),
-  family: z.string().min(2).max(80).default('frozen-potato'),
-  cutType: z.enum(['straight-cut', 'crinkle-cut', 'wedges', 'foodservice-pack']),
+  primaryCategory: z.literal('Frozen Potatoes').default('Frozen Potatoes'),
+  category: z.enum(['Fries', 'Wedges', 'Slices', 'Potato Specialties']).default('Fries'),
+  family: z.enum([
+    'classic-french-fries',
+    'crinkle-cut-fries',
+    'shoestring-fries',
+    'steak-fries',
+    'steakhouse-fries',
+    'dipper-fries',
+    'potato-wedges',
+    'potato-slices',
+    'potato-specialties',
+  ]),
+  cutType: z.enum([
+    'classic-cut',
+    'straight-cut',
+    'crinkle-cut',
+    'thin-cut',
+    'thick-cut',
+    'wide-cut',
+    'scoop-cut',
+    'wedge-cut',
+    'round-cut',
+    'diced-cut',
+    'cubed-cut',
+    'whole-potatoes',
+  ]),
+  skinOn: z.boolean().default(false),
+  attributes: z
+    .array(
+      z.enum([
+        'frozen',
+        'skin-on',
+        'peeled',
+        'blanched',
+        'ridged',
+        'scoop-shape',
+        'specialty-bite',
+      ])
+    )
+    .min(1)
+    .max(8)
+    .default(['frozen']),
   status: z.enum(['draft', 'review', 'published', 'archived']),
   approvalStatus: z.enum(['staging_concept', 'verified']),
   name: z.object({
@@ -106,6 +195,12 @@ export const productSaveSchema = z.object({
     .max(10)
     .default([]),
   channels: z.array(z.enum(['horeca', 'retail', 'distribution', 'export'])).min(1).max(4),
+  culinaryApplications: z
+    .object({
+      en: z.array(z.string().trim().max(160)).max(6).default([]),
+      ar: z.array(z.string().trim().max(160)).max(6).default([]),
+    })
+    .default({ en: [], ar: [] }),
   packagingNote: z.object({
     en: z.string().trim().max(600).default(''),
     ar: z.string().trim().max(600).default(''),
@@ -132,6 +227,9 @@ export const productSaveSchema = z.object({
     )
     .max(12)
     .default([]),
+  relatedProductIds: z.array(z.string().min(1).max(128)).max(6).default([]),
+  sku: z.string().trim().max(64).optional(),
+  odooProductId: z.string().trim().max(64).optional(),
 });
 
 export const siteSettingsSchema = z.object({
@@ -176,9 +274,70 @@ export function generateRfqReference(date: Date = new Date(), randomHex?: string
 
 export interface ProductFilterOptions {
   query?: string;
+  category?: string;
+  family?: string;
   cut?: string;
+  skinOn?: string; // 'all' | 'skin-on' | 'peeled'
+  attribute?: string;
   channel?: string;
   siteMode: 'staging' | 'production';
+}
+
+export function normalizeSearchText(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '') // strip Latin accents (e.g. rissolées -> rissolees)
+    .replace(/[\u064B-\u065F\u0670]/g, '') // strip Arabic diacritics
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[-_/]+/g, ' ')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SYNONYM_EQUIVALENTS: Array<[string, string[]]> = [
+  ['fries', ['french fries', 'chips', 'بطاطس مقليه', 'اصابع', 'صوابع']],
+  ['crinkle', ['ridged', 'مموج', 'مموجه', 'كرينكل']],
+  ['skin on', ['with skin', 'بقشره', 'بقشرها', 'بقشرتها']],
+  ['peeled', ['classic', 'بدون قشر', 'مقشره']],
+  ['wedges', ['wedge', 'ودجز', 'جوانح']],
+  ['slices', ['round', 'شرائح', 'حلقات']],
+  ['shoestring', ['thin cut', 'رفيعه', 'شوسترينج']],
+  ['steakhouse', ['wide cut', 'ستيك هاوس', 'عريضه']],
+  ['steak', ['thick cut', 'ستيك', 'سميكه']],
+  ['dipper', ['scoop cut', 'ديبر', 'مقوسه']],
+  ['rissolees', ['diced', 'ريزولي', 'مربعات صغيره']],
+  ['cubes', ['blanched', 'مكعبات', 'مسلوقه']],
+  ['balls', ['كرات']],
+  ['baby', ['whole potatoes', 'صغيره', 'كامله', 'بيبي']],
+];
+
+function expandSearchQueryTokens(rawQuery: string): string[] {
+  const normalized = normalizeSearchText(rawQuery);
+  if (!normalized) return [];
+  return normalized.split(' ').filter(Boolean);
+}
+
+function matchesSearchWithSynonyms(haystackNormalized: string, rawQuery: string): boolean {
+  const normalizedQuery = normalizeSearchText(rawQuery);
+  if (!normalizedQuery) return true;
+  if (haystackNormalized.includes(normalizedQuery)) return true;
+
+  const tokens = expandSearchQueryTokens(rawQuery);
+  return tokens.every((token) => {
+    if (haystackNormalized.includes(token)) return true;
+    for (const [key, alts] of SYNONYM_EQUIVALENTS) {
+      const group = [key, ...alts].map(normalizeSearchText);
+      if (group.some((g) => g.includes(token) || token.includes(g))) {
+        if (group.some((g) => haystackNormalized.includes(g))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  });
 }
 
 export function getPublicVisibleProducts(
@@ -197,12 +356,35 @@ export function filterProducts(
   options: ProductFilterOptions
 ): ProductItem[] {
   const visible = getPublicVisibleProducts(products, options.siteMode);
-  const q = (options.query ?? '').trim().toLowerCase();
+  const q = (options.query ?? '').trim();
+  const category = (options.category ?? '').trim().toLowerCase();
+  const family = (options.family ?? '').trim().toLowerCase();
   const cut = (options.cut ?? '').trim().toLowerCase();
+  const skinOn = (options.skinOn ?? '').trim().toLowerCase();
+  const attribute = (options.attribute ?? '').trim().toLowerCase();
   const channel = (options.channel ?? '').trim().toLowerCase();
 
   return visible.filter((product) => {
+    if (category && category !== 'all' && product.category.toLowerCase() !== category) {
+      return false;
+    }
+    if (family && family !== 'all' && product.family.toLowerCase() !== family) {
+      return false;
+    }
     if (cut && cut !== 'all' && product.cutType.toLowerCase() !== cut) {
+      return false;
+    }
+    if (skinOn === 'skin-on' && !product.skinOn) {
+      return false;
+    }
+    if (skinOn === 'peeled' && product.skinOn) {
+      return false;
+    }
+    if (
+      attribute &&
+      attribute !== 'all' &&
+      !product.attributes.includes(attribute as ProductAttribute)
+    ) {
       return false;
     }
     if (
@@ -213,17 +395,27 @@ export function filterProducts(
       return false;
     }
     if (q) {
-      const haystack = [
-        product.name.en,
-        product.name.ar,
-        product.summary.en,
-        product.summary.ar,
-        product.cutType,
-        ...product.channels,
-      ]
-        .join(' ')
-        .toLowerCase();
-      if (!haystack.includes(q)) return false;
+      const haystackNormalized = normalizeSearchText(
+        [
+          product.name.en,
+          product.name.ar,
+          product.summary.en,
+          product.summary.ar,
+          product.description.en,
+          product.description.ar,
+          product.category,
+          product.family,
+          product.cutType,
+          product.skinOn ? 'skin on بقشرها بقشرتها' : 'peeled classic بدون قشر',
+          ...(product.attributes ?? []),
+          ...(product.culinaryApplications?.en ?? []),
+          ...(product.culinaryApplications?.ar ?? []),
+          ...(product.searchKeywords ?? []),
+          ...product.channels,
+          product.sku ?? '',
+        ].join(' ')
+      );
+      if (!matchesSearchWithSynonyms(haystackNormalized, q)) return false;
     }
     return true;
   });

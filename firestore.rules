@@ -161,19 +161,37 @@ service cloud.firestore {
 
     function isValidProduct(data, productId) {
       return data.keys().hasAll([
-        'id', 'slug', 'family', 'cutType', 'status', 'approvalStatus',
-        'name', 'summary', 'description', 'imageUrl', 'imageAlt',
-        'gallery', 'channels', 'packagingNote', 'specifications', 'variants', 'updatedAt'
+        'id', 'slug', 'primaryCategory', 'category', 'family', 'cutType', 'skinOn',
+        'attributes', 'status', 'approvalStatus', 'name', 'summary', 'description',
+        'imageUrl', 'imageAlt', 'gallery', 'channels', 'culinaryApplications',
+        'packagingNote', 'specifications', 'variants', 'relatedProductIds', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'id', 'slug', 'family', 'cutType', 'status', 'approvalStatus',
-        'name', 'summary', 'description', 'imageUrl', 'imageAlt',
-        'gallery', 'channels', 'packagingNote', 'specifications', 'variants', 'updatedAt'
+        'id', 'slug', 'primaryCategory', 'category', 'family', 'cutType', 'skinOn',
+        'attributes', 'status', 'approvalStatus', 'name', 'summary', 'description',
+        'imageUrl', 'imageAlt', 'gallery', 'channels', 'culinaryApplications',
+        'packagingNote', 'specifications', 'variants', 'relatedProductIds',
+        'sku', 'odooProductId', 'updatedAt'
       ]) &&
       data.id == productId &&
       data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 128 &&
-      data.family is string && data.family.size() >= 2 && data.family.size() <= 80 &&
-      data.cutType in ['straight-cut', 'crinkle-cut', 'wedges', 'foodservice-pack'] &&
+      data.primaryCategory == 'Frozen Potatoes' &&
+      data.category in ['Fries', 'Wedges', 'Slices', 'Potato Specialties'] &&
+      data.family in [
+        'classic-french-fries', 'crinkle-cut-fries', 'shoestring-fries',
+        'steak-fries', 'steakhouse-fries', 'dipper-fries',
+        'potato-wedges', 'potato-slices', 'potato-specialties'
+      ] &&
+      data.cutType in [
+        'classic-cut', 'straight-cut', 'crinkle-cut', 'thin-cut', 'thick-cut',
+        'wide-cut', 'scoop-cut', 'wedge-cut', 'round-cut', 'diced-cut',
+        'cubed-cut', 'whole-potatoes'
+      ] &&
+      data.skinOn is bool &&
+      data.attributes is list && data.attributes.size() >= 1 && data.attributes.size() <= 8 &&
+      data.attributes.hasOnly([
+        'frozen', 'skin-on', 'peeled', 'blanched', 'ridged', 'scoop-shape', 'specialty-bite'
+      ]) &&
       data.status in ['draft', 'review', 'published', 'archived'] &&
       data.approvalStatus in ['staging_concept', 'verified'] &&
       isValidBilingualPair(data.name, 2, 160) &&
@@ -184,9 +202,20 @@ service cloud.firestore {
       data.gallery is list && data.gallery.size() <= 10 &&
       data.channels is list && data.channels.size() >= 1 && data.channels.size() <= 4 &&
       data.channels.hasOnly(['horeca', 'retail', 'distribution', 'export']) &&
+      data.culinaryApplications is map &&
+      data.culinaryApplications.keys().hasAll(['en', 'ar']) &&
+      data.culinaryApplications.keys().hasOnly(['en', 'ar']) &&
+      data.culinaryApplications.en is list && data.culinaryApplications.en.size() <= 6 &&
+      (data.culinaryApplications.en.size() == 0 || data.culinaryApplications.en[0] is string) &&
+      data.culinaryApplications.ar is list && data.culinaryApplications.ar.size() <= 6 &&
+      (data.culinaryApplications.ar.size() == 0 || data.culinaryApplications.ar[0] is string) &&
       isValidBilingualPair(data.packagingNote, 0, 600) &&
       data.specifications is list && data.specifications.size() <= 20 &&
       data.variants is list && data.variants.size() <= 12 &&
+      data.relatedProductIds is list && data.relatedProductIds.size() <= 6 &&
+      (data.relatedProductIds.size() == 0 || data.relatedProductIds[0] is string) &&
+      (!('sku' in data) || (data.sku is string && data.sku.size() <= 64)) &&
+      (!('odooProductId' in data) || (data.odooProductId is string && data.odooProductId.size() <= 64)) &&
       data.updatedAt == request.time;
     }
 

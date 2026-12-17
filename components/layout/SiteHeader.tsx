@@ -84,7 +84,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <Link
           href={`/${locale}`}
           aria-label={`${dict.brandName} — ${dict.nav.home}`}
-          className="shrink-0 py-1.5 focus-visible:outline-2 focus-visible:outline-[#3F7D20]"
+          className="shrink-0 py-1.5 rounded-[10px] focus-visible:outline-2 focus-visible:outline-[#3F7D20]"
         >
           <Image
             src={BRAND_LOGO_PATH}
@@ -119,18 +119,21 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 label: dict.nav.about,
                 prefix: `/${locale}/about`,
                 items: dict.dropdowns.aboutItems,
+                wide: false,
               },
               {
                 id: 'products' as const,
                 label: dict.nav.products,
                 prefix: `/${locale}/products`,
                 items: dict.dropdowns.productsItems,
+                wide: true,
               },
               {
                 id: 'work' as const,
                 label: dict.nav.workWithUs,
                 prefix: `/${locale}/work-with-us`,
                 items: dict.dropdowns.workItems,
+                wide: false,
               },
             ] as const
           ).map((menu) => (
@@ -154,13 +157,17 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               </button>
 
               {openDropdown === menu.id && (
-                <div className="absolute top-full start-0 mt-2 w-80 bg-white border border-[#454955]/15 shadow-2xl p-2 z-50">
+                <div
+                  className={`absolute top-full start-0 mt-2 ${
+                    menu.wide ? 'w-[540px] grid grid-cols-2 gap-1.5' : 'w-80 space-y-1'
+                  } bg-white border border-[#454955]/15 rounded-[10px] shadow-2xl p-2.5 z-50`}
+                >
                   {menu.items.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setDropdownState(null)}
-                      className="block px-3.5 py-3 hover:bg-[#F3EFF5] transition-colors"
+                      className="block px-3.5 py-3 rounded-[10px] hover:bg-[#F3EFF5] transition-colors"
                     >
                       <span className="block text-sm font-semibold text-[#454955]">
                         {item.label}
@@ -202,7 +209,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <Link
             href={switchHref}
             aria-label={`Switch language to ${dict.nav.languageSwitchLabel}`}
-            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#454955] hover:text-[#3F7D20] transition-colors"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
           >
             <Globe className="w-4 h-4 stroke-[1.75] text-[#3F7D20]" />
             <span>{dict.nav.languageSwitchLabel}</span>
@@ -234,7 +241,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             aria-expanded={mobileMenuOpen}
             data-testid="mobile-menu-toggle"
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-[#454955]/20 text-[#454955]"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[10px] border border-[#454955]/20 text-[#454955]"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -244,7 +251,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       {mobileMenuOpen && (
         <div
           data-testid="mobile-menu-drawer"
-          className="lg:hidden bg-white border-t border-[#454955]/10 px-4 py-5 space-y-4 shadow-lg"
+          className="lg:hidden bg-white border-t border-[#454955]/10 px-4 py-5 space-y-4 shadow-lg max-h-[80vh] overflow-y-auto"
         >
           <div className="flex flex-col space-y-1">
             {[
@@ -260,11 +267,37 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 text-sm font-medium text-[#454955] hover:bg-[#F3EFF5]"
+                className="px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#454955] hover:bg-[#F3EFF5]"
               >
                 {item.label}
               </Link>
             ))}
+          </div>
+
+          <div className="border-t border-[#454955]/10 pt-3 space-y-2">
+            <p className="px-3 text-xs font-semibold text-[#3F7D20]">
+              {dict.footer.categoriesTitle}
+            </p>
+            <div className="grid grid-cols-2 gap-2 px-1">
+              {[
+                { label: dict.categoryLabels.Fries, href: `/${locale}/products?category=Fries` },
+                { label: dict.categoryLabels.Wedges, href: `/${locale}/products?category=Wedges` },
+                { label: dict.categoryLabels.Slices, href: `/${locale}/products?category=Slices` },
+                {
+                  label: dict.categoryLabels['Potato Specialties'],
+                  href: `/${locale}/products?category=Potato+Specialties`,
+                },
+              ].map((cat) => (
+                <Link
+                  key={cat.href}
+                  href={cat.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-[10px] bg-[#F3EFF5] text-xs font-medium text-[#454955] hover:text-[#3F7D20]"
+                >
+                  {cat.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
           <Link

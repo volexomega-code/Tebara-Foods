@@ -84,14 +84,14 @@ export function ShortlistDrawer({
                     key={`${item.productId}-${item.variantId ?? 'base'}`}
                     className="py-4 flex gap-3.5 items-center"
                   >
-                    <div className="relative w-16 h-16 overflow-hidden shrink-0 bg-[#F3EFF5]">
+                    <div className="relative w-16 h-16 overflow-hidden shrink-0 rounded-[10px] border border-[#454955]/10 bg-white p-1">
                       <Image
                         src={product.imageUrl}
                         alt={product.imageAlt[locale]}
                         fill
                         sizes="64px"
                         referrerPolicy="no-referrer"
-                        className="object-cover"
+                        className="object-contain"
                       />
                     </div>
                     <div className="flex-1 min-w-0">

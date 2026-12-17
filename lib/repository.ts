@@ -1,16 +1,12 @@
 import { unstable_cache } from 'next/cache';
 import { DEFAULT_SITE_SETTINGS, SEED_PRODUCTS, SEED_RESOURCES } from './seed-data';
-import { filterProducts, getPublicVisibleProducts } from './domain';
+import { filterProducts, getPublicVisibleProducts, type ProductFilterOptions } from './domain';
 import { getDocument, queryPublishedProducts } from './firestore-rest';
 import type { ProductItem, ResourceArticle, SiteMode, SiteSettings } from './types';
 
 export interface CatalogRepository {
   getSiteSettings(): Promise<SiteSettings>;
-  listPublicProducts(options?: {
-    query?: string;
-    cut?: string;
-    channel?: string;
-  }): Promise<ProductItem[]>;
+  listPublicProducts(options?: Omit<ProductFilterOptions, 'siteMode'>): Promise<ProductItem[]>;
   getProductBySlug(slug: string): Promise<ProductItem | null>;
   listResources(): Promise<ResourceArticle[]>;
   getResourceBySlug(slug: string): Promise<ResourceArticle | null>;
@@ -18,6 +14,26 @@ export interface CatalogRepository {
 
 export function getActiveSiteMode(): SiteMode {
   return process.env.NEXT_PUBLIC_SITE_MODE === 'production' ? 'production' : 'staging';
+}
+
+function normalizeRemoteProduct(
+  raw: Record<string, unknown> & { id: string }
+): ProductItem | null {
+  const seedMatch = SEED_PRODUCTS.find((p) => p.id === raw.id || p.slug === raw.slug);
+  if (!seedMatch && (!raw.slug || !raw.name)) return null;
+
+  const merged = {
+    ...(seedMatch ?? {}),
+    ...(raw as unknown as Partial<ProductItem>),
+    id: raw.id,
+    primaryCategory: 'Frozen Potatoes' as const,
+    updatedAt:
+      typeof raw.updatedAt === 'string'
+        ? raw.updatedAt
+        : seedMatch?.updatedAt ?? '2026-01-01T00:00:00.000Z',
+  };
+
+  return merged as ProductItem;
 }
 
 const getCachedSettings = unstable_cache(
@@ -52,15 +68,19 @@ const getCachedProducts = unstable_cache(
     try {
       const rows = await queryPublishedProducts();
       if (rows.length > 0) {
-        return rows.map((row) => ({
-          ...(row as unknown as ProductItem),
-          id: row.id,
-          updatedAt:
-            typeof row.updatedAt === 'string' ? row.updatedAt : '2026-01-01T00:00:00.000Z',
-        }));
+        const mergedById = new Map<string, ProductItem>(
+          SEED_PRODUCTS.map((item) => [item.id, item])
+        );
+        for (const row of rows) {
+          const normalized = normalizeRemoteProduct(row);
+          if (normalized) {
+            mergedById.set(normalized.id, normalized);
+          }
+        }
+        return Array.from(mergedById.values());
       }
     } catch {
-      // Fallback cleanly to deterministic seed catalog when Firestore products collection is not yet populated
+      // Fallback cleanly to deterministic 24-product seed catalog when Firestore is absent or offline
     }
     return SEED_PRODUCTS;
   },
@@ -73,12 +93,12 @@ export const catalogRepository: CatalogRepository = {
     return getCachedSettings();
   },
 
-  async listPublicProducts(options = {}): Promise<ProductItem[]> {
+  async listPublicProducts(
+    options: Omit<ProductFilterOptions, 'siteMode'> = {}
+  ): Promise<ProductItem[]> {
     const [products, settings] = await Promise.all([getCachedProducts(), getCachedSettings()]);
     return filterProducts(products, {
-      query: options.query,
-      cut: options.cut,
-      channel: options.channel,
+      ...options,
       siteMode: settings.siteMode,
     });
   },

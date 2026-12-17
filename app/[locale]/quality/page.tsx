@@ -88,7 +88,7 @@ export default async function QualityPage({
               </p>
             </div>
 
-            <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden bg-[#F3EFF5]">
+            <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#F3EFF5]">
               <Image
                 src="/images/v4-iqf-sorting.jpg"
                 alt={
@@ -124,7 +124,7 @@ export default async function QualityPage({
             })}
           </div>
 
-          <div className="bg-white border-t border-b border-[#3F7D20]/30 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="bg-white border border-[#3F7D20]/25 rounded-[10px] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-3xl">
               <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
                 {isRtl

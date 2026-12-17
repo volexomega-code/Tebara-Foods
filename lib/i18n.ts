@@ -1,4 +1,12 @@
-import type { InquiryType, Locale, PackagingChannel, ProductCutType } from './types';
+import type {
+  InquiryType,
+  Locale,
+  PackagingChannel,
+  ProductAttribute,
+  ProductCategory,
+  ProductCutType,
+  ProductFamily,
+} from './types';
 
 export interface Dictionary {
   locale: Locale;
@@ -32,6 +40,8 @@ export interface Dictionary {
     rangeEyebrow: string;
     rangeTitle: string;
     rangeSubtitle: string;
+    featuredSelectionLabel: string;
+    discoverCutsTitle: string;
     viewAllProducts: string;
     sourcingEyebrow: string;
     sourcingTitle: string;
@@ -57,11 +67,25 @@ export interface Dictionary {
   catalog: {
     title: string;
     subtitle: string;
+    primaryCategoryLabel: string;
     stagingBannerTitle: string;
     stagingBannerBody: string;
     searchPlaceholder: string;
+    allCategories: string;
+    allFamilies: string;
     allCuts: string;
+    allSkinOptions: string;
+    skinOnOnly: string;
+    peeledOnly: string;
+    allAttributes: string;
     allChannels: string;
+    categoryFilterLabel: string;
+    familyFilterLabel: string;
+    cutFilterLabel: string;
+    skinFilterLabel: string;
+    attributeFilterLabel: string;
+    channelFilterLabel: string;
+    activeFiltersLabel: string;
     resetFilters: string;
     resultsCount: (count: number) => string;
     emptyTitle: string;
@@ -70,16 +94,26 @@ export interface Dictionary {
     viewDetails: string;
     addToShortlist: string;
     addedToShortlist: string;
+    requestQuoteCta: string;
+    requestInfoCta: string;
+    contactSalesCta: string;
+    specDownloadPendingTitle: string;
+    specDownloadPendingNote: string;
     conceptLabel: string;
     verifiedLabel: string;
     noApprovedTitle: string;
     noApprovedBody: string;
     specificationsTitle: string;
     packagingTitle: string;
+    culinaryApplicationsTitle: string;
+    customerSegmentsTitle: string;
     variantsTitle: string;
     relatedTitle: string;
+    alternativeCutsTitle: string;
     backToCatalog: string;
     requestSpecCta: string;
+    foodserviceBannerTitle: string;
+    foodserviceBannerBody: string;
   };
   shortlist: {
     title: string;
@@ -99,6 +133,9 @@ export interface Dictionary {
     selectedProductsTitle: string;
     noSelectedProducts: string;
     addProductsLink: string;
+    quickAddProductLabel: string;
+    quickAddPlaceholder: string;
+    quickAddButton: string;
     fullName: string;
     company: string;
     businessEmail: string;
@@ -124,12 +161,16 @@ export interface Dictionary {
     pendingContactsNote: string;
     optionalTag: string;
   };
+  categoryLabels: Record<ProductCategory, string>;
+  familyLabels: Record<ProductFamily, string>;
   cutLabels: Record<ProductCutType, string>;
+  attributeLabels: Record<ProductAttribute, string>;
   channelLabels: Record<PackagingChannel, string>;
   inquiryTypeLabels: Record<InquiryType, string>;
   footer: {
     tagline: string;
     navigationTitle: string;
+    categoriesTitle: string;
     commercialTitle: string;
     legalTitle: string;
     contactTitle: string;
@@ -146,7 +187,7 @@ const en: Dictionary = {
   brandName: 'Tebara Foods',
   skipToContent: 'Skip to main content',
   stagingNotice:
-    'Staging Preview — Concept product visuals and packaging directions are shown for brand review and do not represent confirmed commercial inventory.',
+    'Staging Preview — Packaging packshots and commercial product presentation are displayed for catalogue review. Unverified specifications and net weights require formal commercial confirmation.',
   nav: {
     home: 'Home',
     about: 'About',
@@ -181,24 +222,34 @@ const en: Dictionary = {
     ],
     productsItems: [
       {
-        label: 'All Frozen Potato Products',
-        desc: 'Explore cuts, packaging concepts, and build an inquiry shortlist.',
+        label: 'All 24 Frozen Potato Products',
+        desc: 'Browse the complete catalogue across Fries, Wedges, Slices, and Specialties.',
         href: '/en/products',
       },
       {
-        label: 'Straight Cut Fries',
-        desc: 'Classic straight-cut strips for foodservice, retail, and export.',
-        href: '/en/products/straight-cut-fries',
+        label: 'Fries Collection (12 Products)',
+        desc: 'Classic Straight, Crinkle, Shoestring, Dipper, Steak & Steakhouse cuts.',
+        href: '/en/products?category=Fries',
       },
       {
-        label: 'Crinkle Cut Fries',
-        desc: 'Ridged frozen potato cut with elevated texture and crispness.',
-        href: '/en/products/crinkle-cut-fries',
+        label: 'Potato Wedges (4 Products)',
+        desc: 'Classic, Skin-On, Crinkle, and Skin-On Crinkle wedge profiles.',
+        href: '/en/products?category=Wedges',
       },
       {
-        label: 'Potato Wedges',
-        desc: 'Hearty wedge cuts suited for casual dining and modern retail.',
-        href: '/en/products/potato-wedges',
+        label: 'Potato Slices (4 Products)',
+        desc: 'Round classic, skin-on, and crinkle-sliced formats.',
+        href: '/en/products?category=Slices',
+      },
+      {
+        label: 'Potato Specialties (4 Products)',
+        desc: 'Blanched Cubes, Potato Rissolees, Potato Balls, and Whole Baby Potatoes.',
+        href: '/en/products?category=Potato+Specialties',
+      },
+      {
+        label: 'Skin-On Potato Selection',
+        desc: 'Filter rustic skin-on cuts across fries, wedges, and slices.',
+        href: '/en/products?skinOn=skin-on',
       },
     ],
     workItems: [
@@ -222,14 +273,16 @@ const en: Dictionary = {
   home: {
     heroHeadline: 'From field to future.',
     heroSubtitle:
-      'Explore Tebara Foods frozen potato products built for commercial kitchens, retail assortments, and international distribution partners. Select cuts, review packaging directions, and submit a tailored B2B inquiry.',
+      'Explore Tebara Foods 24-product frozen potato catalogue built for commercial kitchens, retail assortments, and international distribution partners. Compare cuts, filter by skin-on or specialty format, and submit a tailored B2B inquiry.',
     exploreProducts: 'Explore Products',
     startInquiry: 'Start an Inquiry',
-    rangeEyebrow: 'Product Portfolio',
+    rangeEyebrow: 'Explore Our Potato Range',
     rangeTitle: 'Frozen potato cuts built for commercial consistency',
     rangeSubtitle:
-      'Discover our core frozen potato portfolio—from classic straight-cut strips to crinkle-cut fries, wedges, and transparent foodservice pack concepts.',
-    viewAllProducts: 'Explore full catalog',
+      'Discover 24 specialized cuts spanning classic French fries, crinkle, shoestring, scoop-cut dipper fries, wide-cut steakhouse fries, wedges, slices, and specialty formats.',
+    featuredSelectionLabel: 'Featured Product Selection',
+    discoverCutsTitle: 'Discover Different Cuts',
+    viewAllProducts: 'Explore full 24-product catalogue',
     sourcingEyebrow: 'Agricultural Rhythm',
     sourcingTitle: 'Rooted in disciplined potato sourcing and cold-chain care',
     sourcingBody:
@@ -266,7 +319,7 @@ const en: Dictionary = {
         id: 'horeca',
         title: 'HoReCa & Foodservice',
         channel: 'Restaurants, Hotels & Catering',
-        desc: 'Bulk foodservice packaging concepts and consistent frying performance for professional kitchens.',
+        desc: 'Products for foodservice kitchens seeking uniform cuts and consistent frying performance.',
         href: '/en/work-with-us#horeca',
       },
       {
@@ -303,49 +356,76 @@ const en: Dictionary = {
     qualityCta: 'View quality & documentation',
     ctaTitle: 'Ready to discuss your frozen potato requirements?',
     ctaSubtitle:
-      'Build a product shortlist from our catalog or submit your channel, destination, and packaging needs directly to the Tebara Foods commercial team.',
+      'Build a product shortlist from our 24-SKU catalogue or submit your channel, destination, and packaging needs directly to the Tebara Foods commercial team.',
     ctaButton: 'Start an Inquiry',
     resourcesEyebrow: 'Commercial Resources',
     resourcesTitle: 'Guides & documentation overview',
     readArticle: 'Read guide',
   },
   catalog: {
-    title: 'Frozen Potato Products',
+    title: 'Frozen Potato Catalogue',
     subtitle:
-      'Browse cut profiles, inspect packaging directions, and add items to your non-binding B2B inquiry shortlist.',
-    stagingBannerTitle: 'Staging Concept Catalog',
+      'Explore all 24 Tebara Foods frozen potato products across Fries, Wedges, Slices, and Potato Specialties. Filter by family, cut profile, or skin finish and build your B2B inquiry list.',
+    primaryCategoryLabel: 'Frozen Potatoes',
+    stagingBannerTitle: 'Commercial Review & Unverified Specifications Notice',
     stagingBannerBody:
-      'The products displayed below are staging-only brand concepts prepared for design and commercial workflow review. Pack sizes, cut specs, and availability are confirmed via formal specification sheets.',
-    searchPlaceholder: 'Search products by cut or channel...',
-    allCuts: 'All Cuts',
-    allChannels: 'All Channels',
-    resetFilters: 'Reset filters',
-    resultsCount: (count: number) => `${count} ${count === 1 ? 'product' : 'products'} shown`,
-    emptyTitle: 'No matching products found',
-    emptyBody: 'Try adjusting your search keywords or resetting the cut and channel filters.',
+      'All 24 canonical Tebara Foods packshots are integrated below. Artwork displays an illustrative 2.5 kg label; confirmed net weights, nutrition tables, cooking parameters, storage temperatures, and shelf-life values require formal commercial specification release via RFQ.',
+    searchPlaceholder: 'Search by product name, cut, French fries, skin-on, Arabic or English...',
+    allCategories: 'All Categories',
+    allFamilies: 'All Families',
+    allCuts: 'All Cut Types',
+    allSkinOptions: 'All Skin Finishes',
+    skinOnOnly: 'Skin-On',
+    peeledOnly: 'Peeled / Classic',
+    allAttributes: 'All Attributes',
+    allChannels: 'All Segments',
+    categoryFilterLabel: 'Category',
+    familyFilterLabel: 'Product Family',
+    cutFilterLabel: 'Cut Profile',
+    skinFilterLabel: 'Skin Profile',
+    attributeFilterLabel: 'Attribute',
+    channelFilterLabel: 'Customer Segment',
+    activeFiltersLabel: 'Active filters',
+    resetFilters: 'Clear all filters',
+    resultsCount: (count: number) => `Showing ${count} of 24 products`,
+    emptyTitle: 'No matching potato products found',
+    emptyBody:
+      'Try clearing one or more filters or searching with broader cut names such as fries, wedges, slices, or skin-on.',
     quickView: 'Quick View',
-    viewDetails: 'View Details',
-    addToShortlist: 'Add to Shortlist',
-    addedToShortlist: 'Added to Shortlist',
-    conceptLabel: 'Staging Concept',
+    viewDetails: 'View Product',
+    addToShortlist: 'Add to Enquiry List',
+    addedToShortlist: 'Added to Enquiry List',
+    requestQuoteCta: 'Request a Quote',
+    requestInfoCta: 'Request Product Information',
+    contactSalesCta: 'Contact Sales',
+    specDownloadPendingTitle: 'Downloadable Technical Sheet',
+    specDownloadPendingNote:
+      'Technical PDF specification sheets are issued individually upon verified B2B request to ensure destination compliance (not yet published for open download).',
+    conceptLabel: 'Commercial Spec Pending',
     verifiedLabel: 'Approved SKU',
     noApprovedTitle: 'Official Commercial Catalog Under Final Release',
     noApprovedBody:
       'Verified commercial SKUs are currently being finalized for public listing. Submit a direct B2B inquiry to request approved product specifications and sample coordination.',
-    specificationsTitle: 'Indicative Specifications',
-    packagingTitle: 'Packaging Direction',
-    variantsTitle: 'Available Concept Formats',
-    relatedTitle: 'Related Cuts & Formats',
-    backToCatalog: 'Back to all products',
-    requestSpecCta: 'Request Specifications & Quote',
+    specificationsTitle: 'Commercial & Specification Overview',
+    packagingTitle: 'Packaging & Verification Disclosure',
+    culinaryApplicationsTitle: 'Suggested Culinary & Menu Applications',
+    customerSegmentsTitle: 'Target Buyer Segments',
+    variantsTitle: 'Available Supply Formats',
+    relatedTitle: 'Recommended Related Cuts',
+    alternativeCutsTitle: 'Alternative Cuts in This Range',
+    backToCatalog: 'Return to product catalogue',
+    requestSpecCta: 'Request Quote & Specifications',
+    foodserviceBannerTitle: 'Products for Foodservice & Multi-Channel Buyers',
+    foodserviceBannerBody:
+      'Need multiple cuts for burgers, grilled mains, breakfast service, or retail freezers? Add any combination of SKUs to your enquiry list and submit one consolidated RFQ.',
   },
   shortlist: {
-    title: 'Inquiry Shortlist',
-    emptyTitle: 'Your inquiry shortlist is empty',
+    title: 'Multi-Product Enquiry List',
+    emptyTitle: 'Your enquiry list is empty',
     emptyBody:
-      'Add frozen potato cuts or packaging formats from our catalog to pre-fill your B2B RFQ.',
+      'Add frozen potato products from the 24-item catalogue to pre-fill your B2B quotation request.',
     browseProducts: 'Explore Products',
-    proceedToRfq: 'Proceed to RFQ Form',
+    proceedToRfq: 'Proceed to Request a Quote',
     clearAll: 'Clear all',
     remove: 'Remove',
     qtyLabel: 'Indicative units / cases',
@@ -354,11 +434,15 @@ const en: Dictionary = {
   rfq: {
     pageTitle: 'Start a Commercial Inquiry',
     pageSubtitle:
-      'Share your buyer profile, destination market, and selected products. Your inquiry is recorded with a unique RFQ reference for our commercial team.',
+      'Share your buyer profile, destination market, and selected frozen potato products. Your inquiry is recorded with a unique RFQ reference for our commercial team.',
     formTitle: 'B2B Request for Quotation (RFQ)',
-    selectedProductsTitle: 'Selected Products from Shortlist',
-    noSelectedProducts: 'No specific products selected yet — you can submit a general commercial inquiry or add items from our catalog.',
-    addProductsLink: 'Browse product catalog',
+    selectedProductsTitle: 'Selected Products for Quotation',
+    noSelectedProducts:
+      'No specific products selected yet — choose items from the dropdown below or add products directly from our catalogue.',
+    addProductsLink: 'Browse 24-product catalogue',
+    quickAddProductLabel: 'Add a product to this enquiry',
+    quickAddPlaceholder: 'Select a frozen potato product...',
+    quickAddButton: 'Add Product',
     fullName: 'Full Name',
     company: 'Company / Organization',
     businessEmail: 'Business Email',
@@ -389,11 +473,45 @@ const en: Dictionary = {
       'Official telephone, corporate email, and headquarters address will be published here once formally verified by Tebara Foods management. Please use the B2B inquiry form to reach the team directly.',
     optionalTag: '(Optional)',
   },
+  categoryLabels: {
+    Fries: 'Fries',
+    Wedges: 'Wedges',
+    Slices: 'Slices',
+    'Potato Specialties': 'Potato Specialties',
+  },
+  familyLabels: {
+    'classic-french-fries': 'Classic French Fries',
+    'crinkle-cut-fries': 'Crinkle Cut Fries',
+    'shoestring-fries': 'Shoestring Fries',
+    'steak-fries': 'Steak Fries',
+    'steakhouse-fries': 'Steakhouse Fries',
+    'dipper-fries': 'Dipper Fries',
+    'potato-wedges': 'Potato Wedges',
+    'potato-slices': 'Potato Slices',
+    'potato-specialties': 'Potato Specialties',
+  },
   cutLabels: {
+    'classic-cut': 'Classic Cut',
     'straight-cut': 'Straight Cut',
     'crinkle-cut': 'Crinkle Cut',
-    wedges: 'Potato Wedges',
-    'foodservice-pack': 'HoReCa Pack',
+    'thin-cut': 'Thin Cut',
+    'thick-cut': 'Thick Cut',
+    'wide-cut': 'Wide Cut',
+    'scoop-cut': 'Scoop Cut',
+    'wedge-cut': 'Wedge Cut',
+    'round-cut': 'Round Cut',
+    'diced-cut': 'Diced Cut',
+    'cubed-cut': 'Cubed Cut (Blanched)',
+    'whole-potatoes': 'Whole Potatoes',
+  },
+  attributeLabels: {
+    frozen: 'Frozen',
+    'skin-on': 'Skin-On',
+    peeled: 'Peeled',
+    blanched: 'Blanched',
+    ridged: 'Ridged',
+    'scoop-shape': 'Scoop Shape',
+    'specialty-bite': 'Specialty Bite',
   },
   channelLabels: {
     horeca: 'HoReCa',
@@ -410,8 +528,10 @@ const en: Dictionary = {
     general_inquiry: 'General Commercial Inquiry',
   },
   footer: {
-    tagline: 'From field to future. Frozen potato products for commercial kitchens, retail, and export partners.',
+    tagline:
+      'From field to future. 24 frozen potato varieties built for commercial kitchens, retail shelves, and export partners.',
     navigationTitle: 'Navigation',
+    categoriesTitle: 'Potato Categories',
     commercialTitle: 'Commercial Pathways',
     legalTitle: 'Governance & Legal',
     contactTitle: 'Commercial Contact',
@@ -429,7 +549,7 @@ const ar: Dictionary = {
   brandName: 'Tebara Foods',
   skipToContent: 'الانتقال إلى المحتوى الرئيسي',
   stagingNotice:
-    'نسخة معاينة تجريبية — تُعرض صور المنتجات وتوجهات التغليف لأغراض مراجعة الهوية وسير العمل ولا تمثل مخزوناً تجارياً مؤكداً.',
+    'نسخة معاينة تجريبية — تُعرض عبوات المنتجات الـ 24 لأغراض مراجعة الكتالوج وسير العمل التجاري، وتخضع الأوزان والمواصفات النهائية للاعتماد الرسمي.',
   nav: {
     home: 'الرئيسية',
     about: 'عن الشركة',
@@ -464,24 +584,34 @@ const ar: Dictionary = {
     ],
     productsItems: [
       {
-        label: 'جميع منتجات البطاطس المجمدة',
-        desc: 'استكشف أنواع التقطيع وتوجهات التغليف وأضفها لقائمة الاستفسار.',
+        label: 'جميع منتجات البطاطس المجمدة (24 منتجاً)',
+        desc: 'تصفح الكتالوج الكامل عبر الأصابع والودجز والشرائح والأصناف المتخصصة.',
         href: '/ar/products',
       },
       {
-        label: 'بطاطس أصابع مستقيمة',
-        desc: 'تقطيع كلاسيكي متجانس لقطاعات الهوريكا والتجزئة والتصدير.',
-        href: '/ar/products/straight-cut-fries',
+        label: 'أصابع البطاطس (12 منتجاً)',
+        desc: 'الكلاسيكية والمموجة والشوسترينج والديبر والستيك والستيك هاوس.',
+        href: '/ar/products?category=Fries',
       },
       {
-        label: 'بطاطس مموجة',
-        desc: 'شرائح مموجة بقرمشة بارزة لقوائم المطاعم ومتاجر التجزئة.',
-        href: '/ar/products/crinkle-cut-fries',
+        label: 'البطاطس الودجز (4 منتجات)',
+        desc: 'كلاسيك، بقشرها، مموجة، ومموجة بقشرها.',
+        href: '/ar/products?category=Wedges',
       },
       {
-        label: 'بطاطس ودجز',
-        desc: 'قطع ودجز غنية ومثالية للمطاعم والفنادق ومتاجر التجزئة.',
-        href: '/ar/products/potato-wedges',
+        label: 'شرائح البطاطس (4 منتجات)',
+        desc: 'شرائح دائرية كلاسيكية وبقشرها ومموجة.',
+        href: '/ar/products?category=Slices',
+      },
+      {
+        label: 'الأصناف المتخصصة (4 منتجات)',
+        desc: 'مكعبات مسلوقة جزئياً، ريزولي، كرات البطاطس، وبطاطس صغيرة كاملة.',
+        href: '/ar/products?category=Potato+Specialties',
+      },
+      {
+        label: 'تشكيلة البطاطس بقشرها (Skin-On)',
+        desc: 'استعرض جميع الأصناف التي تحتفظ بالقشرة الطبيعية.',
+        href: '/ar/products?skinOn=skin-on',
       },
     ],
     workItems: [
@@ -505,14 +635,16 @@ const ar: Dictionary = {
   home: {
     heroHeadline: 'من الحقل إلى المستقبل',
     heroSubtitle:
-      'استكشف منتجات البطاطس المجمدة من Tebara Foods المصممة للمطابخ التجارية وسلاسل التجزئة وشركاء التوزيع والتصدير. اختر الأصناف المناسبة وأرسل طلب عرض سعر مخصصاً لمتطلبات عملك.',
+      'استكشف كتالوج Tebara Foods الكامل المكوّن من 24 صنفاً من البطاطس المجمدة المصممة للمطابخ التجارية وسلاسل التجزئة وشركاء التوزيع والتصدير. قارن التقطيعات وأرسل طلب عرض سعر مخصصاً.',
     exploreProducts: 'استكشف المنتجات',
     startInquiry: 'ابدأ طلب عرض سعر',
-    rangeEyebrow: 'مجموعة المنتجات',
+    rangeEyebrow: 'استكشف تشكيلة البطاطس',
     rangeTitle: 'تشكيلة بطاطس مجمدة مصممة للثبات التجاري',
     rangeSubtitle:
-      'تعرّف على تشكيلة منتجات البطاطس المجمدة الأساسية — من الأصابع المستقيمة والبطاطس المموجة إلى الودجز ونماذج تغليف الهوريكا الشفافة.',
-    viewAllProducts: 'عرض الكتالوج الكامل',
+      'تعرّف على 24 تقطيعاً متخصصاً يشمل الأصابع الكلاسيكية والمموجة والشوسترينج والديبر والستيك هاوس والودجز والشرائح والأصناف المتخصصة.',
+    featuredSelectionLabel: 'مختارات من تشكيلة المنتجات',
+    discoverCutsTitle: 'اكتشف التقطيعات المختلفة',
+    viewAllProducts: 'استكشاف الكتالوج الكامل (24 منتجاً)',
     sourcingEyebrow: 'الإيقاع الزراعي',
     sourcingTitle: 'منهجية منضبطة في انتقاء البطاطس والعناية بسلسلة التبريد',
     sourcingBody:
@@ -549,7 +681,7 @@ const ar: Dictionary = {
         id: 'horeca',
         title: 'الفنادق والمطاعم والضيافة',
         channel: 'المطاعم والفنادق وخدمات التموين',
-        desc: 'توجهات تغليف للجملة وأداء قلي متسق يلبي وتيرة المطابخ الاحترافية.',
+        desc: 'منتجات مخصصة لخدمات الطعام والمطابخ الاحترافية بأداء متوازن وتنوع في التقطيعات.',
         href: '/ar/work-with-us#horeca',
       },
       {
@@ -586,48 +718,74 @@ const ar: Dictionary = {
     qualityCta: 'استعراض الجودة والوثائق',
     ctaTitle: 'هل أنت مستعد لمناقشة احتياجاتك من البطاطس المجمدة؟',
     ctaSubtitle:
-      'اختر المنتجات المطلوبة من الكتالوج أو أرسل تفاصيل قطاع عملك والوجهة والتغليف مباشرة إلى الفريق التجاري في Tebara Foods.',
+      'اختر المنتجات المطلوبة من الكتالوج المكوّن من 24 صنفاً أو أرسل تفاصيل قطاع عملك والوجهة مباشرة إلى الفريق التجاري في Tebara Foods.',
     ctaButton: 'ابدأ طلب عرض سعر',
     resourcesEyebrow: 'مصادر تجارية',
     resourcesTitle: 'الأدلة والوثائق الاسترشادية',
     readArticle: 'اقرأ الدليل',
   },
   catalog: {
-    title: 'منتجات البطاطس المجمدة',
+    title: 'كتالوج منتجات البطاطس المجمدة',
     subtitle:
-      'تصفح أنواع التقطيع وتوجهات التغليف، وأضف الأصناف المناسبة إلى قائمة الاستفسار التجاري.',
-    stagingBannerTitle: 'كتالوج تجريبي للمعاينة',
+      'تصفح جميع منتجات Tebara Foods الـ 24 عبر الأصابع والودجز والشرائح والأصناف المتخصصة، وقم بالتصفية حسب العائلة أو التقطيع أو القشرة لبناء طلب عرض السعر.',
+    primaryCategoryLabel: 'البطاطس المجمدة',
+    stagingBannerTitle: 'تنبيه المراجعة التجارية والمواصفات غير المعتمدة بعد',
     stagingBannerBody:
-      'الأصناف المعروضة أدناه هي نماذج أولية للمعاينة ومراجعة الهوية وسير العمل التجاري، ولا تمثل مخزوناً نهائياً أو أوزاناً معتمدة. يتم تأكيد المواصفات الرسمية عبر طلب عرض السعر.',
-    searchPlaceholder: 'ابحث باسم الصنف أو نوع التقطيع...',
-    allCuts: 'جميع الأنواع',
-    allChannels: 'جميع القنوات',
-    resetFilters: 'إعادة تعيين التصفية',
-    resultsCount: (count: number) => `عرض ${count} ${count === 1 ? 'منتج' : 'منتجات'}`,
-    emptyTitle: 'لا توجد منتجات مطابقة',
-    emptyBody: 'جرّب تعديل كلمات البحث أو إعادة تعيين خيارات التصفية.',
+      'تُعرض جميع صور العبوات الأصلية الـ 24 من كتالوج Tebara Foods أدناه. يظهر على التصميم وزن استرشادي 2.5 كجم فقط، بينما تخضع الأوزان المعتمدة والقيم الغذائية وتعليمات الطهي والتخزين والصلاحية للإصدار الرسمي عبر طلب عرض السعر.',
+    searchPlaceholder: 'ابحث باسم المنتج أو التقطيع أو بقشرها أو بالإنجليزية...',
+    allCategories: 'جميع الفئات',
+    allFamilies: 'جميع العائلات',
+    allCuts: 'جميع التقطيعات',
+    allSkinOptions: 'القشرة: الكل',
+    skinOnOnly: 'بقشرها (Skin-On)',
+    peeledOnly: 'مقشرة / كلاسيك',
+    allAttributes: 'جميع الخصائص',
+    allChannels: 'جميع القطاعات',
+    categoryFilterLabel: 'الفئة',
+    familyFilterLabel: 'عائلة المنتج',
+    cutFilterLabel: 'نوع التقطيع',
+    skinFilterLabel: 'حالة القشرة',
+    attributeFilterLabel: 'الخاصية',
+    channelFilterLabel: 'القطاع المستهدف',
+    activeFiltersLabel: 'التصفيات النشطة',
+    resetFilters: 'مسح جميع التصفيات',
+    resultsCount: (count: number) => `عرض ${count} من أصل 24 منتجاً`,
+    emptyTitle: 'لا توجد منتجات مطابقة للتصفية',
+    emptyBody: 'جرّب مسح بعض الفلاتر أو البحث بمصطلحات أوسع مثل أصابع أو ودجز أو شرائح أو بقشرها.',
     quickView: 'معاينة سريعة',
-    viewDetails: 'عرض التفاصيل',
-    addToShortlist: 'أضف إلى قائمة الاستفسار',
+    viewDetails: 'عرض المنتج',
+    addToShortlist: 'أضف لقائمة الاستفسار',
     addedToShortlist: 'تمت الإضافة للقائمة',
-    conceptLabel: 'نموذج معاينة',
+    requestQuoteCta: 'اطلب عرض سعر',
+    requestInfoCta: 'اطلب معلومات المنتج',
+    contactSalesCta: 'تواصل مع المبيعات',
+    specDownloadPendingTitle: 'ملف المواصفات الفنية PDF',
+    specDownloadPendingNote:
+      'تُرسل أوراق المواصفات الفنية المعتمدة عند الطلب التجاري لضمان التوافق مع سوق الوجهة، وهي غير متاحة للتحميل المباشر قبل الاعتماد النهائي.',
+    conceptLabel: 'مواصفات قيد الاعتماد',
     verifiedLabel: 'صنف معتمد',
     noApprovedTitle: 'جاري اعتماد الكتالوج التجاري الرسمي',
     noApprovedBody:
       'يتم حالياً استكمال اعتماد الأصناف التجارية الرسمية للنشر العام. يمكنك إرسال طلب تجاري مباشر للحصول على المواصفات المعتمدة.',
-    specificationsTitle: 'المواصفات الاسترشادية',
-    packagingTitle: 'توجه التغليف',
-    variantsTitle: 'خيارات النماذج المتاحة',
-    relatedTitle: 'أصناف أخرى ذات صلة',
-    backToCatalog: 'العودة إلى جميع المنتجات',
+    specificationsTitle: 'نظرة عامة على المواصفات التجارية',
+    packagingTitle: 'بيان التغليف والتحقق',
+    culinaryApplicationsTitle: 'الاستخدامات المطبخية والتطبيقات المقترحة',
+    customerSegmentsTitle: 'القطاعات التجارية المستهدفة',
+    variantsTitle: 'خيارات التوريد المتاحة',
+    relatedTitle: 'تقطيعات موصى بها ذات صلة',
+    alternativeCutsTitle: 'خيارات تقطيع بديلة في هذه المجموعة',
+    backToCatalog: 'العودة إلى كتالوج المنتجات',
     requestSpecCta: 'طلب المواصفات وعرض السعر',
+    foodserviceBannerTitle: 'منتجات لخدمات الطعام والمشترين التجاريين',
+    foodserviceBannerBody:
+      'هل تحتاج إلى عدة تقطيعات للبرجر والمشويات والإفطار أو أرفف التجزئة؟ أضف الأصناف المطلوبة إلى قائمة الاستفسار وأرسل طلباً موحداً.',
   },
   shortlist: {
-    title: 'قائمة الاستفسار التجاري',
+    title: 'قائمة الاستفسار متعدد المنتجات',
     emptyTitle: 'قائمة الاستفسار فارغة حالياً',
     emptyBody: 'أضف أصناف البطاطس المجمدة من الكتالوج لتعبئة طلب عرض السعر التجاري تلقائياً.',
     browseProducts: 'استكشف المنتجات',
-    proceedToRfq: 'المتابعة إلى نموذج الطلب',
+    proceedToRfq: 'المتابعة إلى طلب عرض السعر',
     clearAll: 'مسح القائمة',
     remove: 'إزالة',
     qtyLabel: 'الكمية التقديرية / الكراتين',
@@ -638,10 +796,13 @@ const ar: Dictionary = {
     pageSubtitle:
       'شاركنا بيانات شركتك والسوق المستهدف والمنتجات المختارة، وسيتم تسجيل طلبك برقم مرجعي فريد للمتابعة مع فريقنا التجاري.',
     formTitle: 'نموذج طلب عرض السعر (B2B RFQ)',
-    selectedProductsTitle: 'المنتجات المختارة من القائمة',
+    selectedProductsTitle: 'المنتجات المختارة في الاستفسار',
     noSelectedProducts:
-      'لم تختر منتجات محددة بعد — يمكنك إرسال استفسار تجاري عام أو اختيار أصناف من الكتالوج.',
-    addProductsLink: 'تصفح كتالوج المنتجات',
+      'لم تختر منتجات محددة بعد — يمكنك إضافة صنف من القائمة أدناه أو تصفح الكتالوج.',
+    addProductsLink: 'تصفح كتالوج المنتجات (24 صنفاً)',
+    quickAddProductLabel: 'أضف منتجاً إلى هذا الطلب',
+    quickAddPlaceholder: 'اختر منتج بطاطس مجمدة...',
+    quickAddButton: 'إضافة المنتج',
     fullName: 'الاسم الكامل',
     company: 'اسم الشركة أو المؤسسة',
     businessEmail: 'البريد الإلكتروني الرسمي للعمل',
@@ -672,11 +833,45 @@ const ar: Dictionary = {
       'سيتم نشر أرقام الهاتف والبريد المؤسسي وعنوان المقر الرسمي هنا فور اعتمادها نهائياً من إدارة Tebara Foods. يرجى استخدام نموذج الطلب التجاري للتواصل المباشر.',
     optionalTag: '(اختياري)',
   },
+  categoryLabels: {
+    Fries: 'أصابع البطاطس (Fries)',
+    Wedges: 'البطاطس الودجز',
+    Slices: 'شرائح البطاطس',
+    'Potato Specialties': 'الأصناف المتخصصة',
+  },
+  familyLabels: {
+    'classic-french-fries': 'فرينش فرايز الكلاسيكية',
+    'crinkle-cut-fries': 'أصابع البطاطس المموجة',
+    'shoestring-fries': 'بطاطس شوسترينج الرفيعة',
+    'steak-fries': 'بطاطس ستيك السميكة',
+    'steakhouse-fries': 'بطاطس ستيك هاوس العريضة',
+    'dipper-fries': 'بطاطس ديبر المقوسة',
+    'potato-wedges': 'بطاطس ودجز',
+    'potato-slices': 'شرائح البطاطس',
+    'potato-specialties': 'الأصناف المتخصصة',
+  },
   cutLabels: {
+    'classic-cut': 'تقطيع كلاسيكي',
     'straight-cut': 'أصابع مستقيمة',
-    'crinkle-cut': 'بطاطس مموجة',
-    wedges: 'بطاطس ودجز',
-    'foodservice-pack': 'عبوة هوريكا',
+    'crinkle-cut': 'تقطيع مموج',
+    'thin-cut': 'تقطيع رفيع',
+    'thick-cut': 'تقطيع سميك',
+    'wide-cut': 'تقطيع عريض',
+    'scoop-cut': 'تقطيع مقوس (Scoop)',
+    'wedge-cut': 'تقطيع ودجز',
+    'round-cut': 'شرائح دائرية',
+    'diced-cut': 'مكعبات صغيرة',
+    'cubed-cut': 'مكعبات مسلوقة جزئياً',
+    'whole-potatoes': 'بطاطس كاملة',
+  },
+  attributeLabels: {
+    frozen: 'مجمد',
+    'skin-on': 'بقشرها',
+    peeled: 'مقشرة',
+    blanched: 'مسلوقة جزئياً',
+    ridged: 'مموجة الحواف',
+    'scoop-shape': 'شكل مقوس للتغميس',
+    'specialty-bite': 'أصناف متخصصة',
   },
   channelLabels: {
     horeca: 'الهوريكا',
@@ -693,8 +888,10 @@ const ar: Dictionary = {
     general_inquiry: 'استفسار تجاري عام',
   },
   footer: {
-    tagline: 'من الحقل إلى المستقبل. منتجات بطاطس مجمدة للمطابخ التجارية وقطاع التجزئة وشركاء التصدير.',
+    tagline:
+      'من الحقل إلى المستقبل. 24 صنفاً من البطاطس المجمدة للمطابخ التجارية وقطاع التجزئة وشركاء التصدير.',
     navigationTitle: 'التنقل',
+    categoriesTitle: 'فئات المنتجات',
     commercialTitle: 'المسارات التجارية',
     legalTitle: 'الحوكمة والسياسات',
     contactTitle: 'التواصل التجاري',

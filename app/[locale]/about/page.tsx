@@ -104,7 +104,7 @@ export default async function AboutPage({
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F3EFF5]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#F3EFF5]">
                 <Image
                   src="/images/sourcing-potato-harvest.jpg"
                   alt={

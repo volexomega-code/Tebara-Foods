@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   canRolePerform,
   escapeCsvCell,
@@ -7,6 +9,8 @@ import {
   filterProducts,
   generateRfqReference,
   localizePath,
+  normalizeSearchText,
+  productSaveSchema,
   rfqSubmissionSchema,
   sanitizeShortlist,
   toStaffDocId,
@@ -14,6 +18,108 @@ import {
 import { isAllowedOdooEndpoint, syncInquiryToOdoo } from './odoo-adapter.ts';
 import { SEED_PRODUCTS } from './seed-data.ts';
 import type { InquiryRecord } from './types.ts';
+
+const ROOT = process.cwd();
+
+test('24-product canonical catalog integrity, unique keys, and real disk assets', () => {
+  assert.equal(SEED_PRODUCTS.length, 24);
+
+  const ids = new Set(SEED_PRODUCTS.map((p) => p.id));
+  const slugs = new Set(SEED_PRODUCTS.map((p) => p.slug));
+  const images = new Set(SEED_PRODUCTS.map((p) => p.imageUrl));
+  assert.equal(ids.size, 24, 'All 24 products must have unique IDs');
+  assert.equal(slugs.size, 24, 'All 24 products must have unique slugs');
+  assert.equal(images.size, 24, 'All 24 products must map 1-to-1 to unique packshots');
+
+  const counts = SEED_PRODUCTS.reduce<Record<string, number>>((acc, p) => {
+    acc[p.category] = (acc[p.category] || 0) + 1;
+    return acc;
+  }, {});
+  assert.equal(counts.Fries, 12);
+  assert.equal(counts.Wedges, 4);
+  assert.equal(counts.Slices, 4);
+  assert.equal(counts['Potato Specialties'], 4);
+
+  for (const product of SEED_PRODUCTS) {
+    assert.ok(product.imageUrl.startsWith('/images/products/'), `Unexpected path: ${product.imageUrl}`);
+    const diskPath = path.join(ROOT, 'public', product.imageUrl.replace(/^\//, ''));
+    assert.equal(fs.existsSync(diskPath), true, `Missing product image on disk: ${diskPath}`);
+    assert.ok(fs.statSync(diskPath).size > 5000, `Corrupt or empty image: ${diskPath}`);
+
+    for (const relId of product.relatedProductIds) {
+      assert.equal(ids.has(relId), true, `Invalid relatedProductId ${relId} on ${product.slug}`);
+      assert.notEqual(relId, product.id, `Self-referencing relatedProductId on ${product.slug}`);
+    }
+
+    const parsed = productSaveSchema.safeParse(product);
+    assert.equal(parsed.success, true, `Product schema validation failed for ${product.slug}`);
+
+    const combinedText = `${product.description.en} ${product.summary.en} ${product.packagingNote.en}`;
+    assert.equal(/\$\d|EGP|USD|\d+\s?°C|\b180\b|\bkcal\b/i.test(combinedText), false);
+    assert.ok(
+      product.packagingNote.en.includes('2.5 kg'),
+      `Missing explicit 2.5 kg unverified artwork disclosure on ${product.slug}`
+    );
+  }
+});
+
+test('filterProducts supports multi-facet filtering and EN/AR synonym search', () => {
+  const stagingVisible = filterProducts(SEED_PRODUCTS, { siteMode: 'staging' });
+  assert.equal(stagingVisible.length, 24);
+
+  const prodVisible = filterProducts(SEED_PRODUCTS, { siteMode: 'production' });
+  assert.equal(prodVisible.length, 0);
+
+  // Category & Skin-On combined
+  const skinOnWedges = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    category: 'Wedges',
+    skinOn: 'skin-on',
+  });
+  assert.equal(skinOnWedges.length, 2);
+  assert.ok(skinOnWedges.every((p) => p.skinOn && p.category === 'Wedges'));
+
+  // Cut Type
+  const scoopCuts = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    cut: 'scoop-cut',
+  });
+  assert.equal(scoopCuts.length, 2);
+
+  // Attribute
+  const blanched = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    attribute: 'blanched',
+  });
+  assert.ok(blanched.length >= 1);
+
+  // Accent-insensitive & synonym search (EN & AR)
+  const rissoleesEn = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    query: 'rissolées',
+  });
+  assert.ok(rissoleesEn.some((p) => p.slug === 'potato-rissolees'));
+
+  const rissoleesAr = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    query: 'ريزولي',
+  });
+  assert.ok(rissoleesAr.some((p) => p.slug === 'potato-rissolees'));
+
+  const skinOnAr = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    query: 'بقشرها',
+  });
+  assert.ok(skinOnAr.length >= 6 && skinOnAr.every((p) => p.skinOn));
+
+  const chipsSynonym = filterProducts(SEED_PRODUCTS, {
+    siteMode: 'staging',
+    query: 'chips',
+  });
+  assert.ok(chipsSynonym.length >= 12);
+
+  assert.equal(normalizeSearchText('Rissolées أإآ ى ة'), 'rissolees ااا ي ه');
+});
 
 test('RFQ schema accepts valid B2B payload and rejects spam honeypot', () => {
   const valid = rfqSubmissionSchema.safeParse({
@@ -25,9 +131,15 @@ test('RFQ schema accepts valid B2B payload and rejects spam honeypot', () => {
     businessEmail: 'buyer@deltahospitality.example',
     country: 'Egypt',
     inquiryType: 'horeca_supply',
-    requirements: 'Looking for 9mm straight cut fries spec sheet and HoReCa bulk case info.',
+    requirements: 'Looking for straight cut French fries spec sheet and HoReCa bulk case info.',
     privacyAccepted: true,
-    items: [{ productId: 'prod-straight-cut-fries', productSlug: 'straight-cut-fries', quantity: 2 }],
+    items: [
+      {
+        productId: 'prod-straight-cut-french-fries',
+        productSlug: 'straight-cut-french-fries',
+        quantity: 2,
+      },
+    ],
   });
   assert.equal(valid.success, true);
 
@@ -44,21 +156,6 @@ test('RFQ schema accepts valid B2B payload and rejects spam honeypot', () => {
     privacyAccepted: true,
   });
   assert.equal(spam.success, false);
-});
-
-test('filterProducts enforces staging vs production approval honesty gate', () => {
-  const stagingVisible = filterProducts(SEED_PRODUCTS, { siteMode: 'staging' });
-  assert.equal(stagingVisible.length, 4);
-
-  const crinkleOnly = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    cut: 'crinkle-cut',
-  });
-  assert.equal(crinkleOnly.length, 1);
-  assert.equal(crinkleOnly[0].slug, 'crinkle-cut-fries');
-
-  const prodVisible = filterProducts(SEED_PRODUCTS, { siteMode: 'production' });
-  assert.equal(prodVisible.length, 0);
 });
 
 test('CSV export neutralizes spreadsheet formula injection', () => {
@@ -178,7 +275,11 @@ test('localizePath preserves sub-routes across EN and AR and shortlist strips un
   const validIds = new Set(SEED_PRODUCTS.map((p) => p.id));
   const cleaned = sanitizeShortlist(
     [
-      { productId: 'prod-straight-cut-fries', productSlug: 'straight-cut-fries', quantity: 3 },
+      {
+        productId: 'prod-straight-cut-french-fries',
+        productSlug: 'straight-cut-french-fries',
+        quantity: 3,
+      },
       { productId: 'unknown-id', productSlug: 'fake', quantity: 1 },
     ],
     validIds
