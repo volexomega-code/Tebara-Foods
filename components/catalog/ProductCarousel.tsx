@@ -21,7 +21,7 @@ export function ProductCarousel({ children, locale, count }: {
     if (!el) return;
     const update = () => {
       const distance = Math.abs(el.scrollLeft);
-      const start = distance < 2;
+      const start = distance <= 2;
       const end = distance >= el.scrollWidth - el.clientWidth - 2;
       setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
     };
