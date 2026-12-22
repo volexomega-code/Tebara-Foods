@@ -215,7 +215,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-2.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
           >
             <Globe className="w-4 h-4 stroke-[1.75] text-[#3F7D20]" />
-            <span>{dict.nav.languageSwitchLabel}</span>
+            <span lang={targetLocale} dir={isRtl ? 'ltr' : 'rtl'} className="language-name">{dict.nav.languageSwitchLabel}</span>
           </Link>
 
           <button
