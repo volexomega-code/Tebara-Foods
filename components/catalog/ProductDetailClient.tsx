@@ -88,8 +88,8 @@ export function ProductDetailClient({
       </div>
 
       {/* Template: H1 → description → Packshot (P) → CTAs */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <div className="lg:col-span-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-stretch">
+        <div className="lg:col-span-1">
           <div className="relative aspect-square w-full overflow-hidden rounded-[10px] bg-white border border-[#454955]/12">
             {hasPackImage ? (
               <Image
@@ -120,7 +120,7 @@ export function ProductDetailClient({
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 space-y-6">
+        <div className="lg:col-span-1 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 space-y-6">
           <div className="space-y-3 border-b border-[#454955]/12 pb-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#3F7D20]">
@@ -183,8 +183,8 @@ export function ProductDetailClient({
 
       {/* Serving idea + Scene S */}
       <section className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 space-y-3">
+        <div className="grid grid-cols-1 balanced-pair lg:grid-cols-2 gap-8 items-stretch">
+          <div className="lg:col-span-1 space-y-3">
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
               {dict.catalog.servingIdeaTitle}
             </h2>
@@ -194,7 +194,7 @@ export function ProductDetailClient({
               </p>
             )}
           </div>
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-1">
             {product.servingSceneCode && (
               <SceneSlot code={product.servingSceneCode} locale={locale} siteMode={siteMode} />
             )}

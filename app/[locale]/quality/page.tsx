@@ -1,3 +1,4 @@
+import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -96,31 +97,10 @@ export default async function QualityPage({
       {/* Q01 Opener */}
       <section className="bg-white pt-14 pb-16 lg:pt-20 lg:pb-24">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] text-[#454955]">
-                {isRtl ? 'الجودة وسلامة الغذاء' : 'Quality and food safety'}
-              </h1>
-              <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-                {isRtl
-                  ? 'قبل اختيار التقطيعة، راجع مكوّناتها وطريقة تحضيرها وشروط حفظها. يساعدك فريق المبيعات في طلب المستند المتعلق بالصنف والسوق.'
-                  : 'Before choosing a cut, review its ingredients, preparation and storage requirements. Our sales team can help you request the right document for the product and destination.'}
-              </p>
-              <div className="pt-1">
-                <Link
-                  href={`/${locale}/contact#rfq-form`}
-                  className="min-h-[46px] inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
-                >
-                  <span>{isRtl ? 'اطلب مواصفات صنف' : 'Request product specifications'}</span>
-                  <ArrowIcon className="w-4 h-4 stroke-[2]" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <SceneSlot code="Q01" locale={locale} siteMode={settings.siteMode} priority />
-            </div>
-          </div>
+          <EditorialIntro title={isRtl ? 'جودة البطاطس تبدأ بمعرفة الصنف.' : 'Know what goes into each cut.'}
+            body={isRtl ? 'قبل تجربة صنف جديد، طابق اسم الكيس مع بطاقة المواصفات وراجع المكونات ومسببات الحساسية وطريقة التحضير. وللتوريد، حدّد السوق علشان فريقنا يراجع المستندات المطلوبة.' : 'Two fries can look alike but have different ingredients. Match the bag to its specification sheet and check the cut, coating, allergens and preparation method before your kitchen trial.'}
+            image="/images/tebara/q01-wide.webp" alt={isRtl ? 'فحص تقطيعة بطاطس على خط الإنتاج' : 'Inspecting a cut fry at the production line'}
+            href={`/${locale}/contact?channel=specifications_samples#rfq-form`} action={isRtl ? 'اطلب بطاقة مواصفات' : 'Request a product sheet'} />
         </div>
       </section>
 
@@ -164,8 +144,8 @@ export default async function QualityPage({
 
             <p className="text-xs text-[#454955]/75 leading-relaxed max-w-3xl">
               {isRtl
-                ? 'IQF تقنية تصنيع وليست شهادة. تتغير حالة كل شهادة فقط بعد صدور الوثيقة الرسمية ومطابقة الجهة والنطاق والصلاحية وإذن استخدام العلامة.'
-                : 'IQF is a freezing process, not a certification. Each standard status updates only after official certificate issuance and verification of issuer, scope, validity, and mark permission.'}
+                ? 'لو بتجهّز ملف اعتماد مورد، اذكر المستند المطلوب في طلب التوريد وهيوضح لك فريقنا إيه المتاح للصنف اللي اخترته.'
+                : 'Preparing a supplier approval file? Include the document you need in your enquiry and our team will confirm what is available for your chosen cut.'}
             </p>
           </div>
         </div>

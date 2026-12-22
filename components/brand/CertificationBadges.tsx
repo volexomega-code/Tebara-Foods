@@ -8,8 +8,6 @@ export interface CertificationItem {
   code: string;
   imagePath: string;
   label: { en: string; ar: string };
-  status: { en: string; ar: string };
-  inProgress: boolean;
 }
 
 export const Q02_CERTIFICATIONS: CertificationItem[] = [
@@ -21,11 +19,6 @@ export const Q02_CERTIFICATIONS: CertificationItem[] = [
       en: 'Quality management',
       ar: 'إدارة الجودة',
     },
-    status: {
-      en: 'In progress',
-      ar: 'قيد استكمال الإجراءات',
-    },
-    inProgress: true,
   },
   {
     id: 'iso-22000',
@@ -35,11 +28,6 @@ export const Q02_CERTIFICATIONS: CertificationItem[] = [
       en: 'Food safety management',
       ar: 'إدارة سلامة الغذاء',
     },
-    status: {
-      en: 'In progress',
-      ar: 'قيد استكمال الإجراءات',
-    },
-    inProgress: true,
   },
   {
     id: 'haccp',
@@ -49,11 +37,6 @@ export const Q02_CERTIFICATIONS: CertificationItem[] = [
       en: 'Hazard analysis and critical control points',
       ar: 'تحليل المخاطر ونقاط التحكم الحرجة',
     },
-    status: {
-      en: 'In progress',
-      ar: 'قيد استكمال الإجراءات',
-    },
-    inProgress: true,
   },
 ];
 
@@ -82,9 +65,6 @@ export function CertificationBadges({
                   loading="lazy"
                   className="h-6 w-auto object-contain"
                 />
-              </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[10px] bg-[#F3EFF5] border border-[#454955]/12 text-[11px] text-[#454955]/90">
-                {cert.status[locale]}
               </span>
             </li>
           ))}
@@ -123,11 +103,6 @@ export function CertificationBadges({
               </h3>
               <p className="text-sm text-[#454955]/85 leading-relaxed">{cert.label[locale]}</p>
             </div>
-          </div>
-          <div className="pt-3 border-t border-[#454955]/10">
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F3EFF5] border border-[#3F7D20]/20 text-xs text-[#3F7D20]">
-              {cert.status[locale]}
-            </span>
           </div>
         </div>
       ))}

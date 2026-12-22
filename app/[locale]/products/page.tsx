@@ -1,3 +1,4 @@
+import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
@@ -103,15 +104,10 @@ export default async function ProductsPage({
           <span className="font-semibold text-[#3F7D20]">{dict.catalog.primaryCategoryLabel}</span>
         </nav>
 
-        <div className="max-w-3xl space-y-3">
-          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] text-[#454955]">
-            {dict.catalog.title}
-          </h1>
-          <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-            {dict.catalog.subtitle}
-          </p>
-        </div>
-
+        <EditorialIntro title={dict.catalog.title} body={dict.catalog.subtitle}
+          image="/images/tebara/w02-wide.webp" alt={locale === 'ar' ? 'اختيار عبوة من رف البطاطس المجمّدة' : 'Choosing a cut from the frozen potato shelf'}
+          href="#catalogue" action={locale === 'ar' ? 'قارن الأصناف الستة' : 'Compare the six cuts'} />
+        <div id="catalogue" className="scroll-mt-24" />
         <Suspense
           fallback={
             <div className="bg-white border border-[#454955]/15 rounded-[10px] p-10 text-center text-sm text-[#454955]/70">
