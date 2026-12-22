@@ -14,8 +14,8 @@ export async function generateMetadata({
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
   const title =
     locale === 'ar'
-      ? 'بطاطس مجمّدة وأصابع وودجز | Tebara Foods'
-      : 'Frozen Fries and Potato Wedges | Tebara Foods';
+      ? 'بطاطس مصرية مجمّدة للمطاعم والبيت | Tebara Foods'
+      : 'Egyptian Frozen Fries and Potato Wedges | Tebara Foods';
   const description =
     locale === 'ar'
       ? 'اكتشف تقطيعات بطاطس Tebara Foods للمائدة والمطعم، وقارن العبوات وأفكار التقديم وتواصل مع المبيعات للتوريد.'

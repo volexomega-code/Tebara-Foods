@@ -13,7 +13,7 @@ import type {
 } from './types';
 
 export const BRAND_LOGO_PATH =
-  '/assets/aistudio/Tebara_Foods_Egyptian_Emblem_Logo__2__b8aed71e.png';
+  '/images/tebara/tebara-foods-logo.webp';
 
 /**
  * Default verified contacts matching the Tebara Foods Final Developer Prompt (22 Dec 2026).
@@ -52,6 +52,8 @@ interface LaunchSeedSpec {
   attributes: ProductAttribute[];
   nameEn: string;
   nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
   summaryEn: string;
   summaryAr: string;
   servingIdeaEn: string;
@@ -127,7 +129,7 @@ function buildLaunchProduct(spec: LaunchSeedSpec): ProductItem {
     imagePending,
     name: { en: spec.nameEn, ar: spec.nameAr },
     summary: { en: spec.summaryEn, ar: spec.summaryAr },
-    description: { en: spec.summaryEn, ar: spec.summaryAr },
+    description: { en: spec.descriptionEn, ar: spec.descriptionAr },
     imageUrl,
     imageAlt: {
       en: `${spec.nameEn} pack`,
@@ -214,6 +216,8 @@ function buildLaunchProduct(spec: LaunchSeedSpec): ProductItem {
  */
 const LAUNCH_SEEDS: LaunchSeedSpec[] = [
   {
+    descriptionEn: "Skinny, straight shoestring fries slip neatly into sandwich fillings. Serve a handful beside a burger when you want the bun, patty and fries to fit on one tray. For a wider bite, compare the classic straight cut.",
+    descriptionAr: "أصابع رفيعة ومستقيمة، تدخل بسهولة جوّه الساندويتش من غير ما تزاحم الحشو. قدّم حفنة جنب البرجر في نفس الصينية. ولو محتاج إصبع أعرض للطبق، قارنها بالتقطيعة الكلاسيكية.",
     order: 1,
     packCode: 'P01',
     servingSceneCode: 'S01',
@@ -230,17 +234,19 @@ const LAUNCH_SEEDS: LaunchSeedSpec[] = [
     summaryAr: 'أصابع رفيعة يسهل توزيعها داخل الساندويتش أو تقديمها بجانب البرجر.',
     servingIdeaEn: 'Tuck a few into a burger or serve a small cup alongside.',
     servingIdeaAr: 'أضف حفنة إلى ساندويتش البرجر أو قدّمها في كوب جانبي.',
-    servingCardTitleEn: 'Burger and shoestring fries',
-    servingCardTitleAr: 'برجر مع أصابع رفيعة',
+    servingCardTitleEn: 'A handful of fries with the first bite of burger.',
+    servingCardTitleAr: 'أول قضمة برجر ومعاها حفنة بطاطس.',
     comparisonTargetSlug: 'straight-cut-french-fries',
     comparisonTargetCode: 'P02',
-    comparisonNoteEn: 'Compare with P02 for a broader straight cut.',
+    comparisonNoteEn: 'Straight Cut French Fries have a wider profile for a more substantial side.',
     comparisonNoteAr: 'قارن مع الأصابع الكلاسيكية لمقطع أعرض.',
     imageFile: '/images/tebara/products/p01-shoestring-fries.webp',
     channels: ['horeca', 'retail', 'distribution', 'export'],
     searchKeywords: ['shoestring', 'thin cut', 'fries', 'burger', 'رفيعة', 'شوسترينج', 'برجر'],
   },
   {
+    descriptionEn: "The smooth sides and familiar straight shape suit a plate of chicken or a pane sandwich. Choose this cut for an everyday side when you want more potato in each bite than a shoestring fry.",
+    descriptionAr: "أصابع مستقيمة بسطح ناعم، تناسب طبق الدجاج أو ساندويتش البانيه. اختار الكلاسيكية لو عاوز قطعة أعرض من البطاطس الرفيعة، سهلة التقديم جنب الغدا أو جوّه العيش.",
     order: 2,
     packCode: 'P02',
     servingSceneCode: 'S02',
@@ -257,17 +263,19 @@ const LAUNCH_SEEDS: LaunchSeedSpec[] = [
     summaryAr: 'تقطيعة مستقيمة بشكل مألوف لوجبات الدجاج والساندويتشات.',
     servingIdeaEn: 'Pair with a chicken pane sandwich and a wedge of lemon.',
     servingIdeaAr: 'قدّمها إلى جوار ساندويتش بانيه مع الليمون.',
-    servingCardTitleEn: 'Chicken pane and straight fries',
-    servingCardTitleAr: 'بانيه وبطاطس كلاسيكية',
+    servingCardTitleEn: 'The side everyone wants with a chicken sandwich.',
+    servingCardTitleAr: 'ساندويتش البانيه لسه ناقصه بطاطس.',
     comparisonTargetSlug: 'crinkle-cut-fries',
     comparisonTargetCode: 'P05',
-    comparisonNoteEn: 'Compare with P05 for a ridged surface.',
+    comparisonNoteEn: 'Choose Crinkle Cut Fries if you prefer ridges for dipping.',
     comparisonNoteAr: 'قارن مع الأصابع المموّجة لسطح مموّج.',
     imageFile: '/images/tebara/products/p02-straight-cut-french-fries.webp',
     channels: ['horeca', 'retail', 'distribution', 'export'],
     searchKeywords: ['straight cut', 'classic fries', 'french fries', 'pane', 'كلاسيكية', 'مستقيمة', 'بانيه'],
   },
   {
+    descriptionEn: "A classic wedge has two broad faces and a thick centre. It is easy to pick up from a sharing plate, alongside ful and taamiya at breakfast or with a dip of your choice.",
+    descriptionAr: "الودجز الكلاسيكية ليها وجهين عراض وقلب سميك، فتليق بطبق مشاركة وسط السفرة. جرّبها مع الفول والطعمية في الفطار، أو قدّمها لوحدها مع التغميسة اللي بتحبّها.",
     order: 3,
     packCode: 'P03',
     servingSceneCode: 'S03',
@@ -284,17 +292,19 @@ const LAUNCH_SEEDS: LaunchSeedSpec[] = [
     summaryAr: 'قطع إسفينية سميكة بوجه عريض، تناسب الأطباق الجانبية وأطباق المشاركة.',
     servingIdeaEn: 'Serve a dish to share with ful and taamiya at breakfast.',
     servingIdeaAr: 'ضعها وسط أطباق الفطور إلى جوار الفول والطعمية.',
-    servingCardTitleEn: 'Wedges with ful and taamiya',
-    servingCardTitleAr: 'ودجز مع الفول والطعمية',
+    servingCardTitleEn: 'Make room for wedges next to the ful.',
+    servingCardTitleAr: 'وسّع للودجز جنب الفول والطعمية.',
     comparisonTargetSlug: 'seasoned-potato-wedges',
     comparisonTargetCode: 'P04',
-    comparisonNoteEn: 'Compare with P04 for the seasoned version.',
+    comparisonNoteEn: 'Seasoned Potato Wedges carry seasoning across the same broad wedge shape.',
     comparisonNoteAr: 'قارن مع الودجز المتبّلة للنسخة المتبّلة.',
     imageFile: '/images/tebara/products/p03-classic-potato-wedges.webp',
     channels: ['horeca', 'retail', 'distribution', 'export'],
     searchKeywords: ['wedges', 'classic wedges', 'breakfast', 'ودجز', 'كلاسيكية', 'فطور'],
   },
   {
+    descriptionEn: "Seasoning sits across the broad faces of these thick wedges. Put them in the middle of the table with pizza and a simple dip. Ask for the ingredient sheet when planning a seasoned side for your menu.",
+    descriptionAr: "توابل على سطح قطعة ودجز سميكة، مناسبة لطبق بيتحط في النص جنب البيتزا. لو بتجهّز منيو مطعم، اطلب بطاقة المكونات علشان تراجع التتبيلة مع الشيف.",
     order: 4,
     packCode: 'P04',
     servingSceneCode: 'S04',
@@ -311,17 +321,19 @@ const LAUNCH_SEEDS: LaunchSeedSpec[] = [
     summaryAr: 'تقطيعة الودجز السميكة بطبقة توابل ظاهرة على سطحها.',
     servingIdeaEn: 'Set beside pizza with a dipping sauce for the table.',
     servingIdeaAr: 'قدّمها بجانب البيتزا مع صلصة منفصلة للمشاركة.',
-    servingCardTitleEn: 'Pizza and seasoned wedges',
-    servingCardTitleAr: 'بيتزا وودجز متبّلة',
+    servingCardTitleEn: 'Pizza for the table. Seasoned wedges to pass around.',
+    servingCardTitleAr: 'البيتزا في النص، والودجز بتلفّ على الكل.',
     comparisonTargetSlug: 'classic-potato-wedges',
     comparisonTargetCode: 'P03',
-    comparisonNoteEn: 'Compare with P03 for classic wedges.',
+    comparisonNoteEn: 'Classic Potato Wedges are the alternative when the dip or sauce will season the dish.',
     comparisonNoteAr: 'قارن مع الودجز الكلاسيكية للتقطيعة الكلاسيكية.',
     imageFile: '/images/tebara/products/p04-seasoned-potato-wedges.webp',
     channels: ['horeca', 'retail', 'distribution', 'export'],
     searchKeywords: ['seasoned wedges', 'spiced wedges', 'pizza', 'ودجز متبلة', 'توابل', 'بيتزا'],
   },
   {
+    descriptionEn: "Deep ripples run along each fry. Set these ridged fries next to fried chicken with a cup of dip so guests can pick up and dip each piece. Choose straight-cut fries for a smooth-sided alternative.",
+    descriptionAr: "التموّجات بطول الإصبع بتدي التقطيعة شكل واضح جنب الفرايد تشيكن. قدّم الصوص في كوب صغير للتغميس. ولو المنيو محتاج سطح ناعم، شوف الأصابع الكلاسيكية.",
     order: 5,
     packCode: 'P05',
     servingSceneCode: 'S05',
@@ -338,17 +350,19 @@ const LAUNCH_SEEDS: LaunchSeedSpec[] = [
     summaryAr: 'تموّجات واضحة على طول الإصبع تمنح الطبق شكلاً مميزاً.',
     servingIdeaEn: 'Arrange on the fried chicken tray with the dip on the side.',
     servingIdeaAr: 'رتّبها في صينية الدجاج المقلي، على جانب مستقل عن الصلصة.',
-    servingCardTitleEn: 'Fried chicken and crinkle fries',
-    servingCardTitleAr: 'دجاج مقلي وبطاطس مموّجة',
+    servingCardTitleEn: 'One tray of fried chicken, ridged fries and dip.',
+    servingCardTitleAr: 'صينية فرايد تشيكن، بطاطس مموّجة وغموس.',
     comparisonTargetSlug: 'straight-cut-french-fries',
     comparisonTargetCode: 'P02',
-    comparisonNoteEn: 'Compare with P02 for smooth-sided fries.',
-    comparisonNoteAr: 'قارن مع الأصابع الكلاسيكية للسطح الأملس.',
+    comparisonNoteEn: 'Straight Cut French Fries offer a smooth surface alongside the same dish.',
+    comparisonNoteAr: 'الأصابع الكلاسيكية أنسب لو بتدور على نفس الطبق ببطاطس سطحها ناعم.',
     imageFile: '/images/tebara/products/p05-crinkle-cut-fries.webp',
     channels: ['horeca', 'retail', 'distribution', 'export'],
     searchKeywords: ['crinkle', 'ridged', 'fried chicken', 'مموجة', 'كرينكل', 'دجاج مقلي'],
   },
   {
+    descriptionEn: "A slender 7 mm cut with a fine outer coating gives each fry a textured bite. Pair it with a savoury crêpe or sandwich. For a kitchen trial, compare it with shoestring fries and request the coating ingredients.",
+    descriptionAr: "إصبع بطاطس رفيع بعرض ٧ مم وطبقة خارجية بتدي سطحه قرمشة عند القلي. جرّبه جنب الكريب الحادق أو الساندويتش. لتجربة المنيو، قارنه بالأصابع الرفيعة واطلب مكونات الطبقة الخارجية.",
     order: 6,
     packCode: 'P06',
     servingSceneCode: 'S06',
@@ -365,12 +379,12 @@ const LAUNCH_SEEDS: LaunchSeedSpec[] = [
     summaryAr: 'أصابع بعرض 7 مم وطبقة خارجية تبرز قوامها عند القلي.',
     servingIdeaEn: 'Serve alongside a savoury crêpe to bring out the textured coating.',
     servingIdeaAr: 'قدّمها مع الكريب المالح لتمييز ملمس الطبقة الخارجية.',
-    servingCardTitleEn: 'Savoury crêpe and coated fries',
-    servingCardTitleAr: 'كريب مالح وبطاطس مغلّفة',
+    servingCardTitleEn: 'Hot off the griddle, with coated fries on the side.',
+    servingCardTitleAr: 'كريب من على الصاج وجنبه بطاطس مغلّفة.',
     comparisonTargetSlug: 'shoestring-fries',
     comparisonTargetCode: 'P01',
-    comparisonNoteEn: 'Compare with P01 for a slender alternative.',
-    comparisonNoteAr: 'قارن مع الأصابع الرفيعة لأصابع رفيعة بشكل مختلف.',
+    comparisonNoteEn: 'Shoestring Fries are the thin-cut option when the coating is not part of your brief.',
+    comparisonNoteAr: 'اختار الأصابع الرفيعة لو الأولوية لسُمك الإصبع، وقارن مواصفات التغطية قبل طلب التوريد.',
     imageFile: '/images/tebara/products/p06-coated-fries-7mm.webp',
     channels: ['horeca', 'retail', 'distribution', 'export'],
     searchKeywords: ['coated fries', '7mm', 'crepe', 'مغلفة', '7 مم', 'كريب'],
@@ -442,15 +456,15 @@ export const SEED_RESOURCES: ResourceArticle[] = [
       ar: 'كيف تطلب بطاقة مواصفات البطاطس المجمّدة؟',
     },
     excerpt: {
-      en: 'Have the cut, volume and destination ready so sales can identify the right product sheet.',
-      ar: 'جهّز اسم التقطيعة والكمية والوجهة ليعرف فريق المبيعات أيّ بطاقة يحتاجها طلبك.',
+      en: 'Write a first enquiry that a supplier can quote against. Use the example below to identify the cut, request ingredients and pack options, and specify your delivery market.',
+      ar: 'جهّز استفسار يقدر المورّد يبني عليه عرض سعر. المثال في الدليل بيوضح إزاي تحدّد التقطيعة، وتطلب المكونات وخيارات التعبئة، وتذكر سوق التسليم.',
     },
     steps: [
       {
         title: { en: 'Identify the cut.', ar: 'حدّد الصنف.' },
         body: {
-          en: 'Copy the name from the pack or product page. If you are comparing two cuts, add both to your enquiry.',
-          ar: 'انسخ اسم الصنف من الكيس أو من صفحة المنتج. إذا كنت تقارن بين تقطيعتين، أضف الصنفين إلى قائمة الاستفسار.',
+          en: 'Copy the exact name from the bag or catalogue, including the size if it forms part of the name, such as Coated Fries 7 mm. For a kitchen comparison, list both cuts in the same request.',
+          ar: 'انسخ اسم الصنف من الكيس أو الكتالوج، واكتب المقاس لو جزء من الاسم، زي البطاطس المغلّفة ٧ مم. ولو بتجهّز مقارنة للمطبخ، حطّ الصنفين في نفس الطلب.',
         },
       },
       {
@@ -470,12 +484,12 @@ export const SEED_RESOURCES: ResourceArticle[] = [
     ],
     body: {
       en: [
-        'Copy the name from the pack or product page. If you are comparing two cuts, add both to your enquiry.',
+        'Copy the exact name from the bag or catalogue, including the size if it forms part of the name, such as Coated Fries 7 mm. For a kitchen comparison, list both cuts in the same request.',
         'Ask about ingredients, allergens, cut size, preparation and pack options. For cross-border supply, include the destination country.',
         'Example: We are comparing straight and crinkle fries for two Cairo outlets. Please send the product sheets and available pack options.',
       ],
       ar: [
-        'انسخ اسم الصنف من الكيس أو من صفحة المنتج. إذا كنت تقارن بين تقطيعتين، أضف الصنفين إلى قائمة الاستفسار.',
+        'انسخ اسم الصنف من الكيس أو الكتالوج، واكتب المقاس لو جزء من الاسم، زي البطاطس المغلّفة ٧ مم. ولو بتجهّز مقارنة للمطبخ، حطّ الصنفين في نفس الطلب.',
         'يمكنك طلب المكوّنات ومسببات الحساسية ومقاس التقطيعة وطريقة التحضير وخيارات التعبئة. للتوريد عبر الحدود، اذكر دولة التسليم.',
         'مثال: نرغب في مقارنة الأصابع الكلاسيكية والمموّجة لفرعين في القاهرة. نحتاج مواصفات الصنفين وخيارات التعبئة المتاحة.',
       ],
@@ -501,15 +515,15 @@ export const SEED_RESOURCES: ResourceArticle[] = [
       ar: 'استلام البطاطس المجمّدة وحفظها في المطبخ',
     },
     excerpt: {
-      en: 'Three checks for the kitchen team when receiving, storing and preparing a cut.',
-      ar: 'ثلاث نقاط يراجعها فريق المطبخ عند استلام الصنف وحفظه وتحضيره.',
+      en: 'From the delivery note to the first pack opened for service, follow the cut name, lot details and label instructions through the kitchen handover.',
+      ar: 'من إذن التسليم لأول كيس يتفتح للخدمة، تتبّع اسم التقطيعة ورقم الدفعة وتعليمات العبوة عشان المعلومات توصل لطاقم المطبخ مع الصنف.',
     },
     steps: [
       {
         title: { en: 'At delivery.', ar: 'عند الاستلام.' },
         body: {
-          en: 'Match the cut and quantity to the order. Inspect pack integrity, read the label and record any issues under your receiving procedure.',
-          ar: 'طابق اسم التقطيعة والكمية مع الطلب. افحص سلامة العبوة واقرأ تعليماتها، وسجّل أي ملاحظة وفق إجراءات الاستلام في منشأتك.',
+          en: 'Match the cut and carton count to the delivery note. Record the lot and inspect the packaging. If the wrong cut arrives or a pack is damaged, keep the delivery reference and follow your receiving procedure.',
+          ar: 'طابق التقطيعة وعدد الكراتين مع إذن التسليم وسجّل رقم الدفعة. لو وصلك صنف مختلف أو عبوة تالفة، احتفظ بمرجع التسليم واتبع إجراءات الاستلام عندك.',
         },
       },
       {
@@ -529,12 +543,12 @@ export const SEED_RESOURCES: ResourceArticle[] = [
     ],
     body: {
       en: [
-        'Match the cut and quantity to the order. Inspect pack integrity, read the label and record any issues under your receiving procedure.',
+        'Match the cut and carton count to the delivery note. Record the lot and inspect the packaging. If the wrong cut arrives or a pack is damaged, keep the delivery reference and follow your receiving procedure.',
         'Move packs to the designated storage area and follow the temperature on the label. Keep the batch details accessible to kitchen staff.',
         'Use the preparation instructions for the pack you opened. Method and time can vary by cut. If the sheet is missing, request it by product name.',
       ],
       ar: [
-        'طابق اسم التقطيعة والكمية مع الطلب. افحص سلامة العبوة واقرأ تعليماتها، وسجّل أي ملاحظة وفق إجراءات الاستلام في منشأتك.',
+        'طابق التقطيعة وعدد الكراتين مع إذن التسليم وسجّل رقم الدفعة. لو وصلك صنف مختلف أو عبوة تالفة، احتفظ بمرجع التسليم واتبع إجراءات الاستلام عندك.',
         'انقل العبوات إلى موضع التخزين المخصص للصنف واتبع درجة الحرارة المدونة على العبوة. أبقِ بيانات الدفعة متاحة لفريق المطبخ.',
         'اختر تعليمات التحضير الخاصة بالعبوة التي فتحتها؛ قد تتغير الطريقة والمدة بين تقطيعة وأخرى. إذا غابت البطاقة، اطلبها باسم الصنف.',
       ],

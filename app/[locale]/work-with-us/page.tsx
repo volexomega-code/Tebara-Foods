@@ -1,3 +1,4 @@
+import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -88,18 +89,10 @@ export default async function WorkWithUsPage({
     <div>
       <section className="bg-white pt-14 pb-16 lg:pt-20 lg:pb-20">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
-          <div className="max-w-3xl space-y-4">
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] text-[#454955]">
-              {isRtl
-                ? 'توريد البطاطس المجمّدة لقطاع الأعمال'
-                : 'Frozen potato supply for your business'}
-            </h1>
-            <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-              {isRtl
-                ? 'حدّد التقطيعة التي تبحث عنها وكيف ستستخدمها. يراجع فريقنا طلب المطعم أو المتجر أو الموزّع بحسب الكمية والوجهة.'
-                : 'Tell us which cut you need and how you plan to use it. Our team reviews foodservice, retail and distribution enquiries by volume and destination.'}
-            </p>
-          </div>
+          <EditorialIntro title={isRtl ? 'توريد بطاطس مجمّدة للمطاعم والمتاجر' : 'Frozen potato supply for restaurants and retail'}
+            body={isRtl ? 'احتياجات شيف بيجهّز طلبات البرجر تختلف عن مشتري بيرتّب رف الفريزر. حدّد قناتك ومدينة التسليم علشان نراجع معاك التقطيعات والعبوات والكميات.' : 'A burger kitchen orders by portions. A retailer plans by shelf and case. Tell us how you sell, where you take delivery and which cuts you want to discuss.'}
+            image="/images/tebara/factory-aerial.webp" alt={isRtl ? 'منظر جوي للمصنع ومنطقة التحميل' : 'Aerial view of the factory and loading area'}
+            href="#horeca" action={isRtl ? 'استكشف قنوات التوريد' : 'Explore supply channels'} />
         </div>
       </section>
 
@@ -110,19 +103,19 @@ export default async function WorkWithUsPage({
           {/* W01 #horeca */}
           <article
             id="horeca"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center bg-white rounded-[10px] border border-[#454955]/12 p-6 sm:p-8 scroll-mt-24"
+            className="balanced-pair grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 bg-white rounded-[10px] border border-[#454955]/12 p-6 sm:p-8 scroll-mt-24"
           >
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-1">
               <SceneSlot code="W01" locale={locale} siteMode={settings.siteMode} priority />
             </div>
-            <div className="lg:col-span-6 space-y-5">
+            <div className="lg:col-span-1 space-y-5">
               <h2 className="font-editorial text-3xl sm:text-4xl text-[#454955]">
                 {isRtl ? 'للمطاعم والفنادق.' : 'Restaurants and hotels.'}
               </h2>
               <p className="text-base text-[#454955]/85 leading-relaxed">
                 {isRtl
-                  ? 'قدّم الأصابع الرفيعة مع البرجر، أو خصّص الودجز لطبق الشيف. أرسل عدد الفروع والاستهلاك التقريبي لتحديد طلب مطبخك.'
-                  : 'Serve shoestring fries with burgers or offer wedges alongside a chef’s main. Share your outlet count and expected usage.'}
+                  ? 'ابدأ تجربة التوريد بطبق من المنيو: أصابع رفيعة على صينية البرجر أو ودجز جنب المشويات. ابعت التقطيعة وعدد الفروع والاستهلاك الأسبوعي علشان تناقش العبوات المناسبة للخدمة.'
+                  : 'Build a kitchen trial around one dish. Try shoestring fries on the burger tray or classic wedges beside a grilled main. Give sales the cut, number of outlets and weekly volume to discuss packs for service.'}
               </p>
               <Link
                 href={`/${locale}/contact?channel=horeca_supply#rfq-form`}
@@ -137,16 +130,16 @@ export default async function WorkWithUsPage({
           {/* W02 #retail */}
           <article
             id="retail"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center bg-white rounded-[10px] border border-[#454955]/12 p-6 sm:p-8 scroll-mt-24"
+            className="balanced-pair grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 bg-white rounded-[10px] border border-[#454955]/12 p-6 sm:p-8 scroll-mt-24"
           >
-            <div className="lg:col-span-6 space-y-5 order-2 lg:order-1">
+            <div className="lg:col-span-1 space-y-5 order-2 lg:order-1">
               <h2 className="font-editorial text-3xl sm:text-4xl text-[#454955]">
                 {isRtl ? 'للتجزئة والسوبرماركت.' : 'Retail and supermarkets.'}
               </h2>
               <p className="text-base text-[#454955]/85 leading-relaxed">
                 {isRtl
-                  ? 'يحمل كل صنف اسم التقطيعة ولوناً يميّزه على الرف. أخبرنا بالأصناف التي ترغب في عرضها ونقاط البيع.'
-                  : 'Each pack identifies its cut by name and colour. Tell us which products you want to list and where you sell them.'}
+                  ? 'رتّب رف الفريزر حسب استخدام الزبون. اجمع بين صنف يومي زي البطاطس الكلاسيكية وصنف للمشاركة زي الودجز المتبّلة. حدّد الأصناف وعدد الفروع ومدن التسليم لمناقشة إدراجها.'
+                  : 'Plan the freezer shelf around how shoppers cook. Pair a familiar straight fry with a sharing cut such as seasoned wedges. Share the SKUs, number of stores and delivery cities to discuss a retail listing.'}
               </p>
               <Link
                 href={`/${locale}/contact?channel=retail_supply#rfq-form`}
@@ -156,7 +149,7 @@ export default async function WorkWithUsPage({
                 <ArrowIcon className="w-4 h-4 stroke-[2]" />
               </Link>
             </div>
-            <div className="lg:col-span-6 order-1 lg:order-2">
+            <div className="lg:col-span-1 order-1 lg:order-2">
               <SceneSlot code="W02" locale={locale} siteMode={settings.siteMode} />
             </div>
           </article>
@@ -173,8 +166,8 @@ export default async function WorkWithUsPage({
                 </h2>
                 <p className="text-base text-[#454955]/85 leading-relaxed">
                   {isRtl
-                    ? 'حدّد نطاق التغطية والعملاء الذين تزوّدهم ودورية الطلب لمناقشة الأصناف المناسبة.'
-                    : 'Share your coverage area, customer channels and order frequency so we can discuss the range.'}
+                    ? 'عرّفنا بالمدن اللي بتغطيها، وهل عملاؤك مطاعم أو متاجر أو الاتنين. الكمية المتوقعة لكل صنف ودورية الطلب بيساعدوا المبيعات يراجعوا التشكيلة.'
+                    : 'Tell us which towns you serve and whether your customers are restaurants, shops or both. An estimated volume by cut and your usual delivery cycle help sales assess the mix.'}
                 </p>
               </div>
               <div>
@@ -198,8 +191,8 @@ export default async function WorkWithUsPage({
                 </h2>
                 <p className="text-base text-[#454955]/85 leading-relaxed">
                   {isRtl
-                    ? 'أرسل بلد الوصول والكمية ومتطلبات العبوة والمستندات لنراجع إمكانية التوريد.'
-                    : 'Share the destination, volume, packaging requirements and documentation needed so our team can review feasibility.'}
+                    ? 'ابدأ ببلد الوصول والتقطيعة وحجم الشحنة المتوقع. اذكر لغة الملصق وشكل العبوة والمستندات المطلوبة علشان الفريق يراجع إمكانية التوريد قبل التسعير.'
+                    : 'Start with the destination market, cut and estimated shipment size. Include label language, pack format and required documents so the team can check feasibility before quoting.'}
                 </p>
               </div>
               <div>

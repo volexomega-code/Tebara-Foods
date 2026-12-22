@@ -1,3 +1,4 @@
+import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -60,19 +61,11 @@ export default async function ResourcesPage({
   return (
     <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
-        <div className="max-w-3xl space-y-3">
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#454955]">
-            {isRtl
-              ? 'أدلة البطاطس المجمّدة للمشتري والمطبخ'
-              : 'Frozen potato guides for buyers and kitchens'}
-          </h1>
-          <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-            {isRtl
-              ? 'من طلب بطاقة المواصفات إلى استلام الصنف في المطبخ، اختر الدليل الذي تحتاجه.'
-              : 'From requesting a product sheet to receiving a delivery, choose the guide that fits your task.'}
-          </p>
-        </div>
-
+        <EditorialIntro title={isRtl ? 'أدلة شراء البطاطس المجمّدة واستلامها' : 'Buying and receiving frozen potatoes'}
+          body={isRtl ? 'قرار المشتريات يبدأ بمواصفات واضحة. وعند وصول الشحنة، يحتاج المطبخ إلى مطابقة العبوة والدفعة مع الطلب. اختار الدليل المناسب للمرحلة اللي وصلت لها.' : 'Before ordering, compare cut sizes and pack specifications. At delivery, match the label and lot to your order. Pick the guide for the job in front of you.'}
+          image="/images/tebara/r01-wide.webp" alt={isRtl ? 'مراجعة عبوة البطاطس مع فريق المطبخ' : 'Reviewing the pack with the kitchen team'}
+          href="#kitchen-guides" action={isRtl ? 'اختار دليلك' : 'Choose a guide'} />
+        <div id="kitchen-guides" className="scroll-mt-24" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {resources.map((article) => (
             <article

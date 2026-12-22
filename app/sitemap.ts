@@ -21,13 +21,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const entries: MetadataRoute.Sitemap = [];
-  const now = new Date();
 
   for (const path of staticPaths) {
     for (const locale of ['en', 'ar'] as const) {
       entries.push({
         url: `${baseUrl}/${locale}${path}`,
-        lastModified: now,
         alternates: {
           languages: {
             en: `${baseUrl}/en${path}`,
@@ -42,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of ['en', 'ar'] as const) {
       entries.push({
         url: `${baseUrl}/${locale}/products/${prod.slug}`,
-        lastModified: now,
+        lastModified: prod.updatedAt,
         alternates: {
           languages: {
             en: `${baseUrl}/en/products/${prod.slug}`,
@@ -57,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of ['en', 'ar'] as const) {
       entries.push({
         url: `${baseUrl}/${locale}/resources/${article.slug}`,
-        lastModified: now,
+        lastModified: article.publishedDate,
         alternates: {
           languages: {
             en: `${baseUrl}/en/resources/${article.slug}`,

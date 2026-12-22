@@ -1,3 +1,4 @@
+import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ContactRfqClient } from '@/components/inquiry/ContactRfqClient';
@@ -19,8 +20,8 @@ export async function generateMetadata({
       : 'Contact Sales and Request a Quote';
   const description =
     locale === 'ar'
-      ? 'اعثر على أرقام مبيعات Tebara Foods وبريد التوظيف أو أرسل طلباً بالأصناف والكمية وبلد التسليم.'
-      : 'Find sales and careers contacts or send a quote request with product cuts, volume and delivery country.';
+      ? 'تواصل مع مبيعات Tebara Foods في مصر لطلب مواصفات البطاطس المجمّدة وعينات الأصناف وعروض التوريد، أو راسل الموارد البشرية للتوظيف.'
+      : 'Contact Tebara Foods sales in Egypt for frozen potato specifications, samples and supply enquiries. Reach HR directly for careers.';
 
   return {
     title,
@@ -44,6 +45,7 @@ export default async function ContactPage({
   if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
+  const isRtl = locale === 'ar';
   const dict = getDictionary(locale);
   const [settings, products, sp] = await Promise.all([
     catalogRepository.getSiteSettings(),
@@ -63,15 +65,9 @@ export default async function ContactPage({
   return (
     <div className="bg-[#F3EFF5] min-h-[75vh] py-14 lg:py-20">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-10">
-        <div className="max-w-3xl space-y-3">
-          <h1 className="font-editorial text-4xl sm:text-5xl text-[#454955]">
-            {dict.rfq.pageTitle}
-          </h1>
-          <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-            {dict.rfq.pageSubtitle}
-          </p>
-        </div>
-
+        <EditorialIntro title={dict.rfq.pageTitle} body={dict.rfq.pageSubtitle}
+          image="/images/tebara/r02-wide.webp" alt={isRtl ? 'استلام عبوات البطاطس في المطبخ' : 'Receiving packs of frozen fries in a kitchen'}
+          href="#rfq-form" action={isRtl ? 'جهّز استفسار التوريد' : 'Prepare your supply enquiry'} />
         <ContactRfqClient
           locale={locale}
           settings={settings}
