@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Mail, MapPin, Phone, Plus, ShieldCheck, Trash2 } from 'lucide-react';
+import { Briefcase, CheckCircle2, Mail, Minus, Phone, Plus, Trash2 } from 'lucide-react';
 import { INQUIRY_TYPES, rfqSubmissionSchema } from '@/lib/domain';
 import { getDictionary } from '@/lib/i18n';
 import { SEED_PRODUCTS } from '@/lib/seed-data';
@@ -20,19 +20,26 @@ function createIdempotencyKey(): string {
   return `teb_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
+function toTelHref(phone: string): string {
+  const cleaned = phone.replace(/[^+\d]/g, '');
+  return `tel:${cleaned}`;
+}
+
 export function ContactRfqClient({
   locale,
   settings,
   products = SEED_PRODUCTS,
   initialProductSlug,
+  initialInquiryType,
 }: {
   locale: Locale;
   settings: SiteSettings;
   products?: ProductItem[];
   initialProductSlug?: string;
+  initialInquiryType?: InquiryType;
 }) {
   const dict = getDictionary(locale);
-  const { items, addItem, removeItem, clearShortlist } = useShortlist();
+  const { items, addItem, updateQuantity, removeItem, clearShortlist } = useShortlist();
   const appliedQuerySlugRef = useRef<string | null>(null);
 
   const [quickAddSlug, setQuickAddSlug] = useState<string>('');
@@ -43,7 +50,7 @@ export function ContactRfqClient({
   const [businessEmail, setBusinessEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [country, setCountry] = useState('');
-  const [inquiryType, setInquiryType] = useState<InquiryType>('horeca_supply');
+  const [inquiryType, setInquiryType] = useState<InquiryType>(initialInquiryType ?? 'horeca_supply');
   const [estimatedVolume, setEstimatedVolume] = useState('');
   const [packagingPreference, setPackagingPreference] = useState('');
   const [orderFrequency, setOrderFrequency] = useState('');
@@ -53,6 +60,7 @@ export function ContactRfqClient({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [errorField, setErrorField] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
 
   useEffect(() => {
@@ -102,6 +110,7 @@ export function ContactRfqClient({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
+    setErrorField(null);
 
     const payload = {
       locale,
@@ -124,12 +133,9 @@ export function ContactRfqClient({
 
     const clientCheck = rfqSubmissionSchema.safeParse(payload);
     if (!clientCheck.success) {
-      setErrorMessage(
-        clientCheck.error.issues[0]?.message ||
-          (locale === 'ar'
-            ? 'يرجى استكمال جميع الحقول المطلوبة بشكل صحيح.'
-            : 'Please complete all required fields accurately.')
-      );
+      const firstIssue = clientCheck.error.issues[0];
+      setErrorField(firstIssue?.path?.join('.') || null);
+      setErrorMessage(dict.rfq.validationNotice);
       return;
     }
 
@@ -143,8 +149,8 @@ export function ContactRfqClient({
 
       const apiData = (await apiRes.json()) as {
         ok?: boolean;
-        duplicate?: boolean;
         error?: string;
+        field?: string;
         inquiryId?: string;
         reference?: string;
         notificationNote?: string;
@@ -152,12 +158,8 @@ export function ContactRfqClient({
       };
 
       if (!apiRes.ok || !apiData.ok || !apiData.inquiryId || !apiData.reference) {
-        setErrorMessage(
-          apiData.error ||
-            (locale === 'ar'
-              ? 'تعذر تسجيل الطلب التجاري. يرجى المحاولة مرة أخرى.'
-              : 'Could not record inquiry. Please review fields and retry.')
-        );
+        setErrorField(apiData.field ?? null);
+        setErrorMessage(dict.rfq.errorNotice);
         return;
       }
 
@@ -170,13 +172,8 @@ export function ContactRfqClient({
       });
 
       document.getElementById('rfq-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) {
-      const detail = err instanceof Error ? err.message : 'Network error.';
-      setErrorMessage(
-        locale === 'ar'
-          ? `تعذر إرسال الطلب: ${detail}`
-          : `Could not submit inquiry: ${detail}`
-      );
+    } catch {
+      setErrorMessage(dict.rfq.errorNotice);
     } finally {
       setSubmitting(false);
     }
@@ -197,17 +194,16 @@ export function ContactRfqClient({
     setRequirements('');
     setPrivacyAccepted(false);
     setErrorMessage('');
+    setErrorField(null);
   };
 
-  const hasVerifiedContacts = Boolean(
-    settings.verifiedEmail ||
-      settings.verifiedPhone ||
-      settings.verifiedAddressEn ||
-      settings.verifiedAddressAr
-  );
+  const inputClass = (field: string) =>
+    `w-full min-h-[44px] rounded-[10px] border bg-white px-3.5 text-sm text-[#454955] focus:outline-none focus:border-[#3F7D20] ${
+      errorField === field ? 'border-red-600' : 'border-[#454955]/20'
+    }`;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div
         id="rfq-form"
         className="lg:col-span-8 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 scroll-mt-24"
@@ -218,19 +214,13 @@ export function ContactRfqClient({
               <CheckCircle2 className="w-5 h-5 stroke-[2]" />
               <span>{dict.rfq.receiptTitle}</span>
             </div>
-            <div className="space-y-2">
-              <h2 className="font-editorial text-3xl text-[#454955]">{dict.rfq.receiptTitle}</h2>
-              <p className="text-sm sm:text-base text-[#454955]/80 leading-relaxed">
-                {dict.rfq.receiptSubtitle}
-              </p>
-            </div>
+            <p className="text-base text-[#454955]/85 leading-relaxed">
+              {dict.rfq.receiptBody(receipt.reference)}
+            </p>
             <div className="bg-[#F3EFF5] border border-[#3F7D20]/25 rounded-[10px] p-6 space-y-2">
               <p className="text-xs font-semibold text-[#3F7D20]">{dict.rfq.referenceLabel}</p>
-              <p
-                className="font-editorial text-3xl tabular-nums text-[#454955]"
-                data-testid="rfq-reference"
-              >
-                {receipt.reference}
+              <p className="font-editorial text-3xl tabular-nums text-[#454955]" data-testid="rfq-reference">
+                <bdi dir="ltr">{receipt.reference}</bdi>
               </p>
             </div>
             <div className="border border-[#454955]/12 rounded-[10px] p-4 text-xs text-[#454955]/80 leading-relaxed">
@@ -239,7 +229,7 @@ export function ContactRfqClient({
             <button
               type="button"
               onClick={resetForAnother}
-              className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#3F7D20] px-7 text-sm font-medium text-white hover:bg-[#326619]"
+              className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#3F7D20] px-7 text-sm font-semibold text-white hover:bg-[#326619]"
             >
               {dict.rfq.startAnother}
             </button>
@@ -250,81 +240,101 @@ export function ContactRfqClient({
               {dict.rfq.formTitle}
             </h2>
 
-            {/* Selected Products & Direct 24-Product Picker */}
+            {/* Requested cuts picker */}
             <div className="bg-[#F3EFF5]/70 border border-[#454955]/10 rounded-[10px] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[#454955]">
                   {dict.rfq.selectedProductsTitle}
                 </h3>
-                <Link
-                  href={`/${locale}/products`}
-                  className="text-xs font-semibold text-[#3F7D20] hover:underline"
-                >
+                <Link href={`/${locale}/products`} className="text-xs font-semibold text-[#3F7D20] hover:underline">
                   {dict.rfq.addProductsLink}
                 </Link>
               </div>
 
               {resolvedShortlist.length === 0 ? (
-                <p className="text-xs text-[#454955]/75 leading-relaxed">
-                  {dict.rfq.noSelectedProducts}
-                </p>
+                <p className="text-xs sm:text-sm text-[#454955]/75">{dict.rfq.noSelectedProducts}</p>
               ) : (
-                <ul className="space-y-2" data-testid="rfq-selected-products">
+                <ul className="space-y-2">
                   {resolvedShortlist.map(({ entry, product }) => (
                     <li
-                      key={`${entry.productId}-${entry.variantId ?? 'base'}`}
-                      className="flex items-center justify-between gap-3 bg-white rounded-[10px] px-3.5 py-2.5 text-sm border border-[#454955]/10"
+                      key={`${entry.productId}::${entry.variantId ?? ''}`}
+                      className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#454955]/12 rounded-[10px] px-3.5 py-2.5 text-sm"
                     >
                       <span className="font-medium text-[#454955]">
-                        {product.name[locale]}{' '}
-                        <span className="text-xs text-[#3F7D20] tabular-nums">
-                          (×{entry.quantity})
-                        </span>
+                        {product.name[locale]}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => removeItem(entry.productId, entry.variantId)}
-                        aria-label={`Remove ${product.name[locale]}`}
-                        className="p-1 text-[#454955]/60 hover:text-red-700"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label={locale === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'}
+                          onClick={() =>
+                            updateQuantity(entry.productId, entry.variantId, entry.quantity - 1)
+                          }
+                          className="w-8 h-8 rounded-full border border-[#454955]/20 flex items-center justify-center hover:bg-[#F3EFF5]"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="text-xs font-semibold tabular-nums min-w-[28px] text-center" dir="ltr">
+                          {entry.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={locale === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
+                          onClick={() =>
+                            updateQuantity(entry.productId, entry.variantId, entry.quantity + 1)
+                          }
+                          className="w-8 h-8 rounded-full border border-[#454955]/20 flex items-center justify-center hover:bg-[#F3EFF5]"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(entry.productId, entry.variantId)}
+                          aria-label={dict.shortlist.remove}
+                          className="text-[#454955]/60 hover:text-red-700 p-1 ms-1"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <div className="flex flex-col sm:flex-row gap-2 pt-1 border-t border-[#454955]/10">
-                <select
-                  aria-label={dict.rfq.quickAddProductLabel}
-                  value={quickAddSlug}
-                  onChange={(e) => setQuickAddSlug(e.target.value)}
-                  className="flex-1 min-h-[42px] border border-[#454955]/20 rounded-[10px] bg-white px-3 text-xs sm:text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
-                >
-                  <option value="">{dict.rfq.quickAddPlaceholder}</option>
-                  {products.map((p) => (
-                    <option key={p.id} value={p.slug}>
-                      {p.name[locale]} ({dict.categoryLabels[p.category]})
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={handleQuickAdd}
-                  disabled={!quickAddSlug}
-                  className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 rounded-full bg-[#3F7D20] disabled:opacity-45 hover:bg-[#326619] text-white text-xs font-semibold transition-colors shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>{dict.rfq.quickAddButton}</span>
-                </button>
-              </div>
+              {products.length > 0 && (
+                <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                  <select
+                    aria-label={dict.rfq.quickAddProductLabel}
+                    value={quickAddSlug}
+                    onChange={(e) => setQuickAddSlug(e.target.value)}
+                    className="flex-1 min-h-[42px] rounded-[10px] border border-[#454955]/20 bg-white px-3 text-sm text-[#454955]"
+                  >
+                    <option value="">{dict.rfq.quickAddPlaceholder}</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.slug}>
+                        {p.name[locale]}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleQuickAdd}
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] bg-[#3F7D20] text-white text-sm font-semibold hover:bg-[#326619]"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>{dict.rfq.quickAddButton}</span>
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="hidden" aria-hidden="true">
-              <label htmlFor="rfq-website-hp">Website</label>
+            {/* Spam honeypot (hidden from humans) */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="website_url">Leave blank</label>
               <input
-                id="rfq-website-hp"
-                name="website"
+                id="website_url"
+                name="website_url"
+                type="text"
                 tabIndex={-1}
                 autoComplete="off"
                 value={honeypot}
@@ -332,97 +342,78 @@ export function ContactRfqClient({
               />
             </div>
 
+            {errorMessage && (
+              <div
+                role="alert"
+                className="rounded-[10px] border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+              >
+                {errorMessage}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-fullname" className="text-xs font-semibold text-[#454955]">
-                  {dict.rfq.fullName} *
-                </label>
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">{dict.rfq.fullName} *</span>
                 <input
-                  id="rfq-fullname"
-                  name="fullName"
                   type="text"
                   required
-                  maxLength={120}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('fullName')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-company" className="text-xs font-semibold text-[#454955]">
-                  {dict.rfq.company} *
-                </label>
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">{dict.rfq.company} *</span>
                 <input
-                  id="rfq-company"
-                  name="company"
                   type="text"
                   required
-                  maxLength={140}
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('company')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-email" className="text-xs font-semibold text-[#454955]">
-                  {dict.rfq.businessEmail} *
-                </label>
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">{dict.rfq.businessEmail} *</span>
                 <input
-                  id="rfq-email"
-                  name="businessEmail"
                   type="email"
                   required
-                  maxLength={160}
+                  dir="ltr"
                   value={businessEmail}
                   onChange={(e) => setBusinessEmail(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('businessEmail')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-phone" className="text-xs font-semibold text-[#454955]">
-                  {dict.rfq.phone}{' '}
-                  <span className="font-normal text-[#454955]/60">{dict.rfq.optionalTag}</span>
-                </label>
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">{dict.rfq.phone}</span>
                 <input
-                  id="rfq-phone"
-                  name="phone"
                   type="tel"
-                  maxLength={40}
+                  dir="ltr"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('phone')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-country" className="text-xs font-semibold text-[#454955]">
-                  {dict.rfq.country} *
-                </label>
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">{dict.rfq.country} *</span>
                 <input
-                  id="rfq-country"
-                  name="country"
                   type="text"
                   required
-                  maxLength={100}
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('country')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-type" className="text-xs font-semibold text-[#454955]">
-                  {dict.rfq.inquiryType} *
-                </label>
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">{dict.rfq.inquiryType} *</span>
                 <select
-                  id="rfq-type"
-                  name="inquiryType"
                   value={inquiryType}
                   onChange={(e) => setInquiryType(e.target.value as InquiryType)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] bg-white px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('inquiryType')}
                 >
                   {INQUIRY_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -430,162 +421,161 @@ export function ContactRfqClient({
                     </option>
                   ))}
                 </select>
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-volume" className="text-xs font-semibold text-[#454955]">
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">
                   {dict.rfq.estimatedVolume}{' '}
                   <span className="font-normal text-[#454955]/60">{dict.rfq.optionalTag}</span>
-                </label>
+                </span>
                 <input
-                  id="rfq-volume"
-                  name="estimatedVolume"
                   type="text"
-                  maxLength={160}
                   value={estimatedVolume}
                   onChange={(e) => setEstimatedVolume(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('estimatedVolume')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-packaging" className="text-xs font-semibold text-[#454955]">
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">
                   {dict.rfq.packagingPreference}{' '}
                   <span className="font-normal text-[#454955]/60">{dict.rfq.optionalTag}</span>
-                </label>
+                </span>
                 <input
-                  id="rfq-packaging"
-                  name="packagingPreference"
                   type="text"
-                  maxLength={160}
                   value={packagingPreference}
                   onChange={(e) => setPackagingPreference(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('packagingPreference')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-frequency" className="text-xs font-semibold text-[#454955]">
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">
                   {dict.rfq.orderFrequency}{' '}
                   <span className="font-normal text-[#454955]/60">{dict.rfq.optionalTag}</span>
-                </label>
+                </span>
                 <input
-                  id="rfq-frequency"
-                  name="orderFrequency"
                   type="text"
-                  maxLength={100}
                   value={orderFrequency}
                   onChange={(e) => setOrderFrequency(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('orderFrequency')}
                 />
-              </div>
+              </label>
 
-              <div className="space-y-1.5">
-                <label htmlFor="rfq-delivery" className="text-xs font-semibold text-[#454955]">
+              <label className="space-y-1.5 text-sm">
+                <span className="font-semibold text-[#454955]">
                   {dict.rfq.targetDeliveryDate}{' '}
                   <span className="font-normal text-[#454955]/60">{dict.rfq.optionalTag}</span>
-                </label>
+                </span>
                 <input
-                  id="rfq-delivery"
-                  name="targetDeliveryDate"
                   type="date"
                   value={targetDeliveryDate}
                   onChange={(e) => setTargetDeliveryDate(e.target.value)}
-                  className="w-full min-h-[44px] border border-[#454955]/20 rounded-[10px] px-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                  className={inputClass('targetDeliveryDate')}
                 />
-              </div>
+              </label>
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="rfq-requirements" className="text-xs font-semibold text-[#454955]">
-                {dict.rfq.requirements} *
-              </label>
+            <label className="block space-y-1.5 text-sm">
+              <span className="font-semibold text-[#454955]">{dict.rfq.requirements} *</span>
               <textarea
-                id="rfq-requirements"
-                name="requirements"
-                required
                 rows={4}
-                maxLength={3000}
+                required
                 value={requirements}
                 onChange={(e) => setRequirements(e.target.value)}
                 placeholder={dict.rfq.requirementsPlaceholder}
-                className="w-full border border-[#454955]/20 rounded-[10px] p-3.5 text-sm text-[#454955] focus:border-[#3F7D20] focus:outline-none"
+                className={`w-full rounded-[10px] border bg-white p-3.5 text-sm text-[#454955] focus:outline-none focus:border-[#3F7D20] ${
+                  errorField === 'requirements' ? 'border-red-600' : 'border-[#454955]/20'
+                }`}
               />
-            </div>
+            </label>
 
-            <label className="flex items-start gap-3 cursor-pointer text-xs text-[#454955]/85 leading-relaxed">
+            <label className="flex items-start gap-2.5 text-sm text-[#454955]/85 cursor-pointer">
               <input
-                id="rfq-privacy"
-                name="privacyAccepted"
                 type="checkbox"
                 checked={privacyAccepted}
                 onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                className="mt-0.5 w-4 h-4 accent-[#3F7D20]"
+                className="mt-1 h-4 w-4 accent-[#3F7D20]"
               />
               <span>
                 {dict.rfq.privacyText}{' '}
-                <Link href={`/${locale}/privacy`} className="font-semibold text-[#3F7D20] underline">
+                <Link href={`/${locale}/privacy`} className="font-semibold text-[#3F7D20] hover:underline">
                   {dict.rfq.privacyLink}
                 </Link>
-                .
               </span>
             </label>
 
-            {errorMessage && (
-              <div
-                role="alert"
-                className="bg-red-50 border border-red-200 rounded-[10px] p-3.5 text-xs font-medium text-red-800"
-              >
-                {errorMessage}
-              </div>
-            )}
-
             <button
               type="submit"
-              data-testid="rfq-submit-btn"
               disabled={submitting}
-              className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#3F7D20] px-8 text-sm font-medium text-white hover:bg-[#326619] disabled:opacity-60 transition-colors"
+              className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#3F7D20] hover:bg-[#326619] disabled:opacity-60 text-white px-8 text-sm font-semibold transition-colors"
             >
               {submitting ? dict.rfq.submittingButton : dict.rfq.submitButton}
             </button>
+
+            <p className="text-xs text-[#454955]/75">{dict.rfq.consumerNote}</p>
           </form>
         )}
       </div>
 
-      <aside className="lg:col-span-4 space-y-5">
-        <div className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-8 space-y-4">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
-            <ShieldCheck className="w-4 h-4 stroke-[1.75]" />
-            <span>{dict.rfq.verifiedContactsTitle}</span>
+      {/* Sidebar: Sales (2 phones + sales@) & HR (separate) */}
+      <aside className="lg:col-span-4 space-y-6">
+        <div className="bg-white border border-[#454955]/12 rounded-[10px] p-6 space-y-4">
+          <h2 className="font-editorial text-2xl text-[#454955]">
+            {dict.rfq.salesContactsTitle}
+          </h2>
+          <div className="space-y-3 text-sm text-[#454955]">
+            {settings.verifiedPhone && (
+              <a
+                href={toTelHref(settings.verifiedPhone)}
+                className="flex items-center gap-2.5 hover:text-[#3F7D20] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#3F7D20] shrink-0" />
+                <span dir="ltr" className="font-medium tabular-nums">
+                  {settings.verifiedPhone}
+                </span>
+              </a>
+            )}
+            {settings.verifiedPhoneSecondary && (
+              <a
+                href={toTelHref(settings.verifiedPhoneSecondary)}
+                className="flex items-center gap-2.5 hover:text-[#3F7D20] transition-colors"
+              >
+                <Phone className="w-4 h-4 text-[#3F7D20] shrink-0" />
+                <span dir="ltr" className="font-medium tabular-nums">
+                  {settings.verifiedPhoneSecondary}
+                </span>
+              </a>
+            )}
+            {settings.verifiedEmail && (
+              <a
+                href={`mailto:${settings.verifiedEmail}`}
+                className="flex items-center gap-2.5 hover:text-[#3F7D20] transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#3F7D20] shrink-0" />
+                <span dir="ltr" className="font-medium break-all">
+                  {settings.verifiedEmail}
+                </span>
+              </a>
+            )}
           </div>
+        </div>
 
-          {hasVerifiedContacts ? (
-            <div className="space-y-3 text-sm text-[#454955]/85">
-              {settings.verifiedEmail && (
-                <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#3F7D20] shrink-0" />
-                  <span>{settings.verifiedEmail}</span>
-                </div>
-              )}
-              {settings.verifiedPhone && (
-                <div className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-[#3F7D20] shrink-0" />
-                  <span dir="ltr">{settings.verifiedPhone}</span>
-                </div>
-              )}
-              {(locale === 'ar' ? settings.verifiedAddressAr : settings.verifiedAddressEn) && (
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#3F7D20] shrink-0 mt-0.5" />
-                  <span>
-                    {locale === 'ar' ? settings.verifiedAddressAr : settings.verifiedAddressEn}
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="text-xs sm:text-sm text-[#454955]/75 leading-relaxed">
-              {dict.rfq.pendingContactsNote}
-            </p>
+        <div className="bg-white border border-[#454955]/12 rounded-[10px] p-6 space-y-3">
+          <div className="flex items-center gap-2">
+            <Briefcase className="w-4 h-4 text-[#3F7D20]" />
+            <h2 className="font-editorial text-2xl text-[#454955]">{dict.rfq.hrTitle}</h2>
+          </div>
+          <p className="text-sm text-[#454955]/80 leading-relaxed">{dict.rfq.hrNote}</p>
+          {settings.verifiedHrEmail && (
+            <a
+              href={`mailto:${settings.verifiedHrEmail}`}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#3F7D20] hover:underline"
+              dir="ltr"
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              <span>{settings.verifiedHrEmail}</span>
+            </a>
           )}
         </div>
       </aside>

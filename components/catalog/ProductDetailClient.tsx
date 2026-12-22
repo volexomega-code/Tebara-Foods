@@ -7,30 +7,26 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Plus,
-  Utensils,
 } from 'lucide-react';
+import { SceneSlot } from '@/components/brand/SceneSlot';
 import { useShortlist } from '@/components/providers/AppProviders';
-import { ProductCard } from '@/components/catalog/ProductCard';
 import { getDictionary } from '@/lib/i18n';
+import { showPreviewPlaceholders } from '@/lib/scenes';
 import type { Locale, ProductItem, SiteMode } from '@/lib/types';
 
 export function ProductDetailClient({
   locale,
   product,
-  related,
-  alternatives = [],
+  comparisonProduct,
   siteMode,
   catalogReturnQuery,
 }: {
   locale: Locale;
   product: ProductItem;
-  related: ProductItem[];
-  alternatives?: ProductItem[];
+  comparisonProduct?: ProductItem | null;
   siteMode: SiteMode;
   catalogReturnQuery?: string;
 }) {
@@ -40,25 +36,19 @@ export function ProductDetailClient({
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
   const SepIcon = isRtl ? ChevronLeft : ChevronRight;
   const { addItem, setDrawerOpen } = useShortlist();
-
-  const [selectedVariantId, setSelectedVariantId] = useState<string>(product.variants[0]?.id ?? '');
-  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
-
-  const activeImage = product.gallery[selectedImageIdx] ?? {
-    url: product.imageUrl,
-    alt: product.imageAlt,
-  };
 
   const backHref = catalogReturnQuery
     ? `/${locale}/products?${catalogReturnQuery}`
     : `/${locale}/products`;
 
+  const hasPackImage = !product.imagePending && Boolean(product.imageUrl);
+
   const handleAdd = () => {
     addItem({
       productId: product.id,
       productSlug: product.slug,
-      variantId: selectedVariantId || undefined,
+      variantId: product.variants[0]?.id,
       quantity: 1,
     });
     setJustAdded(true);
@@ -66,13 +56,10 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="space-y-14">
-      {/* Breadcrumb & Return Navigation */}
+    <div className="space-y-12">
+      {/* Breadcrumb & Back link */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs text-[#454955]/75"
-        >
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#454955]/75">
           <Link href={`/${locale}`} className="hover:text-[#3F7D20] hover:underline">
             {dict.nav.home}
           </Link>
@@ -100,146 +87,68 @@ export function ProductDetailClient({
         </Link>
       </div>
 
-      {/* Main Product Hero */}
+      {/* Template: H1 → description → Packshot (P) → CTAs */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <div className="lg:col-span-5 space-y-4">
+        <div className="lg:col-span-5">
           <div className="relative aspect-square w-full overflow-hidden rounded-[10px] bg-white border border-[#454955]/12">
-            <Image
-              src={activeImage.url}
-              alt={activeImage.alt[locale]}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              referrerPolicy="no-referrer"
-              className="object-contain p-6 sm:p-8"
-            />
-            {product.skinOn && (
-              <span className="absolute top-4 start-4 px-3 py-1 rounded-[10px] bg-[#F3EFF5] border border-[#3F7D20]/20 text-xs font-semibold text-[#3F7D20]">
-                {dict.catalog.skinOnOnly}
-              </span>
+            {hasPackImage ? (
+              <Image
+                src={product.imageUrl}
+                alt={product.imageAlt[locale]}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-contain p-6 sm:p-8"
+              />
+            ) : (
+              <div className="w-full h-full bg-[#F3EFF5] flex flex-col items-center justify-center p-8 text-center gap-2.5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#3F7D20] text-white text-xs font-bold">
+                  {product.packCode ?? 'PACK'}
+                </span>
+                <p className="font-mono text-sm font-semibold text-[#454955]" dir="ltr">
+                  {product.slug}
+                </p>
+                {showPreviewPlaceholders(siteMode) && (
+                  <p className="text-xs text-[#454955]/75">
+                    {isRtl
+                      ? 'معاينة فقط — بانتظار صورة العبوة المعتمدة لهذا الصنف'
+                      : 'Preview only — awaiting dedicated approved packshot for this cut'}
+                  </p>
+                )}
+              </div>
             )}
           </div>
-
-          {product.gallery.length > 1 && (
-            <div className="flex gap-3">
-              {product.gallery.map((img, idx) => (
-                <button
-                  key={img.url}
-                  type="button"
-                  onClick={() => setSelectedImageIdx(idx)}
-                  className={`relative w-20 aspect-square overflow-hidden rounded-[10px] bg-white border-2 transition-colors ${
-                    selectedImageIdx === idx ? 'border-[#3F7D20]' : 'border-[#454955]/12'
-                  }`}
-                >
-                  <Image
-                    src={img.url}
-                    alt={img.alt[locale]}
-                    fill
-                    sizes="80px"
-                    referrerPolicy="no-referrer"
-                    className="object-contain p-1.5"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
-        <div className="lg:col-span-7 space-y-6 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10">
-          <div className="space-y-3 border-b border-[#454955]/12 pb-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-[#3F7D20]">
-                  {dict.categoryLabels[product.category]} · {dict.familyLabels[product.family]}
-                </span>
-                <span className="text-[#454955]/40">·</span>
-                <span className="font-medium text-[#454955]/80">
-                  {dict.cutLabels[product.cutType]}
-                </span>
-              </div>
-              {siteMode === 'staging' && product.approvalStatus === 'staging_concept' && (
-                <span className="px-2.5 py-0.5 rounded-[10px] bg-[#F3EFF5] text-[#454955]/75">
-                  {dict.catalog.conceptLabel}
+        <div className="lg:col-span-7 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 space-y-6">
+          <div className="space-y-3 border-b border-[#454955]/12 pb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-[#3F7D20]">
+                {dict.categoryLabels[product.category]} · {dict.cutLabels[product.cutType]}
+              </span>
+              {showPreviewPlaceholders(siteMode) && product.packCode && (
+                <span className="font-mono text-[11px] font-semibold text-[#454955]/65">
+                  {product.packCode}
                 </span>
               )}
             </div>
 
-            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[44px] leading-[1.08] text-[#454955]">
+            <h1 className="font-editorial text-3xl sm:text-4xl lg:text-[46px] leading-[1.08] text-[#454955]">
               {product.name[locale]}
             </h1>
 
-            <p className="text-base text-[#454955]/85 leading-relaxed">
+            <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
               {product.description[locale]}
             </p>
-
-            {/* Product Attribute Tags */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              {product.attributes.map((attr) => (
-                <Link
-                  key={attr}
-                  href={`/${locale}/products?attribute=${encodeURIComponent(attr)}`}
-                  className="px-3 py-1 rounded-[10px] bg-[#F3EFF5] hover:bg-[#3F7D20]/10 text-xs font-medium text-[#454955] hover:text-[#3F7D20] transition-colors"
-                >
-                  {dict.attributeLabels[attr]}
-                </Link>
-              ))}
-            </div>
           </div>
 
-          {/* Packaging & Honesty Disclosure */}
-          <div className="bg-[#F3EFF5] rounded-[10px] p-4 border-s-4 border-[#3F7D20] space-y-1">
-            <p className="text-xs font-semibold text-[#3F7D20]">{dict.catalog.packagingTitle}</p>
-            <p className="text-sm text-[#454955]/85 leading-relaxed">
-              {product.packagingNote[locale]}
-            </p>
-          </div>
-
-          {/* Available Supply Formats */}
-          {product.variants.length > 0 && (
-            <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-[#454955]">
-                {dict.catalog.variantsTitle}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {product.variants.map((variant) => {
-                  const selected = selectedVariantId === variant.id;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      onClick={() => setSelectedVariantId(variant.id)}
-                      className={`text-start border rounded-[10px] p-4 transition-colors ${
-                        selected
-                          ? 'border-[#3F7D20] bg-[#3F7D20]/5'
-                          : 'border-[#454955]/15 hover:border-[#3F7D20]/45'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#454955]">
-                          {variant.label[locale]}
-                        </span>
-                        <span className="text-xs font-semibold text-[#3F7D20]">
-                          {dict.channelLabels[variant.channel]}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#454955]/75 mt-1">
-                        {variant.packConcept[locale]}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Commercial Conversion CTAs */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/contact?product=${product.slug}#rfq-form`}
-              data-testid="detail-request-quote-btn"
+              data-testid="detail-request-sheet-btn"
               className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-[#3F7D20] px-7 text-sm font-semibold text-white hover:bg-[#326619] transition-colors"
             >
-              <span>{dict.catalog.requestQuoteCta}</span>
+              <span>{dict.catalog.requestSheetCta}</span>
               <ForwardArrow className="w-4 h-4 stroke-[2]" />
             </Link>
 
@@ -264,129 +173,86 @@ export function ProductDetailClient({
                 </>
               )}
             </button>
-
-            <Link
-              href={`/${locale}/contact#rfq-form`}
-              className="text-xs sm:text-sm font-semibold text-[#454955] hover:text-[#3F7D20] px-2 hover:underline"
-            >
-              {dict.catalog.contactSalesCta}
-            </Link>
           </div>
+
+          <p className="text-xs sm:text-sm text-[#454955]/80 bg-[#F3EFF5] rounded-[10px] p-4 border-s-4 border-[#3F7D20]">
+            {dict.catalog.packagingNote}
+          </p>
         </div>
       </div>
 
-      {/* Culinary Applications, Segments & Guarded Spec Sheet */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-6 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-8 space-y-5">
-          <div className="flex items-center gap-2 text-[#3F7D20]">
-            <Utensils className="w-4 h-4 stroke-[2]" />
-            <h2 className="font-editorial text-2xl text-[#454955]">
-              {dict.catalog.culinaryApplicationsTitle}
+      {/* Serving idea + Scene S */}
+      <section className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-3">
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
+              {dict.catalog.servingIdeaTitle}
             </h2>
+            {product.servingIdea && (
+              <p className="text-base text-[#454955]/85 leading-relaxed">
+                {product.servingIdea[locale]}
+              </p>
+            )}
           </div>
-
-          <ul className="space-y-2.5">
-            {product.culinaryApplications[locale].map((app) => (
-              <li key={app} className="flex items-start gap-2.5 text-sm text-[#454955]/85">
-                <CheckCircle2 className="w-4 h-4 text-[#3F7D20] shrink-0 mt-0.5 stroke-[2]" />
-                <span>{app}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="border-t border-[#454955]/10 pt-4 space-y-2">
-            <h3 className="text-xs font-semibold text-[#454955]/75">
-              {dict.catalog.customerSegmentsTitle}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {product.channels.map((ch) => (
-                <Link
-                  key={ch}
-                  href={`/${locale}/products?channel=${ch}`}
-                  className="px-3 py-1 rounded-[10px] bg-[#F3EFF5] border border-[#454955]/12 text-xs font-semibold text-[#454955] hover:border-[#3F7D20] hover:text-[#3F7D20] transition-colors"
-                >
-                  {dict.channelLabels[ch]}
-                </Link>
-              ))}
-            </div>
+          <div className="lg:col-span-7">
+            {product.servingSceneCode && (
+              <SceneSlot code={product.servingSceneCode} locale={locale} siteMode={siteMode} />
+            )}
           </div>
         </div>
+      </section>
 
-        <div className="lg:col-span-6 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-8 space-y-5">
-          <h2 className="font-editorial text-2xl text-[#454955]">
-            {dict.catalog.specificationsTitle}
-          </h2>
-          <dl className="divide-y divide-[#454955]/12 border-t border-b border-[#454955]/12">
-            {product.specifications.map((spec) => (
-              <div
-                key={spec.label.en}
-                className="py-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm"
-              >
-                <dt className="font-semibold text-[#454955]/75">{spec.label[locale]}</dt>
-                <dd className="sm:col-span-2 text-[#454955] font-medium">{spec.value[locale]}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {/* Guarded Technical Sheet State — Honest Pending Disclosure */}
-          <div className="bg-[#F3EFF5]/75 border border-[#454955]/15 rounded-[10px] p-4 flex items-start gap-3">
-            <FileText className="w-4 h-4 text-[#3F7D20] shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-[#454955]">
-                {dict.catalog.specDownloadPendingTitle}
-              </p>
-              <p className="text-xs text-[#454955]/80 leading-relaxed">
-                {dict.catalog.specDownloadPendingNote}
-              </p>
-              <Link
-                href={`/${locale}/contact?product=${product.slug}#rfq-form`}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#3F7D20] hover:underline pt-1"
-              >
-                <span>{dict.catalog.requestSpecCta}</span>
-                <ForwardArrow className="w-3.5 h-3.5" />
-              </Link>
+      {/* Product specifications */}
+      <section className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 space-y-5">
+        <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
+          {dict.catalog.specificationsTitle}
+        </h2>
+        <dl className="divide-y divide-[#454955]/12 border-t border-b border-[#454955]/12">
+          {product.specifications.map((spec) => (
+            <div key={spec.label.en} className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
+              <dt className="font-semibold text-[#454955]/75">{spec.label[locale]}</dt>
+              <dd className="sm:col-span-2 text-[#454955] font-medium">{spec.value[locale]}</dd>
             </div>
-          </div>
+          ))}
+        </dl>
+        <div>
+          <Link
+            href={`/${locale}/contact?product=${product.slug}#rfq-form`}
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white px-6 text-sm font-semibold transition-colors"
+          >
+            <span>{dict.catalog.requestSheetCta}</span>
+            <ForwardArrow className="w-4 h-4 stroke-[2]" />
+          </Link>
         </div>
-      </div>
+      </section>
 
-      {/* Recommended Related Cuts */}
-      {related.length > 0 && (
-        <section className="space-y-6">
-          <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
-            {dict.catalog.relatedTitle}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {related.map((item) => (
-              <ProductCard
-                key={item.id}
-                locale={locale}
-                product={item}
-                siteMode={siteMode}
-                catalogQuery={catalogReturnQuery}
-              />
-            ))}
-          </div>
+      {/* P06-specific concise SEO/GEO FAQ */}
+      {product.slug === 'coated-fries-7mm' && (
+        <section className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-8 space-y-2">
+          <h2 className="text-lg font-semibold text-[#454955]">{dict.catalog.p06Faq.q}</h2>
+          <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">
+            {dict.catalog.p06Faq.a}
+          </p>
         </section>
       )}
 
-      {/* Alternative Cuts in Same Category */}
-      {alternatives.length > 0 && (
-        <section className="space-y-6 border-t border-[#454955]/12 pt-10">
-          <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
-            {dict.catalog.alternativeCutsTitle}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {alternatives.map((item) => (
-              <ProductCard
-                key={item.id}
-                locale={locale}
-                product={item}
-                siteMode={siteMode}
-                catalogQuery={catalogReturnQuery}
-              />
-            ))}
+      {/* One meaningful comparison */}
+      {comparisonProduct && product.comparison && (
+        <section className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold text-[#3F7D20]">{dict.catalog.comparisonTitle}</p>
+            <h2 className="font-editorial text-2xl text-[#454955]">
+              {comparisonProduct.name[locale]}
+            </h2>
+            <p className="text-sm text-[#454955]/80">{product.comparison.note[locale]}</p>
           </div>
+          <Link
+            href={`/${locale}/products/${comparisonProduct.slug}`}
+            className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#3F7D20] text-[#3F7D20] hover:bg-[#F3EFF5] text-sm font-semibold shrink-0"
+          >
+            <span>{dict.catalog.viewDetails}</span>
+            <ForwardArrow className="w-4 h-4 stroke-[2]" />
+          </Link>
         </section>
       )}
     </div>

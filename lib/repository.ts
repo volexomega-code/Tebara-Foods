@@ -1,6 +1,11 @@
 import { unstable_cache } from 'next/cache';
 import { DEFAULT_SITE_SETTINGS, SEED_PRODUCTS, SEED_RESOURCES } from './seed-data';
-import { filterProducts, getPublicVisibleProducts, type ProductFilterOptions } from './domain';
+import {
+  filterProducts,
+  getPublicVisibleProducts,
+  isInLaunchRange,
+  type ProductFilterOptions,
+} from './domain';
 import { getDocument, queryPublishedProducts } from './firestore-rest';
 import type { ProductItem, ResourceArticle, SiteMode, SiteSettings } from './types';
 
@@ -25,12 +30,23 @@ function normalizeRemoteProduct(
   const merged = {
     ...(seedMatch ?? {}),
     ...(raw as unknown as Partial<ProductItem>),
-    id: raw.id,
+    id: seedMatch?.id ?? raw.id,
     primaryCategory: 'Frozen Potatoes' as const,
+    isLaunchRange:
+      typeof raw.isLaunchRange === 'boolean'
+        ? raw.isLaunchRange
+        : seedMatch?.isLaunchRange ?? false,
+    launchOrder:
+      typeof raw.launchOrder === 'number' ? raw.launchOrder : seedMatch?.launchOrder,
+    packCode: seedMatch?.packCode,
+    servingSceneCode: seedMatch?.servingSceneCode,
+    servingCardTitle: seedMatch?.servingCardTitle,
+    servingIdea: seedMatch?.servingIdea,
+    comparison: seedMatch?.comparison,
     updatedAt:
       typeof raw.updatedAt === 'string'
         ? raw.updatedAt
-        : seedMatch?.updatedAt ?? '2026-01-01T00:00:00.000Z',
+        : seedMatch?.updatedAt ?? '2026-12-22T00:00:00.000Z',
   };
 
   return merged as ProductItem;
@@ -44,6 +60,11 @@ const getCachedSettings = unstable_cache(
         return {
           ...DEFAULT_SITE_SETTINGS,
           ...remote,
+          verifiedEmail: remote.verifiedEmail || DEFAULT_SITE_SETTINGS.verifiedEmail,
+          verifiedHrEmail: remote.verifiedHrEmail || DEFAULT_SITE_SETTINGS.verifiedHrEmail,
+          verifiedPhone: remote.verifiedPhone || DEFAULT_SITE_SETTINGS.verifiedPhone,
+          verifiedPhoneSecondary:
+            remote.verifiedPhoneSecondary || DEFAULT_SITE_SETTINGS.verifiedPhoneSecondary,
           siteMode: remote.siteMode === 'production' ? 'production' : 'staging',
           updatedAt:
             typeof remote.updatedAt === 'string'
@@ -59,7 +80,7 @@ const getCachedSettings = unstable_cache(
       siteMode: getActiveSiteMode(),
     };
   },
-  ['tebara-site-settings'],
+  ['tebara-site-settings-v5'],
   { tags: ['settings'], revalidate: 120 }
 );
 
@@ -73,18 +94,20 @@ const getCachedProducts = unstable_cache(
         );
         for (const row of rows) {
           const normalized = normalizeRemoteProduct(row);
-          if (normalized) {
+          if (normalized && isInLaunchRange(normalized)) {
             mergedById.set(normalized.id, normalized);
           }
         }
-        return Array.from(mergedById.values());
+        return Array.from(mergedById.values()).sort(
+          (a, b) => (a.launchOrder ?? 99) - (b.launchOrder ?? 99)
+        );
       }
     } catch {
-      // Fallback cleanly to deterministic 24-product seed catalog when Firestore is absent or offline
+      // Fallback strictly to the 6 launch-range SKUs (never the 24 legacy seed records)
     }
     return SEED_PRODUCTS;
   },
-  ['tebara-published-products'],
+  ['tebara-launch-products-v5'],
   { tags: ['catalog'], revalidate: 120 }
 );
 

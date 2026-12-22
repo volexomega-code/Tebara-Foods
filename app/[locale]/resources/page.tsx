@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { SceneSlot } from '@/components/brand/SceneSlot';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 import { catalogRepository } from '@/lib/repository';
 import type { Locale } from '@/lib/types';
@@ -13,10 +14,29 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
-  const dict = getDictionary(locale);
+  const title =
+    locale === 'ar'
+      ? 'أدلة شراء البطاطس المجمّدة وتحضيرها'
+      : 'Frozen Potato Buying and Kitchen Guides';
+  const description =
+    locale === 'ar'
+      ? 'أدلة عملية لطلب مواصفات البطاطس واستلام العبوات وحفظها في المطبخ.'
+      : 'Practical guides to requesting product sheets, receiving frozen potato packs and storing them in a kitchen.';
+
   return {
-    title: dict.nav.resources,
-    description: dict.home.resourcesTitle,
+    title,
+    description,
+    alternates: {
+      canonical: `/${locale}/resources`,
+      languages: { en: '/en/resources', ar: '/ar/resources' },
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/images/tebara/r01-wide.webp', width: 1920, height: 1080, alt: title }],
+    },
   };
 }
 
@@ -32,51 +52,65 @@ export default async function ResourcesPage({
   const dict = getDictionary(locale);
   const isRtl = locale === 'ar';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
-  const resources = await catalogRepository.listResources();
+  const [resources, settings] = await Promise.all([
+    catalogRepository.listResources(),
+    catalogRepository.getSiteSettings(),
+  ]);
 
   return (
     <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
         <div className="max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
-            <BookOpen className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
-            <span>{dict.home.resourcesEyebrow}</span>
-          </div>
           <h1 className="font-editorial text-4xl sm:text-5xl text-[#454955]">
-            {dict.home.resourcesTitle}
-          </h1>
-          <p className="text-base text-[#454955]/80 leading-relaxed">
             {isRtl
-              ? 'إرشادات عملية لطلبات المواصفات التجارية، وتداول سلسلة التبريد، وتحضير منتجات البطاطس المجمدة.'
-              : 'Practical commercial guidance covering RFQ specifications, cold-chain handling, and frozen potato kitchen preparation.'}
+              ? 'أدلة البطاطس المجمّدة للمشتري والمطبخ'
+              : 'Frozen potato guides for buyers and kitchens'}
+          </h1>
+          <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
+            {isRtl
+              ? 'من طلب بطاقة المواصفات إلى استلام الصنف في المطبخ، اختر الدليل الذي تحتاجه.'
+              : 'From requesting a product sheet to receiving a delivery, choose the guide that fits your task.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-b border-[#454955]/15 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#454955]/15 bg-white">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {resources.map((article) => (
             <article
               key={article.slug}
-              className="p-8 lg:p-10 flex flex-col justify-between gap-6"
+              className="bg-white border border-[#454955]/12 rounded-[10px] overflow-hidden flex flex-col justify-between"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs text-[#454955]/65">
-                  <span className="font-semibold text-[#3F7D20] uppercase">{article.category}</span>
-                  <span>{article.publishedDate}</span>
+              <div>
+                <div className="p-4 pb-0">
+                  <SceneSlot
+                    code={article.sceneCode}
+                    locale={locale}
+                    siteMode={settings.siteMode}
+                    decorativeAlt
+                  />
                 </div>
-                <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
-                  {article.title[locale]}
-                </h2>
-                <p className="text-sm text-[#454955]/80 leading-relaxed">
-                  {article.excerpt[locale]}
-                </p>
+                <div className="p-6 sm:p-8 space-y-3">
+                  {article.categoryLabel && (
+                    <span className="inline-block text-xs text-[#3F7D20]">
+                      {article.categoryLabel[locale]}
+                    </span>
+                  )}
+                  <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
+                    {article.title[locale]}
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#454955]/80 leading-relaxed">
+                    {article.excerpt[locale]}
+                  </p>
+                </div>
               </div>
-              <Link
-                href={`/${locale}/resources/${article.slug}`}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#3F7D20] hover:underline"
-              >
-                <span>{dict.home.readArticle}</span>
-                <ArrowIcon className="w-4 h-4 stroke-[2]" />
-              </Link>
+              <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-2">
+                <Link
+                  href={`/${locale}/resources/${article.slug}`}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#3F7D20] hover:underline"
+                >
+                  <span>{dict.home.readArticle}</span>
+                  <ArrowIcon className="w-4 h-4 stroke-[2]" />
+                </Link>
+              </div>
             </article>
           ))}
         </div>

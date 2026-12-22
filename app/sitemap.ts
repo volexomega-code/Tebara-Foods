@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { catalogRepository } from '@/lib/repository';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
+  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
   const staticPaths = [
     '',
     '/about',

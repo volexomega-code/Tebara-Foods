@@ -67,6 +67,15 @@ export interface ProductVariant {
   approvalStatus: ApprovalStatus;
 }
 
+export type LaunchPackCode = 'P01' | 'P02' | 'P03' | 'P04' | 'P05' | 'P06';
+export type LaunchServingCode = 'S01' | 'S02' | 'S03' | 'S04' | 'S05' | 'S06';
+
+export interface ProductComparison {
+  targetSlug: string;
+  targetCode: LaunchPackCode;
+  note: BilingualText;
+}
+
 export interface ProductItem {
   id: string;
   slug: string;
@@ -78,6 +87,14 @@ export interface ProductItem {
   attributes: ProductAttribute[];
   status: PublishStatus;
   approvalStatus: ApprovalStatus;
+  isLaunchRange?: boolean;
+  launchOrder?: number;
+  packCode?: LaunchPackCode;
+  servingSceneCode?: LaunchServingCode;
+  servingCardTitle?: BilingualText;
+  servingIdea?: BilingualText;
+  comparison?: ProductComparison;
+  imagePending?: boolean;
   name: BilingualText;
   summary: BilingualText;
   description: BilingualText;
@@ -166,7 +183,9 @@ export interface SyncJobRecord {
 export interface SiteSettings {
   siteMode: SiteMode;
   verifiedEmail: string;
+  verifiedHrEmail: string;
   verifiedPhone: string;
+  verifiedPhoneSecondary: string;
   verifiedWhatsapp: string;
   verifiedAddressEn: string;
   verifiedAddressAr: string;
@@ -211,14 +230,24 @@ export interface AuditLogEntry {
   createdAt: string;
 }
 
+export interface ResourceArticleStep {
+  title: BilingualText;
+  body: BilingualText;
+}
+
 export interface ResourceArticle {
   slug: string;
+  sceneCode: 'R01' | 'R02';
   category: 'guide' | 'update' | 'documentation';
+  categoryLabel?: BilingualText;
   approvalStatus: ApprovalStatus;
   publishedDate: string;
   title: BilingualText;
   excerpt: BilingualText;
+  steps: ResourceArticleStep[];
   body: { en: string[]; ar: string[] };
+  ctaLabel: BilingualText;
+  ctaHref: string;
 }
 
 export interface AssetManifestItem {

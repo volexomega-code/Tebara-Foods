@@ -10,8 +10,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
+  const title = locale === 'ar' ? 'شروط استخدام الموقع' : 'Website Terms';
+  const description =
+    locale === 'ar'
+      ? 'راجع شروط استخدام الكتالوج وإرسال استفسارات التوريد.'
+      : 'Review the terms for using the catalogue and submitting supply enquiries.';
+
   return {
-    title: locale === 'ar' ? 'شروط الاستخدام (مسودة)' : 'Terms of Use (Draft)',
+    title,
+    description,
+    alternates: {
+      canonical: `/${locale}/terms`,
+      languages: { en: '/en/terms', ar: '/ar/terms' },
+    },
   };
 }
 
@@ -27,52 +38,22 @@ export default async function TermsPage({
   return (
     <div className="bg-[#F3EFF5] py-14 lg:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <article className="bg-white p-8 sm:p-12 border-t border-b border-[#454955]/15 space-y-6">
-          <div className="bg-[#F3EFF5] border-s-2 border-[#3F7D20] px-4 py-3 text-xs text-[#454955]">
+        <article className="bg-white rounded-[10px] border border-[#454955]/12 p-8 sm:p-12 space-y-6">
+          <div className="bg-[#F3EFF5] rounded-[10px] border-s-4 border-[#3F7D20] px-4 py-3 text-xs text-[#454955]">
             {isRtl
-              ? 'مسودة ما قبل الإطلاق: تخضع شروط الاستخدام للمراجعة القانونية الرسمية قبل الإطلاق الإنتاجي.'
-              : 'Pre-Production Legal Draft: Terms of Use are subject to formal legal review prior to production release.'}
+              ? 'مسودة للمراجعة قبل اعتماد النسخة النهائية.'
+              : 'Draft for owner review before final publication.'}
           </div>
 
           <h1 className="font-editorial text-3xl sm:text-4xl text-[#454955]">
-            {isRtl ? 'شروط الاستخدام (مسودة)' : 'Terms of Use (Draft)'}
+            {isRtl ? 'شروط استخدام الموقع' : 'Website terms'}
           </h1>
 
-          <div className="space-y-4 text-sm sm:text-base text-[#454955]/85 leading-relaxed">
-            {isRtl ? (
-              <>
-                <p>
-                  المحتوى المنشور على موقع Tebara Foods في وضع المعاينة مخصص لأغراض التعريف التجاري
-                  وطلب عروض الأسعار، ولا يُعد عرضاً ملزماً للبيع أو تأكيداً لتوفر المخزون أو الأسعار.
-                </p>
-                <p>
-                  تخضع جميع المبيعات التجارية والتصدير والتوريد لاتفاقيات مكتوبة وبطاقات مواصفات فنية
-                  معتمدة تصدرها Tebara Foods لكل صفقة.
-                </p>
-                <p>
-                  جميع الحقوق المتعلقة بشعار Tebara Foods وهويتها البصرية وموادها محفوظة للشركة ولا
-                  يجوز إعادة استخدامها دون إذن كتابي مسبق.
-                </p>
-              </>
-            ) : (
-              <>
-                <p>
-                  Information published on the Tebara Foods website in staging mode is provided for
-                  commercial discovery and B2B inquiry purposes only and does not constitute a binding
-                  offer, confirmed inventory list, or retail price quotation.
-                </p>
-                <p>
-                  All commercial supply, distribution, and export transactions are governed exclusively
-                  by written commercial contracts and officially issued technical specification sheets.
-                </p>
-                <p>
-                  The Tebara Foods name, official emblem logo, and brand materials remain the
-                  intellectual property of Tebara Foods and may not be reproduced without written
-                  authorization.
-                </p>
-              </>
-            )}
-          </div>
+          <p className="text-base text-[#454955]/85 leading-relaxed">
+            {isRtl
+              ? 'يعرض الكتالوج معلومات عن التقطيعات للاختيار والاستفسار. يراجع فريق المبيعات الطلب لتأكيد التوافر والمواصفات وشروط التوريد في عرض مستقل.'
+              : 'The catalogue provides information to help you choose a cut and make an enquiry. Sales reviews each request and confirms availability, specifications and supply terms in a separate quotation.'}
+          </p>
         </article>
       </div>
     </div>

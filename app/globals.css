@@ -1,6 +1,22 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@font-face {
+  font-family: 'Tebara Neo Arabic';
+  src: url('/fonts/tebara/neo-sans-arabic-400.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tebara Neo Arabic';
+  src: url('/fonts/tebara/neo-sans-arabic-500.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root {
   --color-charcoal: #454955;
   --color-magnolia: #F3EFF5;
@@ -23,17 +39,60 @@
     background-color: #ffffff;
     overflow-x: hidden;
   }
+}
 
-  html[lang="ar"],
-  [lang="ar"] {
-    font-family: "Neo Sans W23", "Neo Sans Arabic", var(--font-readex), "Segoe UI", Tahoma, sans-serif;
-    letter-spacing: 0 !important;
-  }
+/* Official Arabic identity rules (Integration/arabic.css) */
+html:lang(ar),
+[lang="ar"] {
+  --tebara-ar: 'Tebara Neo Arabic', Tahoma, sans-serif;
+  font-family: var(--tebara-ar);
+  font-synthesis: none;
+  letter-spacing: normal;
+}
 
-  html[lang="ar"] *,
-  [lang="ar"] * {
-    letter-spacing: 0 !important;
-  }
+html:lang(ar) body,
+html:lang(ar) :where(p, li, input, select, textarea, label, small, dt, dd),
+[lang="ar"] :where(p, li, input, select, textarea, label, small, dt, dd) {
+  font-family: var(--tebara-ar);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+html:lang(ar) :where(h1, h2, h3, h4, h5, h6, strong, b, button, nav a, [role="button"], th, dt),
+[lang="ar"] :where(h1, h2, h3, h4, h5, h6, strong, b, button, nav a, [role="button"], th, dt) {
+  font-family: var(--tebara-ar);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+/* Prevent competing Tailwind weights (600/700) from synthesizing fake bold on Arabic text */
+html:lang(ar) .font-medium,
+html:lang(ar) .font-semibold,
+html:lang(ar) .font-bold,
+[lang="ar"] .font-medium,
+[lang="ar"] .font-semibold,
+[lang="ar"] .font-bold {
+  font-weight: 500;
+}
+
+html:lang(ar) .font-normal,
+[lang="ar"] .font-normal {
+  font-weight: 400;
+}
+
+html:lang(ar) :where(p, li),
+[lang="ar"] :where(p, li) {
+  line-height: 1.65;
+}
+
+html:lang(ar) :where(h1, h2, h3),
+[lang="ar"] :where(h1, h2, h3) {
+  line-height: 1.3;
+}
+
+html:lang(ar) *,
+[lang="ar"] * {
+  letter-spacing: normal;
 }
 
 .rounded-brand {
@@ -45,11 +104,11 @@
   font-weight: 400;
 }
 
-html[lang="ar"] .font-editorial,
+html:lang(ar) .font-editorial,
 [lang="ar"] .font-editorial {
-  font-family: "Neo Sans W23", "Neo Sans Arabic", var(--font-readex), "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--tebara-ar);
   font-weight: 500;
-  letter-spacing: 0 !important;
+  letter-spacing: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

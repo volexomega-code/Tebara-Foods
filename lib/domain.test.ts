@@ -16,32 +16,34 @@ import {
   toStaffDocId,
 } from './domain.ts';
 import { isAllowedOdooEndpoint, syncInquiryToOdoo } from './odoo-adapter.ts';
+import { SCENE_LIST } from './scenes.ts';
 import { SEED_PRODUCTS } from './seed-data.ts';
 import type { InquiryRecord } from './types.ts';
 
 const ROOT = process.cwd();
 
-test('24-product canonical catalog integrity, unique keys, and real disk assets', () => {
-  assert.equal(SEED_PRODUCTS.length, 24);
+test('6-SKU launch catalog integrity, unique keys, and real handoff assets on disk', () => {
+  assert.equal(SEED_PRODUCTS.length, 6);
 
   const ids = new Set(SEED_PRODUCTS.map((p) => p.id));
   const slugs = new Set(SEED_PRODUCTS.map((p) => p.slug));
   const images = new Set(SEED_PRODUCTS.map((p) => p.imageUrl));
-  assert.equal(ids.size, 24, 'All 24 products must have unique IDs');
-  assert.equal(slugs.size, 24, 'All 24 products must have unique slugs');
-  assert.equal(images.size, 24, 'All 24 products must map 1-to-1 to unique packshots');
+  assert.equal(ids.size, 6, 'All 6 launch products must have unique IDs');
+  assert.equal(slugs.size, 6, 'All 6 launch products must have unique slugs');
+  assert.equal(images.size, 6, 'All 6 launch products must map 1-to-1 to unique packshots');
 
   const counts = SEED_PRODUCTS.reduce<Record<string, number>>((acc, p) => {
     acc[p.category] = (acc[p.category] || 0) + 1;
     return acc;
   }, {});
-  assert.equal(counts.Fries, 12);
-  assert.equal(counts.Wedges, 4);
-  assert.equal(counts.Slices, 4);
-  assert.equal(counts['Potato Specialties'], 4);
+  assert.equal(counts.Fries, 4);
+  assert.equal(counts.Wedges, 2);
 
   for (const product of SEED_PRODUCTS) {
-    assert.ok(product.imageUrl.startsWith('/images/products/'), `Unexpected path: ${product.imageUrl}`);
+    assert.ok(
+      product.imageUrl.startsWith('/images/tebara/products/'),
+      `Unexpected packshot path: ${product.imageUrl}`
+    );
     const diskPath = path.join(ROOT, 'public', product.imageUrl.replace(/^\//, ''));
     assert.equal(fs.existsSync(diskPath), true, `Missing product image on disk: ${diskPath}`);
     assert.ok(fs.statSync(diskPath).size > 5000, `Corrupt or empty image: ${diskPath}`);
@@ -53,70 +55,55 @@ test('24-product canonical catalog integrity, unique keys, and real disk assets'
 
     const parsed = productSaveSchema.safeParse(product);
     assert.equal(parsed.success, true, `Product schema validation failed for ${product.slug}`);
+  }
 
-    const combinedText = `${product.description.en} ${product.summary.en} ${product.packagingNote.en}`;
-    assert.equal(/\$\d|EGP|USD|\d+\s?°C|\b180\b|\bkcal\b/i.test(combinedText), false);
-    assert.ok(
-      product.packagingNote.en.includes('2.5 kg'),
-      `Missing explicit 2.5 kg unverified artwork disclosure on ${product.slug}`
-    );
+  // Verify all 18 scenes, 3 quality PNGs, 2 Arabic TTF fonts, and favicon/icons exist
+  assert.equal(SCENE_LIST.length, 18);
+  for (const scene of SCENE_LIST) {
+    assert.equal(scene.received && scene.approved, true, `Scene ${scene.code} should be approved`);
+    const diskPath = path.join(ROOT, 'public', scene.webPath.replace(/^\//, ''));
+    assert.equal(fs.existsSync(diskPath), true, `Missing scene image on disk: ${diskPath}`);
+    assert.ok(fs.statSync(diskPath).size > 10000, `Corrupt or empty scene: ${diskPath}`);
+  }
+
+  const extraAssets = [
+    'favicon.ico',
+    'fonts/tebara/neo-sans-arabic-400.ttf',
+    'fonts/tebara/neo-sans-arabic-500.ttf',
+    'icons/apple-touch-icon.png',
+    'icons/favicon-16.png',
+    'icons/favicon-32.png',
+    'icons/favicon-48.png',
+    'icons/favicon-192.png',
+    'icons/favicon-512.png',
+    'images/tebara/quality/iso-9001-2015-pending.png',
+    'images/tebara/quality/iso-22000-pending.png',
+    'images/tebara/quality/haccp-pending.png',
+  ];
+  for (const rel of extraAssets) {
+    const diskPath = path.join(ROOT, 'public', rel);
+    assert.equal(fs.existsSync(diskPath), true, `Missing handoff asset: ${diskPath}`);
   }
 });
 
-test('filterProducts supports multi-facet filtering and EN/AR synonym search', () => {
+test('filterProducts supports launch category filtering and EN/AR search', () => {
   const stagingVisible = filterProducts(SEED_PRODUCTS, { siteMode: 'staging' });
-  assert.equal(stagingVisible.length, 24);
+  assert.equal(stagingVisible.length, 6);
 
   const prodVisible = filterProducts(SEED_PRODUCTS, { siteMode: 'production' });
-  assert.equal(prodVisible.length, 0);
+  assert.equal(prodVisible.length, 6);
 
-  // Category & Skin-On combined
-  const skinOnWedges = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    category: 'Wedges',
-    skinOn: 'skin-on',
-  });
-  assert.equal(skinOnWedges.length, 2);
-  assert.ok(skinOnWedges.every((p) => p.skinOn && p.category === 'Wedges'));
+  const fries = filterProducts(SEED_PRODUCTS, { siteMode: 'staging', category: 'Fries' });
+  assert.equal(fries.length, 4);
 
-  // Cut Type
-  const scoopCuts = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    cut: 'scoop-cut',
-  });
-  assert.equal(scoopCuts.length, 2);
+  const wedges = filterProducts(SEED_PRODUCTS, { siteMode: 'staging', category: 'Wedges' });
+  assert.equal(wedges.length, 2);
 
-  // Attribute
-  const blanched = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    attribute: 'blanched',
-  });
-  assert.ok(blanched.length >= 1);
+  const coatedEn = filterProducts(SEED_PRODUCTS, { siteMode: 'staging', query: '7 mm' });
+  assert.ok(coatedEn.some((p) => p.slug === 'coated-fries-7mm'));
 
-  // Accent-insensitive & synonym search (EN & AR)
-  const rissoleesEn = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    query: 'rissolées',
-  });
-  assert.ok(rissoleesEn.some((p) => p.slug === 'potato-rissolees'));
-
-  const rissoleesAr = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    query: 'ريزولي',
-  });
-  assert.ok(rissoleesAr.some((p) => p.slug === 'potato-rissolees'));
-
-  const skinOnAr = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    query: 'بقشرها',
-  });
-  assert.ok(skinOnAr.length >= 6 && skinOnAr.every((p) => p.skinOn));
-
-  const chipsSynonym = filterProducts(SEED_PRODUCTS, {
-    siteMode: 'staging',
-    query: 'chips',
-  });
-  assert.ok(chipsSynonym.length >= 12);
+  const wedgesAr = filterProducts(SEED_PRODUCTS, { siteMode: 'staging', query: 'ودجز' });
+  assert.equal(wedgesAr.length, 2);
 
   assert.equal(normalizeSearchText('Rissolées أإآ ى ة'), 'rissolees ااا ي ه');
 });

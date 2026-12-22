@@ -5,13 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronDown,
   ClipboardList,
   Globe,
   Menu,
   X,
-  ArrowRight,
-  ArrowLeft,
 } from 'lucide-react';
 import { BRAND_LOGO_PATH } from '@/lib/seed-data';
 import { getDictionary } from '@/lib/i18n';
@@ -79,7 +79,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#454955]/10">
       <div
         ref={navRef}
-        className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4"
+        className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-3"
       >
         <Link
           href={`/${locale}`}
@@ -92,18 +92,17 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             width={156}
             height={52}
             priority
-            referrerPolicy="no-referrer"
-            className="w-[132px] sm:w-[144px] h-auto object-contain"
+            className="w-[128px] sm:w-[144px] h-auto object-contain"
           />
         </Link>
 
         <nav
           aria-label={isRtl ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden lg:flex items-center gap-1"
+          className="hidden xl:flex items-center gap-0.5"
         >
           <Link
             href={`/${locale}`}
-            className={`whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
+            className={`whitespace-nowrap shrink-0 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
               isActive(`/${locale}`)
                 ? 'border-[#3F7D20] text-[#3F7D20]'
                 : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -119,21 +118,18 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 label: dict.nav.about,
                 prefix: `/${locale}/about`,
                 items: dict.dropdowns.aboutItems,
-                wide: false,
               },
               {
                 id: 'products' as const,
                 label: dict.nav.products,
                 prefix: `/${locale}/products`,
                 items: dict.dropdowns.productsItems,
-                wide: true,
               },
               {
                 id: 'work' as const,
                 label: dict.nav.workWithUs,
                 prefix: `/${locale}/work-with-us`,
                 items: dict.dropdowns.workItems,
-                wide: false,
               },
             ] as const
           ).map((menu) => (
@@ -142,7 +138,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 type="button"
                 aria-expanded={openDropdown === menu.id}
                 onClick={() => toggleDropdown(menu.id)}
-                className={`whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
+                className={`whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
                   isActive(menu.prefix)
                     ? 'border-[#3F7D20] text-[#3F7D20]'
                     : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -157,17 +153,13 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               </button>
 
               {openDropdown === menu.id && (
-                <div
-                  className={`absolute top-full start-0 mt-2 ${
-                    menu.wide ? 'w-[540px] grid grid-cols-2 gap-1.5' : 'w-80 space-y-1'
-                  } bg-white border border-[#454955]/15 rounded-[10px] shadow-2xl p-2.5 z-50`}
-                >
+                <div className="absolute top-full start-0 mt-2 w-80 space-y-1 bg-white border border-[#454955]/15 rounded-[10px] shadow-xl p-2 z-50">
                   {menu.items.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setDropdownState(null)}
-                      className="block px-3.5 py-3 rounded-[10px] hover:bg-[#F3EFF5] transition-colors"
+                      className="block px-3.5 py-2.5 rounded-[10px] hover:bg-[#F3EFF5] transition-colors"
                     >
                       <span className="block text-sm font-semibold text-[#454955]">
                         {item.label}
@@ -184,7 +176,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/quality`}
-            className={`whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
+            className={`whitespace-nowrap shrink-0 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
               isActive(`/${locale}/quality`)
                 ? 'border-[#3F7D20] text-[#3F7D20]'
                 : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -194,8 +186,19 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
 
           <Link
+            href={`/${locale}/resources`}
+            className={`whitespace-nowrap shrink-0 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
+              isActive(`/${locale}/resources`)
+                ? 'border-[#3F7D20] text-[#3F7D20]'
+                : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
+            }`}
+          >
+            {dict.nav.resources}
+          </Link>
+
+          <Link
             href={`/${locale}/contact`}
-            className={`whitespace-nowrap shrink-0 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
+            className={`whitespace-nowrap shrink-0 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
               isActive(`/${locale}/contact`)
                 ? 'border-[#3F7D20] text-[#3F7D20]'
                 : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
@@ -205,11 +208,11 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href={switchHref}
             aria-label={`Switch language to ${dict.nav.languageSwitchLabel}`}
-            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-2.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
           >
             <Globe className="w-4 h-4 stroke-[1.75] text-[#3F7D20]" />
             <span>{dict.nav.languageSwitchLabel}</span>
@@ -229,7 +232,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/contact#rfq-form`}
-            className="whitespace-nowrap shrink-0 hidden sm:inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-medium transition-colors"
+            className="whitespace-nowrap shrink-0 hidden sm:inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
           >
             <span>{dict.nav.startInquiry}</span>
             <ArrowIcon className="w-4 h-4 stroke-[2]" />
@@ -241,7 +244,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             aria-label={mobileMenuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             aria-expanded={mobileMenuOpen}
             data-testid="mobile-menu-toggle"
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-[10px] border border-[#454955]/20 text-[#454955]"
+            className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded-[10px] border border-[#454955]/20 text-[#454955]"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -251,7 +254,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       {mobileMenuOpen && (
         <div
           data-testid="mobile-menu-drawer"
-          className="lg:hidden bg-white border-t border-[#454955]/10 px-4 py-5 space-y-4 shadow-lg max-h-[80vh] overflow-y-auto"
+          className="xl:hidden bg-white border-t border-[#454955]/10 px-4 py-5 space-y-4 shadow-lg max-h-[80vh] overflow-y-auto"
         >
           <div className="flex flex-col space-y-1">
             {[
@@ -282,11 +285,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               {[
                 { label: dict.categoryLabels.Fries, href: `/${locale}/products?category=Fries` },
                 { label: dict.categoryLabels.Wedges, href: `/${locale}/products?category=Wedges` },
-                { label: dict.categoryLabels.Slices, href: `/${locale}/products?category=Slices` },
-                {
-                  label: dict.categoryLabels['Potato Specialties'],
-                  href: `/${locale}/products?category=Potato+Specialties`,
-                },
               ].map((cat) => (
                 <Link
                   key={cat.href}

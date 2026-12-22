@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { ArrowLeft, ArrowRight, Eye, Plus } from 'lucide-react';
 import { useShortlist } from '@/components/providers/AppProviders';
 import { getDictionary } from '@/lib/i18n';
+import { showPreviewPlaceholders } from '@/lib/scenes';
 import type { Locale, ProductItem, SiteMode } from '@/lib/types';
 
 export function ProductCard({
@@ -30,6 +31,8 @@ export function ProductCard({
     ? `/${locale}/products/${product.slug}?from=${encodeURIComponent(catalogQuery)}`
     : `/${locale}/products/${product.slug}`;
 
+  const hasPackImage = !product.imagePending && Boolean(product.imageUrl);
+
   return (
     <article
       data-testid={`product-card-${product.slug}`}
@@ -38,27 +41,37 @@ export function ProductCard({
       <div>
         <div className="relative aspect-square w-full bg-white border-b border-[#454955]/10 overflow-hidden">
           <Link href={detailHref} className="relative block w-full h-full">
-            <Image
-              src={product.imageUrl}
-              alt={product.imageAlt[locale]}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              referrerPolicy="no-referrer"
-              className="object-contain p-4 sm:p-5 transition-transform duration-300 group-hover:scale-[1.03]"
-            />
+            {hasPackImage ? (
+              <Image
+                src={product.imageUrl}
+                alt={product.imageAlt[locale]}
+                fill
+                loading="lazy"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-contain p-5 transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="w-full h-full bg-[#F3EFF5] flex flex-col items-center justify-center text-center p-6 gap-2 border-b border-dashed border-[#3F7D20]/30">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#3F7D20] text-white text-xs font-bold">
+                  {product.packCode ?? 'PACK'}
+                </span>
+                <span className="font-mono text-xs font-semibold text-[#454955]" dir="ltr">
+                  {product.slug}
+                </span>
+                {showPreviewPlaceholders(siteMode) && (
+                  <span className="text-[11px] text-[#454955]/75">
+                    {isRtl ? 'بانتظار صورة العبوة المعتمدة' : 'Awaiting approved packshot'}
+                  </span>
+                )}
+              </div>
+            )}
           </Link>
-
-          {product.skinOn && (
-            <span className="absolute top-3 start-3 px-2.5 py-1 rounded-[10px] bg-[#F3EFF5] border border-[#3F7D20]/20 text-[11px] font-semibold text-[#3F7D20]">
-              {dict.catalog.skinOnOnly}
-            </span>
-          )}
 
           {onQuickView && (
             <button
               type="button"
               onClick={() => onQuickView(product)}
-              className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F3EFF5]/95 border border-[#454955]/15 text-[#454955] hover:text-[#3F7D20] hover:border-[#3F7D20]/40 text-xs font-semibold transition-colors"
+              className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-white/95 border border-[#454955]/15 text-[#454955] hover:text-[#3F7D20] hover:border-[#3F7D20]/40 text-xs font-semibold transition-colors"
             >
               <Eye className="w-3.5 h-3.5" />
               <span>{dict.catalog.quickView}</span>
@@ -71,16 +84,13 @@ export function ProductCard({
             <span className="font-semibold text-[#3F7D20]">
               {dict.categoryLabels[product.category]} · {dict.cutLabels[product.cutType]}
             </span>
-            {siteMode === 'staging' && product.approvalStatus === 'staging_concept' && (
-              <span className="text-[11px] text-[#454955]/60">{dict.catalog.conceptLabel}</span>
-            )}
           </div>
 
-          <h2 className="font-editorial text-xl sm:text-2xl leading-snug text-[#454955]">
+          <h3 className="font-editorial text-xl sm:text-2xl leading-snug text-[#454955]">
             <Link href={detailHref} className="hover:text-[#3F7D20] transition-colors">
               {product.name[locale]}
             </Link>
-          </h2>
+          </h3>
 
           <p className="text-sm text-[#454955]/80 leading-relaxed line-clamp-3">
             {product.summary[locale]}
@@ -108,7 +118,7 @@ export function ProductCard({
             });
             setDrawerOpen(true);
           }}
-          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-xs font-semibold transition-colors"
+          className="min-h-[38px] inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-xs font-semibold transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>{dict.catalog.addToShortlist}</span>

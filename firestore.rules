@@ -227,14 +227,16 @@ service cloud.firestore {
         'odooEnabled', 'updatedBy', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'siteMode', 'verifiedEmail', 'verifiedPhone', 'verifiedWhatsapp',
-        'verifiedAddressEn', 'verifiedAddressAr', 'privateLabelEnabled',
+        'siteMode', 'verifiedEmail', 'verifiedHrEmail', 'verifiedPhone', 'verifiedPhoneSecondary',
+        'verifiedWhatsapp', 'verifiedAddressEn', 'verifiedAddressAr', 'privateLabelEnabled',
         'tollProcessingEnabled', 'coldStorageEnabled', 'careersEnabled',
         'odooEnabled', 'updatedBy', 'updatedAt'
       ]) &&
       data.siteMode in ['staging', 'production'] &&
       data.verifiedEmail is string && data.verifiedEmail.size() <= 160 &&
+      (!('verifiedHrEmail' in data) || (data.verifiedHrEmail is string && data.verifiedHrEmail.size() <= 160)) &&
       data.verifiedPhone is string && data.verifiedPhone.size() <= 40 &&
+      (!('verifiedPhoneSecondary' in data) || (data.verifiedPhoneSecondary is string && data.verifiedPhoneSecondary.size() <= 40)) &&
       data.verifiedWhatsapp is string && data.verifiedWhatsapp.size() <= 40 &&
       data.verifiedAddressEn is string && data.verifiedAddressEn.size() <= 240 &&
       data.verifiedAddressAr is string && data.verifiedAddressAr.size() <= 240 &&

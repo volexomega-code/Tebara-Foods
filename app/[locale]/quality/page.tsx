@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ClipboardCheck, FileCheck2, ShieldCheck, Snowflake } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ClipboardCheck, FileText, Snowflake } from 'lucide-react';
+import { CertificationBadges } from '@/components/brand/CertificationBadges';
 import { GreenWaveDivider } from '@/components/brand/GreenWaveDivider';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { SceneSlot } from '@/components/brand/SceneSlot';
+import { isValidLocale } from '@/lib/i18n';
+import { catalogRepository } from '@/lib/repository';
 import type { Locale } from '@/lib/types';
 
 export async function generateMetadata({
@@ -14,10 +16,29 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
-  const dict = getDictionary(locale);
+  const title =
+    locale === 'ar'
+      ? 'الجودة وسلامة الغذاء ومواصفات البطاطس'
+      : 'Potato Quality and Product Specifications';
+  const description =
+    locale === 'ar'
+      ? 'تعرّف على التجميد السريع الفردي وحالة إجراءات الشهادات وكيفية طلب بطاقة الصنف.'
+      : 'Learn what IQF means, check certification progress and request the sheet for a specific potato cut.';
+
   return {
-    title: dict.nav.quality,
-    description: dict.home.qualityBody,
+    title,
+    description,
+    alternates: {
+      canonical: `/${locale}/quality`,
+      languages: { en: '/en/quality', ar: '/ar/quality' },
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/images/tebara/q01-wide.webp', width: 1920, height: 1080, alt: title }],
+    },
   };
 }
 
@@ -30,78 +51,74 @@ export default async function QualityPage({
   if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
-  const dict = getDictionary(locale);
   const isRtl = locale === 'ar';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
+  const settings = await catalogRepository.getSiteSettings();
 
-  const docs = isRtl
+  const cards = isRtl
     ? [
         {
-          icon: FileCheck2,
-          title: 'بطاقات المواصفات الفنية للمنتجات',
-          body: 'تتضمن مقاسات التقطيع، معايير اللون والمادة الجافة، إرشادات الطهي، وظروف التخزين، وتُصدر لكل صنف تجاري معتمد عند الطلب.',
+          icon: FileText,
+          title: 'بطاقة الصنف',
+          body: 'اطلب مقاس التقطيع والمكونات وإرشادات التحضير الخاصة بالمنتج.',
         },
         {
           icon: Snowflake,
-          title: 'إرشادات سلسلة التبريد والتداول',
-          body: 'توثيق واضح لدرجات التخزين الموصى بها وممارسات المناولة للحفاظ على القرمشة وجودة البطاطس المجمدة من الشحن وحتى القلي.',
+          title: 'التجميد الفردي IQF',
+          body: 'تتجمّد القطع كل واحدة على حدة. اتبع إرشادات الحفظ الموجودة على الكيس.',
         },
         {
           icon: ClipboardCheck,
-          title: 'وثائق التصدير والامتثال للسوق المستهدف',
-          body: 'يتم تنسيق حزمة وثائق التصدير والبطاقات الغذائية وفق المتطلبات التنظيمية الخاصة بكل دولة وجهة بعد تأكيد تفاصيل الطلب.',
+          title: 'مستندات التوريد',
+          body: 'حدّد دولة التسليم والوثائق التي يحتاجها فريق المشتريات.',
         },
       ]
     : [
         {
-          icon: FileCheck2,
-          title: 'Product Technical Data Sheets',
-          body: 'Covering cut dimensions, color/texture parameters, preparation guidance, and storage instructions—issued per approved commercial SKU.',
+          icon: FileText,
+          title: 'Product sheet',
+          body: 'Request cut size, ingredients and preparation instructions for the product.',
         },
         {
           icon: Snowflake,
-          title: 'Cold-Chain & Handling Discipline',
-          body: 'Clear storage temperature and handling guidance designed to protect crispness and yield from commercial dispatch through kitchen preparation.',
+          title: 'Individual quick freezing (IQF)',
+          body: 'Each piece freezes separately. Follow the storage instructions on the pack.',
         },
         {
           icon: ClipboardCheck,
-          title: 'Destination-Aligned Export Documentation',
-          body: 'Shipping and regulatory documentation packages are coordinated according to each importing country’s formal requirements during RFQ review.',
+          title: 'Supply documentation',
+          body: 'Tell us the delivery country and the documents your purchasing team needs.',
         },
       ];
 
   return (
     <div>
+      {/* Q01 Opener */}
       <section className="bg-white pt-14 pb-16 lg:pt-20 lg:pb-24">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
-                <ShieldCheck className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
-                <span>{dict.home.qualityEyebrow}</span>
-              </div>
-              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.06] text-[#454955]">
-                {dict.home.qualityTitle}
+            <div className="lg:col-span-5 space-y-5">
+              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] text-[#454955]">
+                {isRtl ? 'الجودة وسلامة الغذاء' : 'Quality and food safety'}
               </h1>
               <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-                {dict.home.qualityBody}
+                {isRtl
+                  ? 'قبل اختيار التقطيعة، راجع مكوّناتها وطريقة تحضيرها وشروط حفظها. يساعدك فريق المبيعات في طلب المستند المتعلق بالصنف والسوق.'
+                  : 'Before choosing a cut, review its ingredients, preparation and storage requirements. Our sales team can help you request the right document for the product and destination.'}
               </p>
+              <div className="pt-1">
+                <Link
+                  href={`/${locale}/contact#rfq-form`}
+                  className="min-h-[46px] inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
+                >
+                  <span>{isRtl ? 'اطلب مواصفات صنف' : 'Request product specifications'}</span>
+                  <ArrowIcon className="w-4 h-4 stroke-[2]" />
+                </Link>
+              </div>
             </div>
 
-            <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#F3EFF5]">
-              <Image
-                src="/images/v4-iqf-sorting.jpg"
-                alt={
-                  isRtl
-                    ? 'شرائح بطاطس متجانسة على خط الفرز والتجميد السريع الفردي'
-                    : 'Uniform peeled potato strips moving along a stainless steel IQF sorting conveyor'
-                }
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                referrerPolicy="no-referrer"
-                className="object-cover"
-              />
+            <div className="lg:col-span-7">
+              <SceneSlot code="Q01" locale={locale} siteMode={settings.siteMode} priority />
             </div>
           </div>
         </div>
@@ -109,41 +126,47 @@ export default async function QualityPage({
 
       <GreenWaveDivider fillBottom="#F3EFF5" accentTone="office" />
 
+      {/* Three Quality Documentation Cards */}
       <section className="bg-[#F3EFF5] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-14">
-          <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[#454955]/15 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#454955]/15">
-            {docs.map((item) => {
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-16">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {cards.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="py-8 md:px-8 first:md:ps-0 last:md:pe-0 space-y-3">
+                <article
+                  key={item.title}
+                  className="bg-white border border-[#454955]/12 rounded-[10px] p-7 space-y-3"
+                >
                   <Icon className="w-5 h-5 text-[#3F7D20] stroke-[1.75]" />
                   <h2 className="font-editorial text-2xl text-[#454955]">{item.title}</h2>
-                  <p className="text-sm text-[#454955]/80 leading-relaxed">{item.body}</p>
-                </div>
+                  <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">
+                    {item.body}
+                  </p>
+                </article>
               );
             })}
           </div>
 
-          <div className="bg-white border border-[#3F7D20]/25 rounded-[10px] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-3xl">
-              <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
-                {isRtl
-                  ? 'سياسة نشر الشهادات والاعتمادات الرسمية'
-                  : 'Verified Certification Publishing Policy'}
+          {/* Q02 #certifications */}
+          <div id="certifications" className="space-y-6 scroll-mt-24">
+            <div className="space-y-2 max-w-2xl">
+              <h2 className="font-editorial text-3xl sm:text-4xl text-[#454955]">
+                {isRtl ? 'حالة الشهادات' : 'Certification progress'}
               </h2>
-              <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">
+              <p className="text-base text-[#454955]/85 leading-relaxed">
                 {isRtl
-                  ? 'التزاماً بالشفافية التجارية، لا تعرض Tebara Foods أي شعارات أو أرقام شهادات جودة أو سلامة غذاء قبل التحقق الرسمي منها وإتاحتها للنشر العام. يمكن للمشترين التجاريين طلب ملف الوثائق المعتمد مباشرة عبر نموذج الاستفسار.'
-                  : 'To uphold strict commercial accuracy, Tebara Foods publishes third-party food-safety, quality, or export certificates only after formal audit verification and management release. Commercial buyers may request current approved documentation directly through our B2B inquiry desk.'}
+                  ? 'تعمل Tebara Foods على استكمال إجراءات الجودة وسلامة الغذاء التالية.'
+                  : 'Tebara Foods is working towards the following quality and food safety certifications.'}
               </p>
             </div>
-            <Link
-              href={`/${locale}/contact#rfq-form`}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors shrink-0"
-            >
-              <span>{dict.catalog.requestSpecCta}</span>
-              <ArrowIcon className="w-4 h-4 stroke-[2]" />
-            </Link>
+
+            <CertificationBadges locale={locale} />
+
+            <p className="text-xs text-[#454955]/75 leading-relaxed max-w-3xl">
+              {isRtl
+                ? 'IQF تقنية تصنيع وليست شهادة. تتغير حالة كل شهادة فقط بعد صدور الوثيقة الرسمية ومطابقة الجهة والنطاق والصلاحية وإذن استخدام العلامة.'
+                : 'IQF is a freezing process, not a certification. Each standard status updates only after official certificate issuance and verification of issuer, scope, validity, and mark permission.'}
+            </p>
           </div>
         </div>
       </section>

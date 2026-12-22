@@ -12,13 +12,28 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
+  const title =
+    locale === 'ar'
+      ? 'بطاطس مجمّدة وأصابع وودجز | Tebara Foods'
+      : 'Frozen Fries and Potato Wedges | Tebara Foods';
+  const description =
+    locale === 'ar'
+      ? 'اكتشف تقطيعات بطاطس Tebara Foods للمائدة والمطعم، وقارن العبوات وأفكار التقديم وتواصل مع المبيعات للتوريد.'
+      : 'Explore Tebara Foods frozen fries and wedges, compare cuts and serving ideas, and contact sales about supply.';
 
   return {
-    title: {
-      absolute:
-        locale === 'ar'
-          ? 'Tebara Foods — من الحقل إلى المستقبل'
-          : 'Tebara Foods — From field to future.',
+    title: { absolute: title },
+    description,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: '/en', ar: '/ar' },
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/images/tebara/h04-wide.webp', width: 1920, height: 1080, alt: title }],
     },
   };
 }
@@ -29,9 +44,7 @@ export default async function LocaleHomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale: rawLocale } = await params;
-  if (!isValidLocale(rawLocale)) {
-    notFound();
-  }
+  if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
   const [products, resources, settings] = await Promise.all([

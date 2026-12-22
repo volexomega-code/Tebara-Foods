@@ -25,12 +25,12 @@ export async function generateMetadata({
 
   const defaultTitle =
     locale === 'ar'
-      ? 'Tebara Foods — من الحقل إلى المستقبل'
-      : 'Tebara Foods — From field to future.';
+      ? 'بطاطس مجمّدة وأصابع وودجز'
+      : 'Frozen Fries and Potato Wedges';
   const description =
     locale === 'ar'
-      ? 'منتجات بطاطس مجمدة من Tebara Foods للمطابخ التجارية وسلاسل التجزئة وشركاء التوزيع والتصدير.'
-      : 'Tebara Foods frozen potato products built for commercial kitchens, retail assortments, and international distribution partners.';
+      ? 'اكتشف تقطيعات بطاطس Tebara Foods للمائدة والمطعم، وقارن العبوات وأفكار التقديم وتواصل مع المبيعات للتوريد.'
+      : 'Explore Tebara Foods frozen fries and wedges, compare cuts and serving ideas, and contact sales about supply.';
 
   return {
     title: {
@@ -39,19 +39,15 @@ export async function generateMetadata({
     },
     description,
     alternates: {
-      languages: {
-        en: '/en',
-        ar: '/ar',
-      },
+      languages: { en: '/en', ar: '/ar' },
     },
-    robots: isStaging
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
+    robots: isStaging ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: {
       title: defaultTitle,
       description,
       type: 'website',
       locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/images/tebara/h04-wide.webp', width: 1920, height: 1080, alt: 'Tebara Foods' }],
     },
   };
 }
@@ -64,9 +60,7 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale: rawLocale } = await params;
-  if (!isValidLocale(rawLocale)) {
-    notFound();
-  }
+  if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
   const dict = getDictionary(locale);
@@ -74,7 +68,38 @@ export default async function LocaleLayout({
     catalogRepository.getSiteSettings(),
     catalogRepository.listPublicProducts(),
   ]);
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
+  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
+
+  const contactPoints = [
+    ...(settings.verifiedPhone
+      ? [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'sales',
+            telephone: settings.verifiedPhone,
+            email: settings.verifiedEmail || undefined,
+          },
+        ]
+      : []),
+    ...(settings.verifiedPhoneSecondary
+      ? [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'sales',
+            telephone: settings.verifiedPhoneSecondary,
+          },
+        ]
+      : []),
+    ...(settings.verifiedHrEmail
+      ? [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'human resources',
+            email: settings.verifiedHrEmail,
+          },
+        ]
+      : []),
+  ];
 
   const organizationLd = {
     '@context': 'https://schema.org',
@@ -84,6 +109,7 @@ export default async function LocaleLayout({
     logo: `${baseUrl}${BRAND_LOGO_PATH}`,
     ...(settings.verifiedEmail ? { email: settings.verifiedEmail } : {}),
     ...(settings.verifiedPhone ? { telephone: settings.verifiedPhone } : {}),
+    ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
   };
 
   return (
@@ -99,7 +125,7 @@ export default async function LocaleLayout({
       />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#3F7D20] focus:text-white focus:text-sm focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-[10px] focus:bg-[#3F7D20] focus:text-white focus:text-sm focus:font-semibold"
       >
         {dict.skipToContent}
       </a>

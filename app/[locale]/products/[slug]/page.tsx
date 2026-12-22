@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ProductDetailClient } from '@/components/catalog/ProductDetailClient';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 import { catalogRepository } from '@/lib/repository';
-import type { Locale, ProductItem } from '@/lib/types';
+import type { Locale } from '@/lib/types';
 
 export async function generateMetadata({
   params,
@@ -17,9 +17,11 @@ export async function generateMetadata({
     return { title: locale === 'ar' ? 'المنتج غير موجود' : 'Product Not Found' };
   }
 
-  const dict = getDictionary(locale);
-  const title = `${product.name[locale]} — ${dict.categoryLabels[product.category]}`;
-  const description = product.seoDescription?.[locale] || product.summary[locale];
+  const title = product.name[locale];
+  const description =
+    locale === 'ar'
+      ? `${product.summary.ar} اطلب مواصفات الصنف.`
+      : `${product.summary.en} Request the product sheet.`;
 
   return {
     title,
@@ -36,7 +38,9 @@ export async function generateMetadata({
       description,
       type: 'website',
       locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: product.imageUrl, width: 900, height: 900, alt: product.imageAlt[locale] }],
+      ...(!product.imagePending && product.imageUrl
+        ? { images: [{ url: product.imageUrl, width: 900, height: 900, alt: product.imageAlt[locale] }] }
+        : {}),
     },
   };
 }
@@ -60,45 +64,23 @@ export default async function ProductDetailPage({
     searchParams,
   ]);
 
-  if (!product) {
-    notFound();
-  }
+  if (!product) notFound();
 
   const catalogReturnQuery = typeof sp.from === 'string' && sp.from.length < 300 ? sp.from : undefined;
+  const comparisonProduct = product.comparison
+    ? allProducts.find((p) => p.slug === product.comparison!.targetSlug) ?? null
+    : null;
 
-  // Deterministic related product resolution via canonical relatedProductIds first, then category match
-  const byId = new Map(allProducts.map((p) => [p.id, p]));
-  const explicitRelated = (product.relatedProductIds ?? [])
-    .map((id) => byId.get(id))
-    .filter((p): p is ProductItem => Boolean(p && p.id !== product.id));
+  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
 
-  const fallbackRelated = allProducts.filter(
-    (p) =>
-      p.id !== product.id &&
-      !explicitRelated.some((r) => r.id === p.id) &&
-      (p.family === product.family || p.category === product.category)
-  );
-
-  const related = [...explicitRelated, ...fallbackRelated].slice(0, 4);
-  const usedIds = new Set([product.id, ...related.map((r) => r.id)]);
-  const alternatives = allProducts
-    .filter((p) => !usedIds.has(p.id) && p.category === product.category)
-    .slice(0, 4);
-
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
-
-  // Safe Product + BreadcrumbList JSON-LD (zero fabricated prices, offers, stock, or ratings)
   const productLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name[locale],
     description: product.description[locale],
-    image: `${baseUrl}${product.imageUrl}`,
+    ...(!product.imagePending && product.imageUrl ? { image: `${baseUrl}${product.imageUrl}` } : {}),
     url: `${baseUrl}/${locale}/products/${product.slug}`,
-    brand: {
-      '@type': 'Brand',
-      name: 'Tebara Foods',
-    },
+    brand: { '@type': 'Brand', name: 'Tebara Foods' },
     category: `${dict.catalog.primaryCategoryLabel} > ${dict.categoryLabels[product.category]}`,
     ...(product.sku ? { sku: product.sku } : {}),
   };
@@ -107,12 +89,7 @@ export default async function ProductDetailPage({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: dict.nav.home,
-        item: `${baseUrl}/${locale}`,
-      },
+      { '@type': 'ListItem', position: 1, name: dict.nav.home, item: `${baseUrl}/${locale}` },
       {
         '@type': 'ListItem',
         position: 2,
@@ -148,8 +125,7 @@ export default async function ProductDetailPage({
         <ProductDetailClient
           locale={locale}
           product={product}
-          related={related}
-          alternatives={alternatives}
+          comparisonProduct={comparisonProduct}
           siteMode={settings.siteMode}
           catalogReturnQuery={catalogReturnQuery}
         />

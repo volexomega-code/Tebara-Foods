@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Leaf, Sprout } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { GreenWaveDivider } from '@/components/brand/GreenWaveDivider';
-import { getDictionary, isValidLocale } from '@/lib/i18n';
+import { SceneSlot } from '@/components/brand/SceneSlot';
+import { isValidLocale } from '@/lib/i18n';
+import { catalogRepository } from '@/lib/repository';
 import type { Locale } from '@/lib/types';
 
 export async function generateMetadata({
@@ -14,12 +15,29 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
+  const title =
+    locale === 'ar'
+      ? 'قصة العلامة والمائدة المصرية'
+      : 'Our Story and the Egyptian Table';
+  const description =
+    locale === 'ar'
+      ? 'تعرّف على قصة Tebara Foods وعلاقة شكل التقطيعة بأطباق البيت المصري ومطبخ المطعم.'
+      : 'Discover how Egyptian home cooking and professional kitchens shape the Tebara Foods potato range.';
+
   return {
-    title: locale === 'ar' ? 'عن الشركة' : 'About',
-    description:
-      locale === 'ar'
-        ? 'تعرّف على قصة Tebara Foods ورؤيتها التجارية ومنهجيتها من الحقل إلى التجميد.'
-        : 'Discover the Tebara Foods brand story, agricultural inspiration, and disciplined field-to-freezer approach.',
+    title,
+    description,
+    alternates: {
+      canonical: `/${locale}/about`,
+      languages: { en: '/en/about', ar: '/ar/about' },
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/images/tebara/a01-wide.webp', width: 1920, height: 1080, alt: title }],
+    },
   };
 }
 
@@ -32,93 +50,124 @@ export default async function AboutPage({
   if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
-  const dict = getDictionary(locale);
   const isRtl = locale === 'ar';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
+  const settings = await catalogRepository.getSiteSettings();
 
-  const pillars = isRtl
+  const principles = isRtl
     ? [
         {
-          title: 'هوية مستوحاة من الأرض المصرية',
-          body: 'تستلهم Tebara Foods إيقاعها البصري وقيمها من الإرث الزراعي المصري، مع تقديم علامة تجارية حديثة تخاطب أسواق الغذاء الإقليمية والدولية.',
+          title: 'هوية مصرية',
+          body: 'أطباقنا تستلهم البيت المصري والمطبخ الذي يقدّمها كل يوم.',
         },
         {
-          title: 'انضباط تجاري وشفافية كاملة',
-          body: 'نؤمن بأن شراكات الغذاء طويلة الأمد تُبنى على المواصفات الدقيقة والوثائق الموثقة وليس على الوعود الإعلانية غير المدعومة.',
+          title: 'تقطيعة واضحة',
+          body: 'تعرّف على الصنف من شكل القطعة واسمه على العبوة.',
         },
         {
-          title: 'توجيه واضح لكل قناة بيع',
-          body: 'صُمم موقعنا وسير العمل التجاري لخدمة مطابخ الهوريكا وسلاسل التجزئة وشركاء التوزيع والتصدير بوضوح تام في المتطلبات والتواصل.',
+          title: 'مواصفات عند الاختيار',
+          body: 'اطلب ورقة الصنف لتراجع المكونات والتحضير مع فريقك.',
         },
       ]
     : [
         {
-          title: 'Rooted in Egyptian Agricultural Heritage',
-          body: 'Tebara Foods draws its visual character and product focus from Egypt’s deep agricultural roots while operating to contemporary international food-trade expectations.',
+          title: 'Egyptian roots',
+          body: 'Our serving ideas come from home tables and everyday kitchens in Egypt.',
         },
         {
-          title: 'Commercial Discipline & Transparency',
-          body: 'Long-term food partnerships depend on verifiable specifications, honest communication, and documented commercial workflows rather than unsubstantiated slogans.',
+          title: 'Recognisable cuts',
+          body: 'Match the shape on the plate to the name on the pack.',
         },
         {
-          title: 'Built for Modern Buyer Channels',
-          body: 'Our portfolio direction and B2B intake workflows are organized specifically around HoReCa kitchens, retail frozen aisles, regional distributors, and export buyers.',
+          title: 'Details for the buyer',
+          body: 'Ask for the product sheet to review ingredients and preparation with your team.',
+        },
+      ];
+
+  const stages = isRtl
+    ? [
+        {
+          step: '01',
+          title: 'الاختيار',
+          body: 'يبدأ التجهيز بفحص البطاطس الخام.',
+          scene: 'H03' as const,
+        },
+        {
+          step: '02',
+          title: 'التقطيع',
+          body: 'شكل النصل يحدد الإصبع المستقيم أو الودجز أو التموّج.',
+          scene: 'F01' as const,
+        },
+        {
+          step: '03',
+          title: 'التجميد الفردي',
+          body: 'تتجمّد القطع منفصلة.',
+          scene: 'H07' as const,
+        },
+        {
+          step: '04',
+          title: 'التعبئة',
+          body: 'يوضح اسم الصنف على الكيس ما سيصل إلى المطبخ.',
+          scene: null,
+        },
+      ]
+    : [
+        {
+          step: '01',
+          title: 'Selection',
+          body: 'Preparation starts with inspection of raw potatoes.',
+          scene: 'H03' as const,
+        },
+        {
+          step: '02',
+          title: 'Cutting',
+          body: 'Blade geometry gives each fry or wedge its shape.',
+          scene: 'F01' as const,
+        },
+        {
+          step: '03',
+          title: 'Individual freezing',
+          body: 'Pieces freeze individually.',
+          scene: 'H07' as const,
+        },
+        {
+          step: '04',
+          title: 'Packing',
+          body: 'The name on the bag identifies the cut for the kitchen.',
+          scene: null,
         },
       ];
 
   return (
     <div>
+      {/* A01 • Story opener */}
       <section className="bg-white pt-14 pb-16 lg:pt-20 lg:pb-24">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
-                <Leaf className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
-                <span>{isRtl ? 'عن Tebara Foods' : 'About Tebara Foods'}</span>
-              </div>
-              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[60px] leading-[1.06] text-[#454955]">
+            <div className="lg:col-span-5 space-y-6">
+              <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] text-[#454955]">
                 {isRtl
-                  ? 'علامة غذائية بروح زراعية أصيلة ومعايير تجارية دولية'
-                  : 'An agricultural food brand built for modern commercial standards'}
+                  ? 'قصة Tebara Foods تبدأ من المائدة المصرية'
+                  : 'Tebara Foods, rooted in the Egyptian table'}
               </h1>
               <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
                 {isRtl
-                  ? 'انطلقت Tebara Foods برؤية واضحة: تقديم منتجات بطاطس مجمدة متجانسة تمنح المطابخ التجارية وسلاسل التجزئة وشركاء التصدير ثباتاً في الجودة ووضوحاً في الوثائق التجارية.'
-                  : 'Tebara Foods is structured around a clear mission: supplying consistent frozen potato products backed by disciplined commercial workflows for foodservice operators, retail buyers, and international distributors.'}
+                  ? 'على مائدة الفطور طبق ودجز يتشاركه الجميع، وفي مطبخ المطعم أصابع تُقدّم إلى جوار البرجر. تجمع منتجاتنا بين هذين الاستخدامين في مجموعة تقطيعات بطاطس مجمّدة يسهل الاختيار بينها.'
+                  : 'A dish of wedges shared at breakfast. A side of straight fries at a busy burger counter. Our frozen potato range brings both settings to the table with cuts you can recognise at a glance.'}
               </p>
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="pt-1">
                 <Link
                   href={`/${locale}/products`}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
+                  className="min-h-[46px] inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
                 >
-                  <span>{dict.home.exploreProducts}</span>
+                  <span>{isRtl ? 'اكتشف التقطيعات' : 'Explore the cuts'}</span>
                   <ArrowIcon className="w-4 h-4 stroke-[2]" />
-                </Link>
-                <Link
-                  href={`/${locale}/contact#rfq-form`}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#3F7D20] text-[#3F7D20] hover:bg-[#F3EFF5] text-sm font-semibold transition-colors"
-                >
-                  <span>{dict.nav.startInquiry}</span>
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#F3EFF5]">
-                <Image
-                  src="/images/sourcing-potato-harvest.jpg"
-                  alt={
-                    isRtl
-                      ? 'بطاطس طازجة محصودة في صناديق خشبية بجانب حقول خضراء'
-                      : 'Freshly harvested golden potatoes in field crates beside green potato crops'
-                  }
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  referrerPolicy="no-referrer"
-                  className="object-cover"
-                />
-              </div>
+            <div className="lg:col-span-7">
+              <SceneSlot code="A01" locale={locale} siteMode={settings.siteMode} priority />
             </div>
           </div>
         </div>
@@ -126,61 +175,85 @@ export default async function AboutPage({
 
       <GreenWaveDivider fillBottom="#F3EFF5" accentTone="apple" />
 
-      <section className="bg-[#F3EFF5] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
-          <div className="max-w-2xl space-y-3">
-            <span className="text-xs font-semibold text-[#3F7D20]">
-              {isRtl ? 'ركائز العلامة التجارية' : 'Brand Principles'}
-            </span>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#454955]">
-              {isRtl
-                ? 'ما يميز منهجية العمل في Tebara Foods'
-                : 'How Tebara Foods approaches commercial supply'}
-            </h2>
-          </div>
-
+      {/* Three text-only principles */}
+      <section className="bg-[#F3EFF5] py-16 lg:py-20">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 md:grid-cols-3 border-t border-b border-[#454955]/15 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-[#454955]/15">
-            {pillars.map((pillar) => (
-              <div key={pillar.title} className="py-8 md:px-8 first:md:ps-0 last:md:pe-0 space-y-3">
-                <h3 className="font-editorial text-2xl text-[#454955]">{pillar.title}</h3>
-                <p className="text-sm text-[#454955]/80 leading-relaxed">{pillar.body}</p>
+            {principles.map((item) => (
+              <div key={item.title} className="py-8 md:px-8 first:md:ps-0 last:md:pe-0 space-y-2.5">
+                <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">{item.title}</h2>
+                <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">{item.body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="sourcing" className="bg-white py-16 lg:py-24 scroll-mt-24">
+      {/* A02 #sourcing • The journey of a potato */}
+      <section id="sourcing" className="bg-white py-16 lg:py-24 scroll-mt-20">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-12">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7D20]">
-              <Sprout className="w-4 h-4 stroke-[1.75] text-[#72B01D]" />
-              <span>{dict.home.sourcingEyebrow}</span>
-            </div>
-            <h2 className="font-editorial text-3xl sm:text-5xl text-[#454955]">
-              {dict.home.sourcingTitle}
-            </h2>
-            <p className="text-base text-[#454955]/80 leading-relaxed">
-              {dict.home.sourcingBody}
-            </p>
-          </div>
+          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[48px] text-[#454955]">
+            {isRtl ? 'رحلة حبة البطاطس' : 'The journey of a potato'}
+          </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#454955]/15">
-            {dict.home.sourcingSteps.map((step) => (
+          <div className="space-y-12">
+            {stages.map((stage, idx) => (
               <div
-                key={step.step}
-                className="pt-6 pb-4 pe-6 border-b lg:border-b-0 border-[#454955]/10 space-y-2.5"
+                key={stage.step}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-t border-[#454955]/12 pt-10"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#72B01D]" />
-                  <span className="text-xs font-bold tracking-wider text-[#3F7D20]">
-                    {step.step}
+                <div
+                  className={`lg:col-span-5 space-y-3 ${
+                    idx % 2 === 1 && stage.scene ? 'lg:order-2' : ''
+                  }`}
+                >
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F3EFF5] text-xs font-bold text-[#3F7D20] tabular-nums">
+                    {stage.step}
                   </span>
+                  <h3 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
+                    {stage.title}
+                  </h3>
+                  <p className="text-base text-[#454955]/85 leading-relaxed">{stage.body}</p>
                 </div>
-                <h3 className="font-editorial text-2xl text-[#454955]">{step.title}</h3>
-                <p className="text-sm text-[#454955]/80 leading-relaxed">{step.desc}</p>
+
+                <div
+                  className={`lg:col-span-7 ${
+                    idx % 2 === 1 && stage.scene ? 'lg:order-1' : ''
+                  }`}
+                >
+                  {stage.scene ? (
+                    <SceneSlot code={stage.scene} locale={locale} siteMode={settings.siteMode} />
+                  ) : (
+                    <div className="rounded-[10px] border border-[#454955]/12 bg-[#F3EFF5] p-6 sm:p-8 text-sm text-[#454955]/85">
+                      {isRtl
+                        ? 'اسم التقطيعة على العبوة يوضح ما سيصل إلى المطبخ. تصفّح الكتالوج لمقارنة العبوات.'
+                        : 'The name on the pack identifies the cut for the kitchen. Browse the range to compare cuts.'}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
+          </div>
+
+          {/* Q02 referral */}
+          <div className="bg-[#F3EFF5] border border-[#3F7D20]/20 rounded-[10px] p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
+                {isRtl ? 'الجودة وسلامة الغذاء' : 'Quality and food safety'}
+              </h2>
+              <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">
+                {isRtl
+                  ? 'اطّلع على حالة الشهادات واطلب مواصفات الصنف من فريقنا.'
+                  : 'View certification progress and request a product sheet from our team.'}
+              </p>
+            </div>
+            <Link
+              href={`/${locale}/quality#certifications`}
+              className="min-h-[44px] inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors shrink-0"
+            >
+              <span>{isRtl ? 'حالة الشهادات' : 'Certification progress'}</span>
+              <ArrowIcon className="w-4 h-4 stroke-[2]" />
+            </Link>
           </div>
         </div>
       </section>

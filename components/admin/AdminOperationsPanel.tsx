@@ -138,13 +138,41 @@ export function AdminOperationsPanel({
           </div>
           <div>
             <label className="text-xs font-medium text-[#454955]/75 block mb-1">
-              Verified Telephone
+              Verified Telephone (Primary Sales)
             </label>
             <input
               type="text"
               value={formSettings.verifiedPhone}
               onChange={(e) => setFormSettings({ ...formSettings, verifiedPhone: e.target.value })}
-              placeholder="Leave blank until officially verified"
+              placeholder="+20 10 1366 7223"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-[#454955]/75 block mb-1">
+              Verified Telephone (Secondary Sales)
+            </label>
+            <input
+              type="text"
+              value={formSettings.verifiedPhoneSecondary ?? ''}
+              onChange={(e) =>
+                setFormSettings({ ...formSettings, verifiedPhoneSecondary: e.target.value })
+              }
+              placeholder="+20 15 1567 8675"
+              className="w-full px-3 py-2 text-sm border border-[#454955]/20"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-[#454955]/75 block mb-1">
+              Verified HR / Careers Email
+            </label>
+            <input
+              type="email"
+              value={formSettings.verifiedHrEmail ?? ''}
+              onChange={(e) =>
+                setFormSettings({ ...formSettings, verifiedHrEmail: e.target.value })
+              }
+              placeholder="HR@tebarafoods.com"
               className="w-full px-3 py-2 text-sm border border-[#454955]/20"
             />
           </div>

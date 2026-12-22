@@ -177,7 +177,8 @@ export const productSaveSchema = z.object({
     en: z.string().trim().max(2400).default(''),
     ar: z.string().trim().max(2400).default(''),
   }),
-  imageUrl: z.string().trim().min(1).max(400),
+  imageUrl: z.string().trim().max(400).default(''),
+  imagePending: z.boolean().optional(),
   imageAlt: z.object({
     en: z.string().trim().max(240).default('Frozen potato product visual'),
     ar: z.string().trim().max(240).default('صورة منتج بطاطس مجمدة'),
@@ -228,6 +229,7 @@ export const productSaveSchema = z.object({
     .max(12)
     .default([]),
   relatedProductIds: z.array(z.string().min(1).max(128)).max(6).default([]),
+  searchKeywords: z.array(z.string().trim().max(80)).max(24).optional(),
   sku: z.string().trim().max(64).optional(),
   odooProductId: z.string().trim().max(64).optional(),
 });
@@ -235,7 +237,9 @@ export const productSaveSchema = z.object({
 export const siteSettingsSchema = z.object({
   siteMode: z.enum(['staging', 'production']),
   verifiedEmail: z.string().trim().max(160).default(''),
+  verifiedHrEmail: z.string().trim().max(160).default(''),
   verifiedPhone: z.string().trim().max(40).default(''),
+  verifiedPhoneSecondary: z.string().trim().max(40).default(''),
   verifiedWhatsapp: z.string().trim().max(40).default(''),
   verifiedAddressEn: z.string().trim().max(240).default(''),
   verifiedAddressAr: z.string().trim().max(240).default(''),
@@ -302,7 +306,7 @@ const SYNONYM_EQUIVALENTS: Array<[string, string[]]> = [
   ['crinkle', ['ridged', 'مموج', 'مموجه', 'كرينكل']],
   ['skin on', ['with skin', 'بقشره', 'بقشرها', 'بقشرتها']],
   ['peeled', ['classic', 'بدون قشر', 'مقشره']],
-  ['wedges', ['wedge', 'ودجز', 'جوانح']],
+  ['wedges', ['potato wedge', 'ودجز', 'جوانح']],
   ['slices', ['round', 'شرائح', 'حلقات']],
   ['shoestring', ['thin cut', 'رفيعه', 'شوسترينج']],
   ['steakhouse', ['wide cut', 'ستيك هاوس', 'عريضه']],
@@ -340,15 +344,32 @@ function matchesSearchWithSynonyms(haystackNormalized: string, rawQuery: string)
   });
 }
 
+export const LAUNCH_PRODUCT_SLUGS = new Set([
+  'shoestring-fries',
+  'straight-cut-french-fries',
+  'classic-potato-wedges',
+  'seasoned-potato-wedges',
+  'crinkle-cut-fries',
+  'coated-fries-7mm',
+]);
+
+export function isInLaunchRange(product: ProductItem): boolean {
+  if (typeof product.isLaunchRange === 'boolean') return product.isLaunchRange;
+  return LAUNCH_PRODUCT_SLUGS.has(product.slug);
+}
+
 export function getPublicVisibleProducts(
   products: ProductItem[],
   siteMode: 'staging' | 'production'
 ): ProductItem[] {
-  return products.filter((p) => {
-    if (p.status !== 'published') return false;
-    if (siteMode === 'production' && p.approvalStatus !== 'verified') return false;
-    return true;
-  });
+  return products
+    .filter((p) => {
+      if (!isInLaunchRange(p)) return false;
+      if (p.status !== 'published') return false;
+      if (siteMode === 'production' && p.approvalStatus !== 'verified') return false;
+      return true;
+    })
+    .sort((a, b) => (a.launchOrder ?? 99) - (b.launchOrder ?? 99));
 }
 
 export function filterProducts(

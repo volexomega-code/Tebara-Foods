@@ -157,7 +157,9 @@
       "properties": {
         "siteMode": { "type": "string", "enum": ["staging", "production"] },
         "verifiedEmail": { "type": "string", "maxLength": 160 },
+        "verifiedHrEmail": { "type": "string", "maxLength": 160 },
         "verifiedPhone": { "type": "string", "maxLength": 40 },
+        "verifiedPhoneSecondary": { "type": "string", "maxLength": 40 },
         "verifiedWhatsapp": { "type": "string", "maxLength": 40 },
         "verifiedAddressEn": { "type": "string", "maxLength": 240 },
         "verifiedAddressAr": { "type": "string", "maxLength": 240 },

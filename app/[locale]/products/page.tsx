@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductCatalogClient } from '@/components/catalog/ProductCatalogClient';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 import { catalogRepository } from '@/lib/repository';
@@ -17,32 +17,41 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
-  const dict = getDictionary(locale);
   const [settings, sp] = await Promise.all([
     catalogRepository.getSiteSettings(),
     searchParams,
   ]);
 
-  const hasFilterParams = Boolean(
-    sp.q || sp.category || sp.family || sp.cut || sp.skinOn || sp.attribute || sp.channel
-  );
+  const hasFilterParams = Boolean(sp.q || sp.category);
   const isStaging = settings.siteMode !== 'production';
+  const title =
+    locale === 'ar'
+      ? 'كتالوج تقطيعات البطاطس المجمّدة'
+      : 'Frozen Potato Catalogue';
+  const description =
+    locale === 'ar'
+      ? 'قارن الأصابع الرفيعة والكلاسيكية والمموّجة والمغلّفة والودجز، واختر الصنف لطلب مواصفاته.'
+      : 'Compare thin, straight, crinkle and coated fries with classic and seasoned wedges. Choose a cut to request its specifications.';
 
   return {
-    title: dict.catalog.title,
-    description: dict.catalog.subtitle,
+    title,
+    description,
     alternates: {
       canonical: `/${locale}/products`,
-      languages: {
-        en: '/en/products',
-        ar: '/ar/products',
-      },
+      languages: { en: '/en/products', ar: '/ar/products' },
     },
     robots: isStaging
       ? { index: false, follow: false }
       : hasFilterParams
         ? { index: false, follow: true }
         : { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
+      images: [{ url: '/images/tebara/products/p01-shoestring-fries.webp', width: 1254, height: 1254, alt: title }],
+    },
   };
 }
 
@@ -64,17 +73,12 @@ export default async function ProductsPage({
     catalogRepository.getSiteSettings(),
   ]);
 
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.example';
+  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
   const breadcrumbLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: dict.nav.home,
-        item: `${baseUrl}/${locale}`,
-      },
+      { '@type': 'ListItem', position: 1, name: dict.nav.home, item: `${baseUrl}/${locale}` },
       {
         '@type': 'ListItem',
         position: 2,
@@ -91,10 +95,7 @@ export default async function ProductsPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-8">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1.5 text-xs text-[#454955]/75"
-        >
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#454955]/75">
           <Link href={`/${locale}`} className="hover:text-[#3F7D20] hover:underline">
             {dict.nav.home}
           </Link>
@@ -103,11 +104,10 @@ export default async function ProductsPage({
         </nav>
 
         <div className="max-w-3xl space-y-3">
-          <span className="text-xs font-semibold text-[#3F7D20]">{dict.home.rangeEyebrow}</span>
-          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.06] text-[#454955]">
+          <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[56px] leading-[1.08] text-[#454955]">
             {dict.catalog.title}
           </h1>
-          <p className="text-base text-[#454955]/80 leading-relaxed">
+          <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
             {dict.catalog.subtitle}
           </p>
         </div>
@@ -115,7 +115,7 @@ export default async function ProductsPage({
         <Suspense
           fallback={
             <div className="bg-white border border-[#454955]/15 rounded-[10px] p-10 text-center text-sm text-[#454955]/70">
-              {locale === 'ar' ? 'جاري تحميل الكتالوج...' : 'Loading product catalog...'}
+              {locale === 'ar' ? 'جارٍ تحميل التقطيعات…' : 'Loading cuts…'}
             </div>
           }
         >
