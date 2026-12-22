@@ -124,35 +124,68 @@ html:lang(ar) .font-editorial,
   }
 }
 
-/* Give the photograph its native 16:9 stage in both reading directions. */
+/* Keep the physical right of the frame clear for the sign and pack in both locales. */
 .field-hero {
-  display:grid; grid-template-columns:minmax(0, .86fr) minmax(0, 1.44fr);
-  grid-template-areas:"copy scene"; align-items:center; overflow:hidden; color:white;
-  background:radial-gradient(ellipse at 26% 84%, #294832, transparent 65%), #13291e;
+  isolation:isolate;
+  position:relative;
+  display:grid;
+  align-content:center;
+  min-height:max(36vw,clamp(31rem,69svh,47rem));
+  overflow:hidden;
+  background:#182b1c;
+  color:white;
+  --hero-inset:clamp(1.25rem,5.6vw,8rem);
 }
-.field-visual {grid-area:scene; position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; isolation:isolate;}
-.field-frame {position:absolute; inset:0; opacity:0; transition:opacity 1.05s ease-in-out;}
-.field-frame[data-active="true"] {opacity:1; z-index:1;}
-.field-ambient {object-fit:cover; filter:blur(14px) brightness(.76); transform:scale(1.07);}
-.field-shot {object-fit:contain; transform-origin:center;}
-.field-frame[data-active="true"] .field-shot {animation:field-drift 7.6s cubic-bezier(.27,.04,.64,1) both;}
-.field-frame:nth-child(even)[data-active="true"] .field-shot {animation-direction:reverse;}
+.field-visual, .field-frame, .field-hero::before {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+}
+.field-visual {z-index:-2;}
+.field-hero::before {
+  content:"";
+  z-index:-1;
+  background:linear-gradient(90deg,rgba(8,22,14,.92),rgba(9,23,14,.7) 32%,transparent 66%),
+             linear-gradient(0deg,rgba(5,14,9,.26),transparent 23%);
+}
+.field-frame {opacity:0;}
+/* The outgoing scene stays fully opaque under the incoming dissolve. */
+.field-frame[data-previous="true"] {opacity:1;z-index:1;}
+.field-frame[data-active="true"] {opacity:1;z-index:2;transition:opacity 1.1s ease-in-out;}
+.field-shot {
+  object-fit:cover;
+  object-position:var(--focus);
+  transform-origin:var(--focus);
+}
+.field-frame:is([data-active="true"],[data-previous="true"]) .field-shot {
+  animation:field-zoom 8.2s linear both;
+}
+.field-frame:nth-child(even) .field-shot {animation-direction:reverse;}
 .field-hero[data-playing="false"] .field-shot {animation-play-state:paused;}
-@keyframes field-drift {
-  from {transform:translate3d(-1.3%,.7%,0) scale(.946);}
-  to {transform:translate3d(0,0,0) scale(1);}
+@keyframes field-zoom {
+  from {transform:scale(1.003);}
+  to {transform:scale(1.082);}
 }
-@media(prefers-reduced-motion:reduce){.field-frame[data-active="true"] .field-shot {animation:none;}}
-.field-content {grid-area:copy; padding:clamp(1.6rem,3.15vw,4.4rem); max-width:48rem;}
-.field-content h1 {font-size:clamp(2.6rem,4.15vw,5.5rem); line-height:1.04; text-wrap:balance; color:white;}
+@media(prefers-reduced-motion:reduce) {
+  .field-hero .field-frame .field-shot {animation:none;}
+  .field-frame[data-active="true"] {transition:none;}
+}
+.field-content {
+  width:min(43vw,44rem);
+  margin-left:var(--hero-inset);
+  margin-right:auto;
+  padding-block:4rem 6rem;
+}
+.field-content h1 {font-size:clamp(3rem,5.7vw,6.6rem);line-height:1.04;text-wrap:balance;color:white;}
 [dir="rtl"] .field-content h1 {line-height:1.18;}
-.field-content p {font-size:clamp(1rem,1.2vw,1.2rem);max-width:39ch;line-height:1.58;margin-block:1rem 1.4rem;color:#eaf1e6;}
+.field-content p {font-size:clamp(1rem,1.45vw,1.22rem);max-width:35rem;line-height:1.58;margin-block:1.15rem 1.65rem;color:white;}
+[dir="rtl"] .field-content p {margin-inline-end:auto;}
 .language-name[lang="ar"] {font-family:'Tebara Neo Arabic',Tahoma,sans-serif;font-weight:500;}
 .language-name[lang="en"] {font-family:var(--font-inter),sans-serif;}
 .field-links,.field-controls {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;}
 .field-links a {padding:.77rem 1.2rem;min-height:46px;border-radius:7px;background:#e2edbe;color:#192e1d;font-weight:500;}
 .field-links a+a {background:#18351cee;border:1px solid #a4b99f;color:white;}
-.field-controls {display:inline-flex;gap:2px;margin-top:1.4rem;padding:2px;border:1px solid #ffffff45;border-radius:9px;color:white;}
+.field-controls {position:absolute;right:var(--hero-inset);bottom:1.4rem;gap:2px;padding:3px;border:1px solid #ffffff65;background:#142219df;border-radius:9px;color:white;}
 .field-controls button {display:grid;place-items:center;width:44px;height:44px;cursor:pointer;border-radius:6px;}
 .field-controls button:hover {background:#ffffff2c;}
 .field-controls button:last-child {border-inline-start:1px solid #ffffff55;}
@@ -165,12 +198,24 @@ html:lang(ar) .font-editorial,
 .story-row p {grid-area:body;align-self:start;margin-top:1rem;max-width:54ch;font-size:clamp(1rem,1.25vw,1.18rem);line-height:1.66;color:#455548;}
 .story-row a {grid-area:action;justify-self:start;align-self:end;margin-top:1rem;min-height:44px;display:inline-flex;align-items:center;color:#315e27;border-bottom:2px solid #81a65a;font-weight:500;}
 .story-image {grid-area:image;align-self:stretch;min-width:0;min-height:clamp(15rem,21vw,21rem);aspect-ratio:auto;}
-@media(max-width:800px){
- .field-hero {grid-template-columns:1fr;grid-template-areas:"scene" "copy";}
- .field-content {padding:1.4rem clamp(1.15rem,5vw,2.6rem) 1.7rem;}
- .field-content h1 {font-size:clamp(2.35rem,6.3vw,3.45rem);}
- .field-content p {margin-block:.7rem 1rem;max-width:49ch;}
- .field-controls {margin-top:1rem;}
+@media(max-width:800px) {
+  .field-hero {min-height:clamp(36rem,80svh,47rem);align-content:stretch;}
+  .field-hero::before {
+    background:linear-gradient(180deg,rgba(4,16,10,.83),rgba(4,16,10,.52) 21%,transparent 41%,
+                transparent 54%,rgba(4,16,10,.80) 71%,rgba(4,16,10,.95));
+  }
+  .field-content {
+    width:auto;
+    display:flex;
+    flex-direction:column;
+    margin-inline:var(--hero-inset);
+    padding-block:clamp(1.5rem,5svh,3rem) 5.5rem;
+  }
+  .field-content h1 {font-size:clamp(2.25rem,8.5vw,3.5rem);max-width:18ch;}
+  .field-content p {margin-block:auto 1rem;max-width:44ch;line-height:1.48;}
+  .field-links {gap:.5rem;}
+  .field-links a {padding:.7rem clamp(.6rem,3vw,1.2rem);font-size:clamp(.84rem,3.6vw,1rem);}
+  .field-controls {bottom:1rem;inset-inline-start:var(--hero-inset);inset-inline-end:auto;}
 }
 @media(max-width:750px){
  .story-row,.story-row.reverse {grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "image" "body" "action";grid-template-rows:auto;gap:1rem;}
