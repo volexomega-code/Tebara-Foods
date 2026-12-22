@@ -24,7 +24,21 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const pathname = usePathname() || `/${locale}`;
   const isRtl = locale === 'ar';
   const targetLocale: Locale = locale === 'en' ? 'ar' : 'en';
-  const switchHref = localizePath(pathname, targetLocale);
+  const jobsHref = `/${locale}/contact#jobs`;
+  const [jobsSelected, setJobsSelected] = useState(false);
+  const viewingJobs = pathname === `/${locale}/contact` && jobsSelected;
+  const switchHref = localizePath(pathname, targetLocale) + (viewingJobs ? '#jobs' : '');
+
+  useEffect(() => {
+    const updateSection = () => setJobsSelected(window.location.hash === '#jobs');
+    updateSection();
+    window.addEventListener('hashchange', updateSection);
+    window.addEventListener('popstate', updateSection);
+    return () => {
+      window.removeEventListener('hashchange', updateSection);
+      window.removeEventListener('popstate', updateSection);
+    };
+  }, [pathname]);
 
   const { totalCount, setDrawerOpen } = useShortlist();
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
@@ -79,7 +93,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#454955]/10">
       <div
         ref={navRef}
-        className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-3"
+        className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-3 max-[380px]:gap-1 max-[380px]:px-2"
       >
         <Link
           href={`/${locale}`}
@@ -92,13 +106,13 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             width={156}
             height={52}
             priority
-            className="w-[128px] sm:w-[144px] h-auto object-contain"
+            className="w-[128px] max-[380px]:w-[106px] sm:w-[144px] h-auto object-contain"
           />
         </Link>
 
         <nav
           aria-label={isRtl ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden xl:flex items-center gap-0.5"
+          className="hidden xl:flex items-center gap-0.5 xl:max-[1360px]:[&>a]:px-1.5 xl:max-[1360px]:[&>div>button]:px-1.5"
         >
           <Link
             href={`/${locale}`}
@@ -196,23 +210,34 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             {dict.nav.resources}
           </Link>
 
-          <Link
-            href={`/${locale}/contact`}
-            className={`whitespace-nowrap shrink-0 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
-              isActive(`/${locale}/contact`)
-                ? 'border-[#3F7D20] text-[#3F7D20]'
-                : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
-            }`}
-          >
-            {dict.nav.contact}
-          </Link>
+          {[
+            { href: jobsHref, label: dict.nav.jobs, active: viewingJobs },
+            { href: `/${locale}/contact`, label: dict.nav.contact, active: isActive(`/${locale}/contact`) && !viewingJobs },
+          ].map(item => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.active ? 'location' : undefined}
+              onNavigate={() => {
+                setDropdownState(null);
+                setJobsSelected(item.href === jobsHref);
+              }}
+              className={`whitespace-nowrap shrink-0 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
+                item.active
+                  ? 'border-[#3F7D20] text-[#3F7D20]'
+                  : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 max-[380px]:gap-1 shrink-0">
           <Link
             href={switchHref}
             aria-label={`Switch language to ${dict.nav.languageSwitchLabel}`}
-            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-2.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-2.5 max-[380px]:px-1 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
           >
             <Globe className="w-4 h-4 stroke-[1.75] text-[#3F7D20]" />
             <span lang={targetLocale} dir={isRtl ? 'ltr' : 'rtl'} className="language-name">{dict.nav.languageSwitchLabel}</span>
@@ -232,6 +257,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/contact#rfq-form`}
+            onNavigate={() => setJobsSelected(false)}
             className="whitespace-nowrap shrink-0 hidden sm:inline-flex items-center gap-2 min-h-[42px] px-5 rounded-full bg-[#3F7D20] hover:bg-[#326619] text-white text-sm font-semibold transition-colors"
           >
             <span>{dict.nav.startInquiry}</span>
@@ -264,12 +290,16 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               { href: `/${locale}/work-with-us`, label: dict.nav.workWithUs },
               { href: `/${locale}/quality`, label: dict.nav.quality },
               { href: `/${locale}/resources`, label: dict.nav.resources },
+              { href: jobsHref, label: dict.nav.jobs },
               { href: `/${locale}/contact`, label: dict.nav.contact },
             ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onNavigate={() => {
+                  setMobileMenuOpen(false);
+                  setJobsSelected(item.href === jobsHref);
+                }}
                 className="px-3 py-2.5 rounded-[10px] text-sm font-medium text-[#454955] hover:bg-[#F3EFF5]"
               >
                 {item.label}
@@ -300,7 +330,10 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <Link
             href={`/${locale}/contact#rfq-form`}
-            onClick={() => setMobileMenuOpen(false)}
+            onNavigate={() => {
+              setMobileMenuOpen(false);
+              setJobsSelected(false);
+            }}
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#3F7D20] text-white text-sm font-semibold"
           >
             <span>{dict.nav.startInquiry}</span>

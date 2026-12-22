@@ -20,6 +20,7 @@ export interface Dictionary {
     workWithUs: string;
     quality: string;
     resources: string;
+    jobs: string;
     contact: string;
     startInquiry: string;
     inquiryShortlist: string;
@@ -191,6 +192,7 @@ const en: Dictionary = {
     workWithUs: 'Business supply',
     quality: 'Quality',
     resources: 'Guides',
+    jobs: 'Jobs',
     contact: 'Contact',
     startInquiry: 'Request a quote',
     inquiryShortlist: 'Enquiry list',
@@ -476,6 +478,7 @@ const ar: Dictionary = {
     workWithUs: 'حلول التوريد',
     quality: 'الجودة',
     resources: 'الأدلة',
+    jobs: 'الوظائف',
     contact: 'تواصل معنا',
     startInquiry: 'اطلب عرض سعر',
     inquiryShortlist: 'قائمة الاستفسار',

@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
 import { getDictionary } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
 
@@ -44,8 +43,6 @@ export function FieldHero({ locale }: { locale: Locale }) {
   const [visible, setVisible] = useState(true);
   const [loaded, setLoaded] = useState<number[]>([]);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const Prev = ar ? ChevronRight : ChevronLeft;
-  const Next = ar ? ChevronLeft : ChevronRight;
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,17 +58,22 @@ export function FieldHero({ locale }: { locale: Locale }) {
     };
   }, []);
 
+  const selectSlide = useCallback((index: number) => {
+    if (index === current || !loaded.includes(index)) return;
+    setPrevious(current);
+    setCurrent(index);
+  }, [current, loaded]);
+
   const moveBy = useCallback((direction: number) => {
     // Keep the current photograph visible until the next one has decoded.
     for (let step = 1; step < slides.length; step++) {
       const target = (current + direction * step + slides.length) % slides.length;
       if (loaded.includes(target)) {
-        setPrevious(current);
-        setCurrent(target);
+        selectSlide(target);
         return;
       }
     }
-  }, [current, loaded]);
+  }, [current, loaded, selectSlide]);
 
   useEffect(() => {
     if (!playing || !visible || loaded.length < 2) return;
@@ -85,6 +87,11 @@ export function FieldHero({ locale }: { locale: Locale }) {
       aria-label={ar ? 'من الحقل للسفرة' : 'From field to table'}
       data-playing={playing && visible}
       onFocusCapture={e => { if (e.target.matches(':focus-visible')) setPlaying(false); }}
+      onBlurCapture={e => {
+        if (!e.currentTarget.contains(e.relatedTarget) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          setPlaying(true);
+        }
+      }}
       onTouchStart={e => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
       onTouchCancel={() => { touch.current = null; }}
       onTouchEnd={e => {
@@ -130,16 +137,17 @@ export function FieldHero({ locale }: { locale: Locale }) {
           <Link href={'/' + locale + '/contact#rfq-form'}>{copy.startInquiry}</Link>
         </div>
       </div>
-      <div className="field-controls">
-        <button aria-label={ar ? 'المشهد السابق' : 'Previous scene'} onClick={() => moveBy(-1)}><Prev /></button>
-        <span dir="ltr">{String(current + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
-        <button aria-label={ar ? 'المشهد التالي' : 'Next scene'} onClick={() => moveBy(1)}><Next /></button>
-        <button
-          aria-label={playing ? (ar ? 'إيقاف العرض' : 'Pause slideshow') : (ar ? 'تشغيل العرض' : 'Play slideshow')}
-          onClick={() => setPlaying(value => !value)}
-        >
-          {playing ? <Pause /> : <Play />}
-        </button>
+      <div className="field-dots" role="group" aria-label={ar ? 'اختيار المشهد' : 'Choose a scene'}>
+        {slides.map((slide, index) => (
+          <button
+            key={slide.file}
+            type="button"
+            aria-label={slide[locale]}
+            aria-current={index === current ? 'true' : undefined}
+            disabled={!loaded.includes(index)}
+            onClick={() => selectSlide(index)}
+          />
+        ))}
       </div>
     </section>
   );

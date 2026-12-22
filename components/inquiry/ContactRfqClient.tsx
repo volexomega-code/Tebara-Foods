@@ -561,10 +561,15 @@ export function ContactRfqClient({
           </div>
         </div>
 
-        <div className="bg-white border border-[#454955]/12 rounded-[10px] p-6 space-y-3">
+        <section
+          id="jobs"
+          aria-labelledby="jobs-title"
+          tabIndex={-1}
+          className="scroll-mt-24 bg-white border border-[#454955]/12 rounded-[10px] p-6 space-y-3 target:bg-[#f5faef] target:border-[#72B01D]"
+        >
           <div className="flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-[#3F7D20]" />
-            <h2 className="font-editorial text-2xl text-[#454955]">{dict.rfq.hrTitle}</h2>
+            <h2 id="jobs-title" className="font-editorial text-2xl text-[#454955]">{dict.rfq.hrTitle}</h2>
           </div>
           <p className="text-sm text-[#454955]/80 leading-relaxed">{dict.rfq.hrNote}</p>
           {settings.verifiedHrEmail && (
@@ -577,7 +582,7 @@ export function ContactRfqClient({
               <span>{settings.verifiedHrEmail}</span>
             </a>
           )}
-        </div>
+        </section>
       </aside>
     </div>
   );
