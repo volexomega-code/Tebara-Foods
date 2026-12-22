@@ -9,6 +9,7 @@ import { filterProducts } from '@/lib/domain';
 import { getDictionary } from '@/lib/i18n';
 import { showPreviewPlaceholders } from '@/lib/scenes';
 import { useShortlist } from '@/components/providers/AppProviders';
+import { ProductCarousel } from '@/components/catalog/ProductCarousel';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import type { Locale, ProductCategory, ProductItem, SiteMode } from '@/lib/types';
 
@@ -187,7 +188,7 @@ export function ProductCatalogClient({
 
       {/* Results grid or empty state */}
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ProductCarousel locale={locale} count={filtered.length} key={currentQueryString}>
           {filtered.map((product) => (
             <ProductCard
               key={product.id}
@@ -198,7 +199,7 @@ export function ProductCatalogClient({
               onQuickView={setQuickViewProduct}
             />
           ))}
-        </div>
+        </ProductCarousel>
       ) : (
         <div className="bg-white border border-[#454955]/15 rounded-[10px] p-10 text-center space-y-4">
           <h2 className="font-editorial text-2xl text-[#454955]">{dict.catalog.emptyTitle}</h2>

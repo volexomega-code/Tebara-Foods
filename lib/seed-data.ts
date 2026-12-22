@@ -13,7 +13,7 @@ import type {
 } from './types';
 
 export const BRAND_LOGO_PATH =
-  '/assets/aistudio/Tebara_Foods_Egyptian_Emblem_Logo__2__b8aed71e.png';
+  '/images/tebara/tebara-foods-logo.webp';
 
 /**
  * Default verified contacts matching the Tebara Foods Final Developer Prompt (22 Dec 2026).

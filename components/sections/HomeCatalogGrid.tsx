@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight, Plus, X } from 'lucide-react';
+import { ProductCarousel } from '@/components/catalog/ProductCarousel';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { useShortlist } from '@/components/providers/AppProviders';
 import { getDictionary } from '@/lib/i18n';
@@ -26,7 +27,7 @@ export function HomeCatalogGrid({
 
   return (
     <>
-      <div className="pack-shelf grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <ProductCarousel locale={locale} count={products.length}>
         {products.map((product) => (
           <ProductCard
             key={product.id}
@@ -36,7 +37,7 @@ export function HomeCatalogGrid({
             onQuickView={setQuickViewProduct}
           />
         ))}
-      </div>
+      </ProductCarousel>
 
       {quickViewProduct && (
         <div
