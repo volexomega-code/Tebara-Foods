@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -24,21 +25,7 @@ export async function generateMetadata({
       ? 'أدلة عملية لطلب مواصفات البطاطس واستلام العبوات وحفظها في المطبخ.'
       : 'Practical guides to requesting product sheets, receiving frozen potato packs and storing them in a kitchen.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/resources`,
-      languages: { en: '/en/resources', ar: '/ar/resources' },
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/r01-wide.webp', width: 1920, height: 1080, alt: title }],
-    },
-  };
+  return pageMetadata(locale, '/resources', title, description, '/images/tebara/r01-wide.webp');
 }
 
 export default async function ResourcesPage({

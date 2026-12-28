@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isValidLocale } from '@/lib/i18n';
@@ -16,14 +17,7 @@ export async function generateMetadata({
       ? 'راجع شروط استخدام الكتالوج وإرسال استفسارات التوريد.'
       : 'Review the terms for using the catalogue and submitting supply enquiries.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/terms`,
-      languages: { en: '/en/terms', ar: '/ar/terms' },
-    },
-  };
+  return pageMetadata(locale, '/terms', title, description);
 }
 
 export default async function TermsPage({

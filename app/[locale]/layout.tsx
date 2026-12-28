@@ -1,3 +1,4 @@
+import { jsonLd, siteOrigin } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LocaleSync } from '@/components/layout/LocaleSync';
@@ -13,42 +14,13 @@ export async function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'ar' }];
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
+export async function generateMetadata(): Promise<Metadata> {
   const settings = await catalogRepository.getSiteSettings();
-  const isStaging = settings.siteMode !== 'production';
-
-  const defaultTitle =
-    locale === 'ar'
-      ? 'بطاطس مجمّدة وأصابع وودجز'
-      : 'Frozen Fries and Potato Wedges';
-  const description =
-    locale === 'ar'
-      ? 'اكتشف تقطيعات بطاطس Tebara Foods للمائدة والمطعم، وقارن العبوات وأفكار التقديم وتواصل مع المبيعات للتوريد.'
-      : 'Explore Tebara Foods frozen fries and wedges, compare cuts and serving ideas, and contact sales about supply.';
-
+  const isProduction = settings.siteMode === 'production';
   return {
-    title: {
-      default: defaultTitle,
-      template: '%s | Tebara Foods',
-    },
-    description,
-    alternates: {
-      languages: { en: '/en', ar: '/ar' },
-    },
-    robots: isStaging ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: {
-      title: defaultTitle,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/h04-wide.webp', width: 1920, height: 1080, alt: 'Tebara Foods' }],
-    },
+    robots: isProduction
+      ? { index: true, follow: true, 'max-image-preview': 'large' }
+      : { index: false, follow: false },
   };
 }
 
@@ -68,7 +40,6 @@ export default async function LocaleLayout({
     catalogRepository.getSiteSettings(),
     catalogRepository.listPublicProducts(),
   ]);
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
 
   const contactPoints = [
     ...(settings.verifiedPhone
@@ -105,8 +76,9 @@ export default async function LocaleLayout({
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Tebara Foods',
-    url: `${baseUrl}/${locale}`,
-    logo: `${baseUrl}${BRAND_LOGO_PATH}`,
+    '@id': siteOrigin + '/#organization',
+    url: siteOrigin + '/',
+    logo: `${siteOrigin}${BRAND_LOGO_PATH}`,
     ...(settings.verifiedEmail ? { email: settings.verifiedEmail } : {}),
     ...(settings.verifiedPhone ? { telephone: settings.verifiedPhone } : {}),
     ...(contactPoints.length > 0 ? { contactPoint: contactPoints } : {}),
@@ -121,7 +93,7 @@ export default async function LocaleLayout({
       <LocaleSync locale={locale} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(organizationLd) }}
       />
       <a
         href="#main-content"

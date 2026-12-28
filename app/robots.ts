@@ -1,8 +1,11 @@
+import { siteOrigin as baseUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 import { catalogRepository } from '@/lib/repository';
 
+// Avoid baking a temporary staging restriction into a production build.
+export const dynamic = 'force-dynamic';
+
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
   const settings = await catalogRepository.getSiteSettings();
   const isProduction = settings.siteMode === 'production';
 

@@ -1,3 +1,4 @@
+import { pageMetadata, jsonLd } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProductDetailClient } from '@/components/catalog/ProductDetailClient';
@@ -23,26 +24,10 @@ export async function generateMetadata({
       ? `${product.summary.ar} اطلب مواصفات الصنف.`
       : `${product.summary.en} Request the product sheet.`;
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/products/${product.slug}`,
-      languages: {
-        en: `/en/products/${product.slug}`,
-        ar: `/ar/products/${product.slug}`,
-      },
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      ...(!product.imagePending && product.imageUrl
-        ? { images: [{ url: product.imageUrl, width: 900, height: 900, alt: product.imageAlt[locale] }] }
-        : {}),
-    },
-  };
+  return pageMetadata(locale, `/products/${product.slug}`, title, description,
+    !product.imagePending && product.imageUrl ? product.imageUrl : undefined,
+    product.imageAlt[locale],
+  );
 }
 
 export default async function ProductDetailPage({
@@ -99,12 +84,6 @@ export default async function ProductDetailPage({
       {
         '@type': 'ListItem',
         position: 3,
-        name: dict.categoryLabels[product.category],
-        item: `${baseUrl}/${locale}/products?category=${encodeURIComponent(product.category)}`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 4,
         name: product.name[locale],
         item: `${baseUrl}/${locale}/products/${product.slug}`,
       },
@@ -115,11 +94,11 @@ export default async function ProductDetailPage({
     <div className="bg-[#F3EFF5] min-h-[70vh] py-12 lg:py-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(productLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
       />
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         <ProductDetailClient

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -23,15 +24,7 @@ export async function generateMetadata({
       ? 'تواصل مع مبيعات Tebara Foods في مصر لطلب مواصفات البطاطس المجمّدة وعينات الأصناف وعروض التوريد، أو راسل الموارد البشرية للتوظيف.'
       : 'Contact Tebara Foods sales in Egypt for frozen potato specifications, samples and supply enquiries. Reach HR directly for careers.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/contact`,
-      languages: { en: '/en/contact', ar: '/ar/contact' },
-    },
-    openGraph: { title, description, type: 'website', locale: locale === 'ar' ? 'ar_EG' : 'en_US' },
-  };
+  return pageMetadata(locale, '/contact', title, description);
 }
 
 export default async function ContactPage({

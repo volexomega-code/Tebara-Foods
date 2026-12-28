@@ -20,6 +20,19 @@ const nextConfig: NextConfig = {
   },
   output: 'standalone',
   transpilePackages: ['motion'],
+  async redirects() {
+    const www = [{ type: 'host' as const, value: 'www\\.tebarafoods\\.com' }];
+    return [
+      { source: '/', has: www, destination: 'https://tebarafoods.com/en', permanent: true },
+      {
+        source: '/:lang(en|ar)/:path*',
+        has: www,
+        destination: 'https://tebarafoods.com/:lang/:path*',
+        permanent: true,
+      },
+      { source: '/', destination: '/en', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

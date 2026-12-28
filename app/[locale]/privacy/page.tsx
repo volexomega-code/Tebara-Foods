@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isValidLocale } from '@/lib/i18n';
@@ -16,14 +17,7 @@ export async function generateMetadata({
       ? 'اطّلع على كيفية التعامل مع بيانات التواصل وطلبات التوريد على الموقع.'
       : 'Read how the website handles contact details and supply enquiries.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/privacy`,
-      languages: { en: '/en/privacy', ar: '/ar/privacy' },
-    },
-  };
+  return pageMetadata(locale, '/privacy', title, description);
 }
 
 export default async function PrivacyPage({

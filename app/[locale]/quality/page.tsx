@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -26,21 +27,7 @@ export async function generateMetadata({
       ? 'تعرّف على التجميد السريع الفردي وحالة إجراءات الشهادات وكيفية طلب بطاقة الصنف.'
       : 'Learn what IQF means, check certification progress and request the sheet for a specific potato cut.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/quality`,
-      languages: { en: '/en/quality', ar: '/ar/quality' },
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/q01-wide.webp', width: 1920, height: 1080, alt: title }],
-    },
-  };
+  return pageMetadata(locale, '/quality', title, description, '/images/tebara/q01-wide.webp');
 }
 
 export default async function QualityPage({

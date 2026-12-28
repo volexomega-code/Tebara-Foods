@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -25,21 +26,7 @@ export async function generateMetadata({
       ? 'حدّد احتياجات مطعمك أو متجرك أو نشاط التوزيع وأرسل تفاصيل الأصناف والوجهة.'
       : 'Discuss foodservice, retail, distribution or import requirements with Tebara Foods sales.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/work-with-us`,
-      languages: { en: '/en/work-with-us', ar: '/ar/work-with-us' },
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/w01-wide.webp', width: 1920, height: 1080, alt: title }],
-    },
-  };
+  return pageMetadata(locale, '/work-with-us', title, description, '/images/tebara/w01-wide.webp');
 }
 
 export default async function WorkWithUsPage({

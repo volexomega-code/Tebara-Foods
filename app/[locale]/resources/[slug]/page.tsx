@@ -1,3 +1,4 @@
+import { pageMetadata, jsonLd } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,31 +18,11 @@ export async function generateMetadata({
   const article = await catalogRepository.getResourceBySlug(slug);
   if (!article) return { title: locale === 'ar' ? 'المقال غير موجود' : 'Guide not found' };
 
-  return {
-    title: article.title[locale],
-    description: article.excerpt[locale],
-    alternates: {
-      canonical: `/${locale}/resources/${article.slug}`,
-      languages: {
-        en: `/en/resources/${article.slug}`,
-        ar: `/ar/resources/${article.slug}`,
-      },
-    },
-    openGraph: {
-      title: article.title[locale],
-      description: article.excerpt[locale],
-      type: 'article',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [
-        {
-          url: `/images/tebara/${article.sceneCode.toLowerCase()}-wide.webp`,
-          width: 1920,
-          height: 1080,
-          alt: article.title[locale],
-        },
-      ],
-    },
-  };
+  const title = article.title[locale];
+  const description = article.excerpt[locale];
+  return pageMetadata(locale, `/resources/${article.slug}`, title, description,
+    `/images/tebara/${article.sceneCode.toLowerCase()}-wide.webp`,
+  );
 }
 
 export default async function ResourceDetailPage({
@@ -74,7 +55,9 @@ export default async function ResourceDetailPage({
     headline: article.title[locale],
     description: article.excerpt[locale],
     datePublished: article.publishedDate,
-    publisher: { '@type': 'Organization', name: 'Tebara Foods' },
+    image: `${baseUrl}/images/tebara/${article.sceneCode.toLowerCase()}-wide.webp`,
+    inLanguage: locale,
+    publisher: { '@id': baseUrl + '/#organization' },
     mainEntityOfPage: `${baseUrl}/${locale}/resources/${article.slug}`,
   };
 
@@ -102,11 +85,11 @@ export default async function ResourceDetailPage({
     <div className="bg-[#F3EFF5] min-h-[70vh] py-14 lg:py-20">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
       />
 
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8">

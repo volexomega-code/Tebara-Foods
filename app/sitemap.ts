@@ -1,8 +1,10 @@
+import { pageLanguages, siteOrigin as baseUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 import { catalogRepository } from '@/lib/repository';
 
+export const revalidate = 300;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.APP_URL || 'https://tebarafoods.com';
   const staticPaths = [
     '',
     '/about',
@@ -26,12 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of ['en', 'ar'] as const) {
       entries.push({
         url: `${baseUrl}/${locale}${path}`,
-        alternates: {
-          languages: {
-            en: `${baseUrl}/en${path}`,
-            ar: `${baseUrl}/ar${path}`,
-          },
-        },
+        alternates: { languages: pageLanguages(path) },
       });
     }
   }
@@ -41,12 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({
         url: `${baseUrl}/${locale}/products/${prod.slug}`,
         lastModified: prod.updatedAt,
-        alternates: {
-          languages: {
-            en: `${baseUrl}/en/products/${prod.slug}`,
-            ar: `${baseUrl}/ar/products/${prod.slug}`,
-          },
-        },
+        alternates: { languages: pageLanguages(`/products/${prod.slug}`) },
       });
     }
   }
@@ -56,12 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entries.push({
         url: `${baseUrl}/${locale}/resources/${article.slug}`,
         lastModified: article.publishedDate,
-        alternates: {
-          languages: {
-            en: `${baseUrl}/en/resources/${article.slug}`,
-            ar: `${baseUrl}/ar/resources/${article.slug}`,
-          },
-        },
+        alternates: { languages: pageLanguages(`/resources/${article.slug}`) },
       });
     }
   }

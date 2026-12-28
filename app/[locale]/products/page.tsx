@@ -1,3 +1,4 @@
+import { pageMetadata, jsonLd } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
@@ -35,24 +36,12 @@ export async function generateMetadata({
       : 'Compare thin, straight, crinkle and coated fries with classic and seasoned wedges. Choose a cut to request its specifications.';
 
   return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/products`,
-      languages: { en: '/en/products', ar: '/ar/products' },
-    },
+    ...pageMetadata(locale, '/products', title, description, '/images/tebara/products/p01-shoestring-fries.webp'),
     robots: isStaging
       ? { index: false, follow: false }
       : hasFilterParams
         ? { index: false, follow: true }
         : { index: true, follow: true },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/products/p01-shoestring-fries.webp', width: 1254, height: 1254, alt: title }],
-    },
   };
 }
 
@@ -93,7 +82,7 @@ export default async function ProductsPage({
     <div className="bg-[#F3EFF5] min-h-[70vh] py-12 lg:py-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
       />
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-8">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#454955]/75">

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -25,21 +26,7 @@ export async function generateMetadata({
       ? 'تعرّف على قصة Tebara Foods وعلاقة شكل التقطيعة بأطباق البيت المصري ومطبخ المطعم.'
       : 'Discover how Egyptian home cooking and professional kitchens shape the Tebara Foods potato range.';
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/about`,
-      languages: { en: '/en/about', ar: '/ar/about' },
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/a01-wide.webp', width: 1920, height: 1080, alt: title }],
-    },
-  };
+  return pageMetadata(locale, '/about', title, description, '/images/tebara/a01-wide.webp');
 }
 
 export default async function AboutPage({

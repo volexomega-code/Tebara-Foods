@@ -1,3 +1,4 @@
+import { pageMetadata, jsonLd, siteOrigin } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HomeView } from '@/components/sections/HomeView';
@@ -14,28 +15,14 @@ export async function generateMetadata({
   const locale: Locale = isValidLocale(rawLocale) ? rawLocale : 'en';
   const title =
     locale === 'ar'
-      ? 'بطاطس مصرية مجمّدة للمطاعم والبيت | Tebara Foods'
-      : 'Egyptian Frozen Fries and Potato Wedges | Tebara Foods';
+      ? 'Tebara Foods | بطاطس مصرية مجمّدة للمطاعم والبيت'
+      : 'Tebara Foods | Egyptian Frozen French Fries & Potato Wedges';
   const description =
     locale === 'ar'
-      ? 'اكتشف تقطيعات بطاطس Tebara Foods للمائدة والمطعم، وقارن العبوات وأفكار التقديم وتواصل مع المبيعات للتوريد.'
-      : 'Explore Tebara Foods frozen fries and wedges, compare cuts and serving ideas, and contact sales about supply.';
+      ? 'اكتشف ست تقطيعات من البطاطس المصرية المجمّدة، من الأصابع الرفيعة والمموّجة إلى الودجز المتبّلة. قارن الأصناف واطلب عرض سعر لتوريد المطاعم والمتاجر.'
+      : 'Explore six cuts of Egyptian frozen potatoes, from shoestring fries to seasoned wedges. Compare products and request a supply quote for your restaurant or store.';
 
-  return {
-    title: { absolute: title },
-    description,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: { en: '/en', ar: '/ar' },
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      images: [{ url: '/images/tebara/h04-wide.webp', width: 1920, height: 1080, alt: title }],
-    },
-  };
+  return pageMetadata(locale, '', title, description);
 }
 
 export default async function LocaleHomePage({
@@ -53,12 +40,25 @@ export default async function LocaleHomePage({
     catalogRepository.getSiteSettings(),
   ]);
 
+  const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': siteOrigin + '/#website',
+    name: 'Tebara Foods',
+    url: siteOrigin + '/',
+    inLanguage: ['en', 'ar'],
+    publisher: { '@id': siteOrigin + '/#organization' },
+  };
+
   return (
-    <HomeView
-      locale={locale}
-      products={products}
-      resources={resources}
-      siteMode={settings.siteMode}
-    />
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(website) }} />
+      <HomeView
+        locale={locale}
+        products={products}
+        resources={resources}
+        siteMode={settings.siteMode}
+      />
+    </>
   );
 }
