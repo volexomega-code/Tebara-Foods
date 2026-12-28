@@ -129,8 +129,8 @@ html:lang(ar) .font-editorial,
   isolation:isolate;
   position:relative;
   display:grid;
-  align-content:center;
-  min-height:max(36vw,clamp(31rem,69svh,47rem));
+  align-content:end;
+  min-height:calc(100svh - var(--top-space, calc(5rem + 1px)));
   overflow:hidden;
   background:#182b1c;
   color:white;
@@ -145,9 +145,11 @@ html:lang(ar) .font-editorial,
 .field-hero::before {
   content:"";
   z-index:-1;
-  background:linear-gradient(90deg,rgba(8,22,14,.92),rgba(9,23,14,.7) 32%,transparent 66%),
-             linear-gradient(0deg,rgba(5,14,9,.26),transparent 23%);
+  background:linear-gradient(0deg,#07180fff,rgba(6,21,12,.66) 23%,rgba(6,21,12,.14) 51%,transparent 76%);
 }
+.kitchen-film {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.motion-toggle {position:absolute;inset-block-start:1rem;inset-inline-end:1rem;padding:.75rem 1rem;border-radius:10px;background:#142e19;color:white;z-index:3;}
+.motion-toggle:not(:focus-visible) {clip-path:inset(50%);height:1px;width:1px;padding:0;overflow:hidden;white-space:nowrap;}
 .field-frame {opacity:0;}
 /* The outgoing scene stays fully opaque under the incoming dissolve. */
 .field-frame[data-previous="true"] {opacity:1;z-index:1;}
@@ -163,22 +165,21 @@ html:lang(ar) .font-editorial,
 .field-frame:nth-child(even) .field-shot {animation-direction:reverse;}
 .field-hero[data-playing="false"] .field-shot {animation-play-state:paused;}
 @keyframes field-zoom {
-  from {transform:scale(1.003);}
-  to {transform:scale(1.082);}
+  from {transform:scale(1);}
+  to {transform:scale(1.035);}
 }
 @media(prefers-reduced-motion:reduce) {
   .field-hero .field-frame .field-shot {animation:none;}
   .field-frame[data-active="true"] {transition:none;}
 }
 .field-content {
-  width:min(43vw,44rem);
-  margin-left:var(--hero-inset);
-  margin-right:auto;
-  padding-block:4rem 6rem;
+  width:min(72vw,55rem);
+  margin-inline:var(--hero-inset) auto;
+  padding-block:3rem 5.25rem;
 }
-.field-content h1 {font-size:clamp(3rem,5.7vw,6.6rem);line-height:1.04;text-wrap:balance;color:white;}
+.field-content h1 {font-size:clamp(2.7rem,min(5vw,7.3svh),5.5rem);line-height:1.04;text-wrap:balance;color:white;}
 [dir="rtl"] .field-content h1 {line-height:1.18;}
-.field-content p {font-size:clamp(1rem,1.45vw,1.22rem);max-width:35rem;line-height:1.58;margin-block:1.15rem 1.65rem;color:white;}
+.field-content p {font-size:clamp(1rem,1.45vw,1.22rem);max-width:35rem;line-height:1.58;margin-block:.7rem 1.2rem;color:white;}
 [dir="rtl"] .field-content p {margin-inline-end:auto;}
 .language-name[lang="ar"] {font-family:'Tebara Neo Arabic',Tahoma,sans-serif;font-weight:500;}
 .language-name[lang="en"] {font-family:var(--font-inter),sans-serif;}
@@ -221,20 +222,10 @@ html:lang(ar) .font-editorial,
 .story-row a {grid-area:action;justify-self:start;align-self:end;margin-top:1rem;min-height:44px;display:inline-flex;align-items:center;color:#315e27;border-bottom:2px solid #81a65a;font-weight:500;}
 .story-image {grid-area:image;align-self:stretch;min-width:0;min-height:clamp(15rem,21vw,21rem);aspect-ratio:auto;}
 @media(max-width:800px) {
-  .field-hero {min-height:clamp(36rem,80svh,47rem);align-content:stretch;}
-  .field-hero::before {
-    background:linear-gradient(180deg,rgba(4,16,10,.83),rgba(4,16,10,.52) 21%,transparent 41%,
-                transparent 54%,rgba(4,16,10,.80) 71%,rgba(4,16,10,.95));
-  }
-  .field-content {
-    width:auto;
-    display:flex;
-    flex-direction:column;
-    margin-inline:var(--hero-inset);
-    padding-block:clamp(1.5rem,5svh,3rem) 5.5rem;
-  }
+  .field-hero::before {background:linear-gradient(0deg,#06180e 0%,rgba(6,21,12,.78) 27%,transparent 68%);}
+  .field-content {width:auto;margin-inline:var(--hero-inset);padding-block:2rem 4.6rem;}
   .field-content h1 {font-size:clamp(2.25rem,8.5vw,3.5rem);max-width:18ch;}
-  .field-content p {margin-block:auto 1rem;max-width:44ch;line-height:1.48;}
+  .field-content p {margin-block:.5rem 1rem;max-width:44ch;line-height:1.48;}
   .field-links {gap:.5rem;}
   .field-links a {padding:.7rem clamp(.6rem,3vw,1.2rem);font-size:clamp(.84rem,3.6vw,1rem);}
   .field-dots {bottom:.65rem;}

@@ -1,3 +1,4 @@
+import destinations from '@/lib/destinations.json';
 import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
@@ -46,6 +47,9 @@ export default async function ContactPage({
     searchParams,
   ]);
 
+  const initialCountry = typeof sp.country === 'string' && Object.hasOwn(destinations, sp.country)
+    ? new Intl.DisplayNames([locale], { type: 'region' }).of(sp.country)
+    : undefined;
   const initialProductSlug =
     typeof sp.product === 'string' && /^[a-z0-9-]+$/.test(sp.product) ? sp.product : undefined;
 
@@ -65,6 +69,7 @@ export default async function ContactPage({
           locale={locale}
           settings={settings}
           products={products}
+          initialCountry={initialCountry}
           initialProductSlug={initialProductSlug}
           initialInquiryType={initialInquiryType}
         />

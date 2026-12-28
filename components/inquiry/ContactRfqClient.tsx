@@ -29,12 +29,14 @@ export function ContactRfqClient({
   locale,
   settings,
   products = SEED_PRODUCTS,
+  initialCountry,
   initialProductSlug,
   initialInquiryType,
 }: {
   locale: Locale;
   settings: SiteSettings;
   products?: ProductItem[];
+  initialCountry?: string;
   initialProductSlug?: string;
   initialInquiryType?: InquiryType;
 }) {
@@ -49,7 +51,7 @@ export function ContactRfqClient({
   const [company, setCompany] = useState('');
   const [businessEmail, setBusinessEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState(initialCountry ?? '');
   const [inquiryType, setInquiryType] = useState<InquiryType>(initialInquiryType ?? 'horeca_supply');
   const [estimatedVolume, setEstimatedVolume] = useState('');
   const [packagingPreference, setPackagingPreference] = useState('');
@@ -70,16 +72,13 @@ export function ContactRfqClient({
     const match = products.find((p) => p.slug === initialProductSlug);
     if (!match) return;
 
-    const alreadySelected = items.some((entry) => entry.productId === match.id);
-    if (!alreadySelected) {
-      addItem({
-        productId: match.id,
-        productSlug: match.slug,
-        variantId: match.variants[0]?.id,
-        quantity: 1,
-      });
-    }
-  }, [initialProductSlug, products, items, addItem]);
+    addItem({
+      productId: match.id,
+      productSlug: match.slug,
+      variantId: match.variants[0]?.id,
+      quantity: 1,
+    }, 'ensure');
+  }, [initialProductSlug, products, addItem]);
 
   const resolvedShortlist = useMemo(
     () =>

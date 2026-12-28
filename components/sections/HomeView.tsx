@@ -6,7 +6,8 @@ import { FieldHero } from './FieldHero';
 import { SceneSlot } from '@/components/brand/SceneSlot';
 import { HomeCatalogGrid } from '@/components/sections/HomeCatalogGrid';
 import { getDictionary } from '@/lib/i18n';
-import { type SceneCode } from '@/lib/scenes';
+import { BrandStory, SupplyMap } from './HomeJourney';
+import './journey.css';
 import type { Locale, ProductItem, ResourceArticle, SiteMode } from '@/lib/types';
 
 export function HomeView({
@@ -24,87 +25,26 @@ export function HomeView({
   const isRtl = locale === 'ar';
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
-  const meals = products.filter(p => p.servingSceneCode && p.servingCardTitle);
   const h = dict.home;
-  const stories: Array<{code: SceneCode; title: string; body: string; cta: string; href: string}> = [
-    {code:'H03', title:h.fieldTitle, body:h.fieldBody, cta:h.fieldCta, href:`/${locale}/about#sourcing`},
-    {code:'H07', title:h.iqfTitle, body:h.iqfBody, cta:h.iqfCta, href:`/${locale}/quality`},
-    {code:'H04', title:h.kitchenTitle, body:h.kitchenBody, cta:h.kitchenCta, href:`/${locale}/products/straight-cut-french-fries`},
-    {code:'H05', title:h.breakfastTitle, body:h.breakfastBody, cta:h.breakfastCta, href:`/${locale}/products/classic-potato-wedges`},
-    {code:'H06', title:h.horecaTitle, body:h.horecaBody, cta:h.horecaCta, href:`/${locale}/work-with-us#horeca`},
-  ];
-
   return (
     <div>
       <FieldHero locale={locale} />
-
-      {/* H02 • 6-SKU Product Pack Grid */}
-      <section id="cuts" className="bg-[#f4f6ef] py-16 lg:py-24 scroll-mt-20">
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-3">
-              <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[48px] leading-[1.1] text-[#454955]">
-                {dict.home.rangeTitle}
-              </h2>
-              <p className="text-base sm:text-lg text-[#454955]/85 leading-relaxed">
-                {dict.home.rangeSubtitle}
-              </p>
-            </div>
-            <Link
-              href={`/${locale}/products`}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#3F7D20] hover:underline shrink-0"
-            >
-              <span>{dict.home.viewAllProducts}</span>
-              <ArrowIcon className="w-4 h-4 stroke-[2]" />
-            </Link>
-          </div>
-
-          {products.length > 0 ? (
-            <HomeCatalogGrid locale={locale} products={products} siteMode={siteMode} />
-          ) : (
-            <div className="bg-white border border-[#454955]/15 rounded-[10px] p-10 text-center space-y-4">
-              <p className="text-base text-[#454955]/85">{dict.catalog.noApprovedBody}</p>
-              <Link
-                href={`/${locale}/contact#rfq-form`}
-                className="min-h-[44px] inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-[#3F7D20] text-white text-sm font-semibold hover:bg-[#326619]"
-              >
-                <span>{dict.home.startInquiry}</span>
-                <ArrowIcon className="w-4 h-4 stroke-[2]" />
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {stories.map((story, i) => (
-        <section key={story.code} className={i % 2 ? 'bg-[#f4f6ef]' : 'bg-white'}>
-          <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
-            <div className={i % 2 ? 'story-row reverse' : 'story-row'}>
-              <h2 className="font-editorial">{story.title}</h2>
-              <SceneSlot code={story.code} locale={locale} siteMode={siteMode} className="story-image" />
-              <p>{story.body}</p>
-              <Link href={story.href}>{story.cta}</Link>
-            </div>
-          </div>
+      <BrandStory locale={locale} />
+      {products.length ? <HomeCatalogGrid locale={locale} products={products} /> : (
+        <section id="on-the-table" className="journey">
+          <p>{dict.catalog.noApprovedBody}</p>
+          <Link className="journey-link" href={`/${locale}/contact#rfq-form`}>{h.startInquiry}</Link>
         </section>
-      ))}
-
-      <section className="meal-stories" id="on-the-table">
-        <div className="meal-wrap">
-          <h2 className="font-editorial">{dict.home.servingTitle}</h2>
-          {meals.map((product, index) => (
-            <article key={product.slug} className={index % 2 ? 'story-row reverse meal-row' : 'story-row meal-row'}>
-              <h3 className="meal-title font-editorial">{product.servingCardTitle![locale]}</h3>
-              <SceneSlot code={product.servingSceneCode!} locale={locale} siteMode={siteMode} className="story-image" />
-              <p>{product.description[locale]}</p>
-              <div className="meal-actions">
-                <Link href={`/${locale}/contact?product=${product.slug}#rfq-form`}>
-                  {isRtl ? 'اطلب ' : 'Enquire about '}{product.name[locale]}
-                </Link>
-                <Link href={`/${locale}/products/${product.slug}`}>{isRtl ? 'شوف تفاصيل الصنف' : 'See cut details'}</Link>
-              </div>
-            </article>
-          ))}
+      )}
+      <SupplyMap locale={locale} />
+      <section className="bg-[#f4f6ef]">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 py-10 lg:py-16">
+          <div className="story-row">
+            <h2 className="font-editorial">{h.horecaTitle}</h2>
+            <SceneSlot code="H06" locale={locale} siteMode={siteMode} className="story-image" />
+            <p>{h.horecaBody}</p>
+            <Link href={`/${locale}/work-with-us#horeca`}>{h.horecaCta}</Link>
+          </div>
         </div>
       </section>
 

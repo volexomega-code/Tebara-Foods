@@ -18,7 +18,7 @@ interface ShortlistContextValue {
   totalCount: number;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
-  addItem: (item: ShortlistItem) => void;
+  addItem: (item: ShortlistItem, mode?: 'increment' | 'ensure') => void;
   updateQuantity: (productId: string, variantId: string | undefined, quantity: number) => void;
   removeItem: (productId: string, variantId: string | undefined) => void;
   clearShortlist: () => void;
@@ -82,8 +82,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addItem = useCallback(
-    (incoming: ShortlistItem) => {
+    (incoming: ShortlistItem, mode: 'increment' | 'ensure' = 'increment') => {
       const current = readStoredShortlist();
+      // The first hydrated render can still have an empty server snapshot.
+      // Opening a product link must never increment an existing saved line.
+      if (mode === 'ensure' && current.some(item => item.productId === incoming.productId)) return;
       const next = [...current];
       const idx = next.findIndex(
         (i) => i.productId === incoming.productId && (i.variantId ?? '') === (incoming.variantId ?? '')

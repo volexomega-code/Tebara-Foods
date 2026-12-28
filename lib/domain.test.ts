@@ -274,3 +274,23 @@ test('localizePath preserves sub-routes across EN and AR and shortlist strips un
   assert.equal(cleaned.length, 1);
   assert.equal(cleaned[0].quantity, 3);
 });
+
+test('homepage serving plates, cuts and silent fast-start video pairs are packaged', () => {
+  for (const product of SEED_PRODUCTS) {
+    for (const group of ['dish', 'cut']) {
+      const image = fs.readFileSync(path.join(ROOT, 'public/images/tebara/home', `${group}-${product.launchOrder}.webp`));
+      assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+    }
+  }
+  for (const variant of ['desktop', 'mobile']) {
+    const base = path.join(ROOT, 'public/media', 'tebara-kitchen-' + variant);
+    const data = fs.readFileSync(base + '.mp4');
+    assert.equal(data.toString('ascii', 4, 8), 'ftyp');
+    const moov = data.indexOf('moov');
+    const mdat = data.indexOf('mdat');
+    assert.ok(moov > 0 && moov < mdat);
+    const headers = data.subarray(moov, mdat);
+    assert.ok(headers.includes('vide') && !headers.includes('soun'));
+    assert.equal(fs.readFileSync(base + '.webp').toString('ascii', 8, 12), 'WEBP');
+  }
+});
