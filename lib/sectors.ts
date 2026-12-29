@@ -48,7 +48,11 @@ export const sectors = [
   {
     id: 'distribution',
     channel: 'distribution',
-    img: '/images/tebara/factory-aerial.webp',
+    img: '/images/tebara/tebara-distribution.webp',
+    imageAlt: {
+      ar: 'تصوّر جوي لمصنع Tebara Foods وشاحنات التبريد عند بوابات التحميل بين الحقول المصرية.',
+      en: 'Aerial concept view of the Tebara Foods factory and refrigerated trucks at the loading bays among Egyptian fields.',
+    },
     ar: [
       'التوزيع',
       'عربيتك هتعدّي على كام نقطة؟',

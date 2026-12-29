@@ -65,10 +65,10 @@ export function Supply({ locale, products }: { locale: Locale; products: Product
           <Image
             className="tb-channel-image"
             unoptimized
-            width={1200}
-            height={675}
+            width={s.id === 'distribution' ? 1448 : 1200}
+            height={s.id === 'distribution' ? 1086 : 675}
             src={s.img}
-            alt={s[locale][0]}
+            alt={'imageAlt' in s ? s.imageAlt[locale] : s[locale][0]}
           />
           <div>
             <span className="tb-tag">{s[locale][0]}</span>
