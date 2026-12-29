@@ -1,47 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import coordinates from '@/lib/destinations.json';
 import type { Locale } from '@/lib/types';
 
-const story = [
-  { file: 'h03', ar: ['من الحقل', 'أول خطوة إننا نختار البطاطس اللي تناسب كل تقطيعة.'],
-    en: ['In the field', 'We start by choosing the right potato for each cut.'] },
-  { file: 'h07', ar: ['في المصنع', 'بعد التقطيع، بنجمّد كل قطعة لوحدها علشان تاخد الكمية اللي محتاجها.'],
-    en: ['At the factory', 'We freeze each piece separately so you can pour out just what you need.'] },
-  { file: 'breakfast-fries', ar: ['على السفرة', 'أول ما العيش السخن يوصل، طبق البطاطس المقرمشة بيلفّ على السفرة.'],
-    en: ['At the table', 'The bread is still warm when the first plate of golden fries goes around.'] },
-];
-
-export function BrandStory({ locale }: { locale: Locale }) {
-  const [active, setActive] = useState(0);
-  const ar = locale === 'ar';
-  const Arrow = ar ? ArrowLeft : ArrowRight;
-  return (
-    <section className="journey" aria-labelledby="our-story">
-      <h2 className="font-editorial" id="our-story">{ar ? 'حكاية Tebara Foods' : 'Our Brand Story'}</h2>
-      <p>{ar ? 'من طبق البطاطس اللي بنشاركه على الفطار للأصابع الرفيعة جنب البرجر، حكايتنا بتبدأ في أرض مصر.'
-        : 'From the fries we share at breakfast to the thin cut beside a burger, our story starts in Egypt’s fields.'}</p>
-      <div className="story-panels">
-        {story.map((panel, i) => (
-          <button key={panel.file} type="button" aria-expanded={active === i}
-            onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)}>
-            <Image src={`/images/tebara/${panel.file}-wide.webp`} alt="" fill unoptimized />
-            <span className="font-editorial">{panel[locale][0]}</span>
-            <small aria-hidden={i !== active}>{panel[locale][1]}</small>
-          </button>
-        ))}
-      </div>
-      <div className="story-links">
-        <Link className="journey-link" href={`/${locale}/about`}>{ar ? 'اعرف حكايتنا' : 'Read our story'} <Arrow /></Link>
-        <Link className="journey-link" href={`/${locale}/quality`}>{ar ? 'الجودة والتجميد السريع' : 'Quality and freezing'} <Arrow /></Link>
-      </div>
-    </section>
-  );
-}
+export { BrandStory } from './BrandStory';
 
 // Country centres from world-countries 5.1.0 (ODbL). Use the same projection as world.svg.
 export function SupplyMap({ locale }: { locale: Locale }) {

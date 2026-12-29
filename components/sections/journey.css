@@ -19,21 +19,6 @@
 .quote-link {border-radius:30px;background:var(--color-office-green);color:#fff;padding:.7rem 1.35rem}
 .quote-link:hover {background:#2c5a18}
 .quote-link:disabled {background:#e5ebdf;color:#536248;cursor:default}
-.story-panels {display:flex;margin:auto;max-width:1480px;gap:.85rem}
-.story-panels button {
-  flex:1;min-width:0;height:clamp(24rem,32vw,34rem);overflow:hidden;
-  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
-  position:relative;isolation:isolate;padding:clamp(1rem,2vw,2rem);text-align:start;
-  border-radius:var(--radius-brand);color:white;background:#183420;transition:flex .45s ease;
-}
-.story-panels button[aria-expanded=true] {flex:1.6}
-.story-panels img {object-fit:cover;z-index:-2}
-.story-panels button:last-child img {object-position:55% 40%}
-.story-panels button::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a10ed,transparent 61%);z-index:-1}
-.story-panels span {font-size:clamp(1.6rem,2.15vw,2.45rem);line-height:1.35}
-.story-panels small {display:block;max-height:0;opacity:0;overflow:hidden;font-size:1rem;line-height:1.6;transition:max-height .4s,opacity .4s}
-.story-panels [aria-expanded=true] small {max-height:12rem;opacity:1;margin-top:.6rem}
-.story-links {display:flex;align-items:center;justify-content:center;gap:.5rem 2rem;flex-wrap:wrap;margin-top:1.5rem}
 #on-the-table {background:var(--color-magnolia)}
 #cuts {background:#173e28;color:white}
 #packs {background:#f2f6eb}
@@ -89,12 +74,6 @@
   .selection-grid {--count:5}
   .selection-grid article:nth-child(n+6) {display:none}
 }
-@media(width < 800px) {
-  .story-panels {flex-direction:column}
-  .story-panels button {flex:none;transition:height .45s;height:8.5rem}
-  .story-panels button[aria-expanded=true] {flex:none;height:19rem}
-  .story-panels button::after {background:linear-gradient(0deg,#071a10ed,transparent 85%)}
-}
 @media(prefers-reduced-motion:no-preference) {
   .selection-grid article {animation:selection-in .36s ease-out}
   .supply-world path {stroke-dasharray:1;animation:destination-in .8s ease-out}
@@ -103,5 +82,4 @@
 @keyframes destination-in {from {stroke-dashoffset:1}}
 @media(prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
-  .story-panels button,.story-panels small {transition:none}
 }
