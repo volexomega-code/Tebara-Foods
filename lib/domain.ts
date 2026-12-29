@@ -81,6 +81,7 @@ export const rfqItemSchema = z.object({
   productSlug: z.string().min(1).max(128).regex(/^[a-z0-9-]+$/),
   variantId: z.string().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/).optional(),
   quantity: z.number().int().min(1).max(9999),
+  unit: z.enum(['kg','bags','cases','confirm']).optional(),
 });
 
 export const rfqSubmissionSchema = z.object({

@@ -1,3 +1,4 @@
+import '@/components/shop/shop.css';
 import { jsonLd, siteOrigin } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

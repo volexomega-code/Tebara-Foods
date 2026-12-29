@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { recipeFor } from '@/lib/recipes';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -38,6 +39,7 @@ export function ProductDetailClient({
   const { addItem, setDrawerOpen } = useShortlist();
   const [justAdded, setJustAdded] = useState(false);
 
+  const recipe = recipeFor(product.slug);
   const backHref = catalogReturnQuery
     ? `/${locale}/products?${catalogReturnQuery}`
     : `/${locale}/products`;
@@ -188,7 +190,11 @@ export function ProductDetailClient({
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
               {dict.catalog.servingIdeaTitle}
             </h2>
-            {product.servingIdea && (
+            {recipe && <p className="text-base leading-relaxed">{recipe[locale].reason}</p>}
+            {recipe && <Link className="tb-link" href={'/'+locale+'/recipes/'+recipe.slug}>
+              {locale === 'ar' ? 'جرّب وصفة ' : 'Try the recipe · '}{recipe[locale].title}
+            </Link>}
+            {!recipe && product.servingIdea && (
               <p className="text-base text-[#454955]/85 leading-relaxed">
                 {product.servingIdea[locale]}
               </p>

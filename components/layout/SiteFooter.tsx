@@ -43,13 +43,13 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/products?category=Fries`} className="hover:text-[#3F7D20] transition-colors">
-                  {dict.categoryLabels.Fries}
+                <Link href={`/${locale}/products#packs`} className="hover:text-[#3F7D20] transition-colors">
+                  {locale === 'ar' ? 'العبوات' : 'Packs'}
                 </Link>
               </li>
               <li>
-                <Link href={`/${locale}/products?category=Wedges`} className="hover:text-[#3F7D20] transition-colors">
-                  {dict.categoryLabels.Wedges}
+                <Link href={`/${locale}/recipes`} className="hover:text-[#3F7D20] transition-colors">
+                  {locale === 'ar' ? 'الوصفات' : 'Recipes'}
                 </Link>
               </li>
             </ul>

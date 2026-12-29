@@ -1,4 +1,5 @@
 import { pageLanguages, siteOrigin as baseUrl } from '@/lib/seo';
+import { recipes } from '@/lib/recipes';
 import type { MetadataRoute } from 'next';
 import { catalogRepository } from '@/lib/repository';
 
@@ -9,6 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     '/about',
     '/products',
+    '/recipes',
+    ...recipes.map(r=>'/recipes/'+r.slug),
     '/work-with-us',
     '/quality',
     '/resources',

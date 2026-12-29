@@ -214,41 +214,28 @@ const en: Dictionary = {
       },
     ],
     productsItems: [
-      {
-        label: 'All cuts',
-        desc: 'Compare frozen fries and potato wedges.',
-        href: '/en/products',
-      },
-      {
-        label: 'Fries',
-        desc: 'Shoestring, straight, crinkle, and coated 7 mm fries.',
-        href: '/en/products?category=Fries',
-      },
-      {
-        label: 'Wedges',
-        desc: 'Classic and seasoned potato wedges.',
-        href: '/en/products?category=Wedges',
-      },
+      { label: 'Cuts & packs', desc: 'Compare six cuts and find the matching pack.', href: '/en/products' },
+      { label: 'Recipes', desc: 'Six plates from the Egyptian kitchen.', href: '/en/recipes' },
     ],
     workItems: [
       {
         label: 'Restaurants and hotels',
-        desc: 'Shoestring fries for burgers or wedges for plated mains.',
+        desc: 'Estimate frozen potato needs by portion.',
         href: '/en/work-with-us#horeca',
       },
       {
         label: 'Retail and supermarkets',
-        desc: 'Each pack identifies its cut by name and colour.',
+        desc: 'Plan an opening order across stores.',
         href: '/en/work-with-us#retail',
       },
       {
         label: 'For distributors',
-        desc: 'Discuss coverage area, channels, and order frequency.',
+        desc: 'Calculate volumes by route and delivery cycle.',
         href: '/en/work-with-us#distribution',
       },
       {
         label: 'For import enquiries',
-        desc: 'Share destination, volume, packaging, and documentation.',
+        desc: 'Check the destination, port and label requirements.',
         href: '/en/work-with-us#export',
       },
     ],
@@ -500,41 +487,28 @@ const ar: Dictionary = {
       },
     ],
     productsItems: [
-      {
-        label: 'عرض كل التقطيعات',
-        desc: 'قارن بين أصابع البطاطس والودجز.',
-        href: '/ar/products',
-      },
-      {
-        label: 'أصابع البطاطس',
-        desc: 'الرفيعة، الكلاسيكية، المموّجة، والمغلّفة 7 مم.',
-        href: '/ar/products?category=Fries',
-      },
-      {
-        label: 'ودجز',
-        desc: 'الودجز الكلاسيكية والمتبّلة.',
-        href: '/ar/products?category=Wedges',
-      },
+      { label: 'التقطيعات والعبوات', desc: 'قارن ست تقطيعات واعرف شكل كل عبوة.', href: '/ar/products' },
+      { label: 'الوصفات', desc: 'ست أفكار للتقديم من المطبخ المصري.', href: '/ar/recipes' },
     ],
     workItems: [
       {
         label: 'للمطاعم والفنادق',
-        desc: 'أصابع رفيعة للبرجر أو ودجز لتقديم الشيف.',
+        desc: 'احسب استهلاك مطبخك من عدد الحصص.',
         href: '/ar/work-with-us#horeca',
       },
       {
         label: 'للتجزئة والسوبرماركت',
-        desc: 'يحمل كل صنف اسم التقطيعة ولوناً يميّزه على الرف.',
+        desc: 'حدّد احتياجات كل فرع من العبوات.',
         href: '/ar/work-with-us#retail',
       },
       {
         label: 'للموزّعين',
-        desc: 'حدّد نطاق التغطية والعملاء ودورية الطلب.',
+        desc: 'خطّط لحمولة كل زيارة حسب خط التوزيع.',
         href: '/ar/work-with-us#distribution',
       },
       {
         label: 'لاستفسارات الاستيراد',
-        desc: 'أرسل بلد الوصول والكمية ومتطلبات العبوة والمستندات.',
+        desc: 'راجع بلد الوصول والميناء ومتطلبات الملصق.',
         href: '/ar/work-with-us#export',
       },
     ],

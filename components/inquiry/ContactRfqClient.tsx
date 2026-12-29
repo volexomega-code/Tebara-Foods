@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { countryName, findCountry } from '@/components/shop/Destination';
 import Link from 'next/link';
 import { Briefcase, CheckCircle2, Mail, Minus, Phone, Plus, Trash2 } from 'lucide-react';
 import { INQUIRY_TYPES, rfqSubmissionSchema } from '@/lib/domain';
@@ -60,10 +61,58 @@ export function ContactRfqClient({
   const [requirements, setRequirements] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
+  const [units,setUnits] = useState<Record<string,string>>({});
+  const localizedUnits: Record<string,string> = locale==='ar' ?
+    {confirm:'حدّد الوحدة',kg:'كجم',bags:'أكياس',cases:'كراتين'} :
+    {confirm:'Confirm unit',kg:'kg',bags:'Bags',cases:'Cases'};
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [errorField, setErrorField] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
+
+  // Transfer a plan once, or restore a language switch in this tab only.
+  // Never include contact information in the URL.
+  useEffect(()=>{
+    try {
+      const draft = JSON.parse(sessionStorage.getItem('tb.language.rfq')||'null');
+      const plan = JSON.parse(sessionStorage.getItem('tb.supply')||'null');
+      sessionStorage.removeItem('tb.language.rfq');
+      sessionStorage.removeItem('tb.supply');
+      if(draft && draft.until>Date.now() && draft.target===locale){
+        const restore = (v:unknown)=>typeof v==='string'?v:'';
+        setFullName(restore(draft.fullName));setCompany(restore(draft.company));
+        setBusinessEmail(restore(draft.businessEmail));setPhone(restore(draft.phone));
+        setCountry(countryName(restore(draft.code),locale)||restore(draft.country));
+        if(INQUIRY_TYPES.includes(draft.inquiryType))setInquiryType(draft.inquiryType);
+        setEstimatedVolume(restore(draft.estimatedVolume));setPackagingPreference(restore(draft.packagingPreference));
+        setOrderFrequency(restore(draft.orderFrequency));setTargetDeliveryDate(restore(draft.targetDeliveryDate));
+        setRequirements(restore(draft.requirements));
+        if(draft.units && typeof draft.units==='object')setUnits(draft.units);
+        if(draft.idempotencyKey && /^teb_[a-z0-9_]+$/.test(draft.idempotencyKey))setIdempotencyKey(draft.idempotencyKey);
+        if(draft.applied)appliedQuerySlugRef.current=initialProductSlug||null;
+      } else if(plan && plan.channel===initialInquiryType){
+        if(typeof plan.volume==='string')setEstimatedVolume(plan.volume);
+        if(typeof plan.notes==='string')setRequirements(plan.notes);
+        if(typeof plan.frequency==='string')setOrderFrequency(plan.frequency);
+      }
+    } catch { /* URL basics still work when storage is disabled. */ }
+  },[locale,initialInquiryType,initialProductSlug]);
+
+  useEffect(()=>{
+    function save(){
+      if(receipt)return;
+      try {
+        sessionStorage.setItem('tb.language.rfq',JSON.stringify({
+          target:locale==='ar'?'en':'ar',until:Date.now()+60000,code:findCountry(country),country,inquiryType,
+          fullName,company,businessEmail,phone,estimatedVolume,packagingPreference,orderFrequency,targetDeliveryDate,
+          requirements,units,idempotencyKey,applied:!!appliedQuerySlugRef.current
+        }));
+      }catch{}
+    }
+    window.addEventListener('tebara-language',save);
+    return ()=>window.removeEventListener('tebara-language',save);
+  },[receipt,locale,country,inquiryType,fullName,company,businessEmail,phone,estimatedVolume,packagingPreference,
+    orderFrequency,targetDeliveryDate,requirements,units,idempotencyKey]);
 
   useEffect(() => {
     if (!initialProductSlug || appliedQuerySlugRef.current === initialProductSlug) return;
@@ -106,11 +155,23 @@ export function ContactRfqClient({
     setQuickAddSlug('');
   };
 
+  useEffect(()=>{
+    if(errorMessage)document.querySelector('#rfq-form [role="alert"]')?.scrollIntoView({block:'center'});
+  },[errorMessage]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setErrorField(null);
 
+    if(submitting)return;
+    if(inquiryType==='export_inquiry' && findCountry(country)==='EG'){
+      setErrorField('country');
+      setErrorMessage(locale==='ar'?'حدّد بلد الوصول خارج مصر أو غيّر نوع الطلب.':'Select a destination outside Egypt or change the enquiry type.');
+      return;
+    }
+    const lines = items.map(item=>({...item,unit:units[item.productId]||'confirm'}));
+    const note = lines.filter(i=>i.unit!=='confirm').map(i=>i.productSlug+' × '+i.quantity+' '+i.unit).join(' · ');
     const payload = {
       locale,
       idempotencyKey,
@@ -127,7 +188,7 @@ export function ContactRfqClient({
       targetDeliveryDate,
       requirements,
       privacyAccepted,
-      items,
+      items: lines,
     };
 
     const clientCheck = rfqSubmissionSchema.safeParse(payload);
@@ -138,6 +199,8 @@ export function ContactRfqClient({
       return;
     }
 
+    // Keep units visible in the existing sales and export views as well as on the item record.
+    if(note && requirements.length+note.length<2999)payload.requirements=requirements+'\n'+note;
     setSubmitting(true);
     try {
       const apiRes = await fetch('/api/inquiries', {
@@ -163,6 +226,8 @@ export function ContactRfqClient({
       }
 
       clearShortlist();
+      setUnits({});
+      try{sessionStorage.removeItem('tb.language.rfq');sessionStorage.removeItem('tb.supply')}catch{}
       setReceipt({
         reference: apiData.reference,
         inquiryId: apiData.inquiryId,
@@ -205,7 +270,7 @@ export function ContactRfqClient({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div
         id="rfq-form"
-        className="lg:col-span-8 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 scroll-mt-24"
+        className="min-w-0 lg:col-span-8 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 scroll-mt-24"
       >
         {receipt ? (
           <div className="space-y-6 py-4" data-testid="rfq-receipt">
@@ -238,6 +303,15 @@ export function ContactRfqClient({
             <h2 className="font-editorial text-2xl sm:text-3xl text-[#454955]">
               {dict.rfq.formTitle}
             </h2>
+            {(country || estimatedVolume || initialInquiryType || items.length>0) && <div data-testid="supply-brief" className="rounded-[10px] p-4 bg-[#edf3df] text-[#14392a] text-sm break-words">
+              <h3 className="font-medium">{locale==='ar'?'ملخص طلب التوريد':'Supply enquiry summary'}</h3>
+              <p>{[country,dict.inquiryTypeLabels[inquiryType],estimatedVolume,orderFrequency].filter(Boolean).join(' · ')}</p>
+              {resolvedShortlist.map(({entry,product})=><p key={entry.productId+'-'+entry.variantId}>
+                {product.name[locale]} × {entry.quantity} {units[entry.productId] && units[entry.productId]!=='confirm'?localizedUnits[units[entry.productId]]:''}
+              </p>)}
+              {estimatedVolume && <small>{locale==='ar'?'التقدير منفصل عن عدد العبوات. أكّد الكمية ووحدتها لكل صنف.':'Volume is an estimate. Confirm each line’s quantity and unit separately.'}</small>}
+            </div>}
+
 
             {/* Requested cuts picker */}
             <div className="bg-[#F3EFF5]/70 border border-[#454955]/10 rounded-[10px] p-5 space-y-4">
@@ -262,7 +336,11 @@ export function ContactRfqClient({
                       <span className="font-medium text-[#454955]">
                         {product.name[locale]}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select className="bg-[#edf3df] rounded-lg p-2" aria-label={(locale==='ar'?'وحدة ':'Unit for ')+product.name[locale]}
+                          value={units[entry.productId]||'confirm'} onChange={e=>setUnits({...units,[entry.productId]:e.target.value})}>
+                          {Object.entries(localizedUnits).map(([v,label])=><option key={v} value={v}>{label}</option>)}
+                        </select>
                         <button
                           type="button"
                           aria-label={locale === 'ar' ? 'تقليل الكمية' : 'Decrease quantity'}
@@ -273,9 +351,9 @@ export function ContactRfqClient({
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-xs font-semibold tabular-nums min-w-[28px] text-center" dir="ltr">
-                          {entry.quantity}
-                        </span>
+                        <input type="number" min="1" max="9999" dir="ltr" className="text-sm tabular-nums w-16 text-center p-1 rounded bg-[#f4f6ef]"
+                          aria-label={(locale==='ar'?'كمية ':'Quantity for ')+product.name[locale]} value={entry.quantity}
+                          onChange={e=>updateQuantity(entry.productId,entry.variantId,Number(e.target.value)||1)}/>
                         <button
                           type="button"
                           aria-label={locale === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
@@ -306,7 +384,7 @@ export function ContactRfqClient({
                     aria-label={dict.rfq.quickAddProductLabel}
                     value={quickAddSlug}
                     onChange={(e) => setQuickAddSlug(e.target.value)}
-                    className="flex-1 min-h-[42px] rounded-[10px] border border-[#454955]/20 bg-white px-3 text-sm text-[#454955]"
+                    className="min-w-0 w-full flex-1 min-h-[42px] rounded-[10px] border border-[#454955]/20 bg-white px-3 text-sm text-[#454955]"
                   >
                     <option value="">{dict.rfq.quickAddPlaceholder}</option>
                     {products.map((p) => (
@@ -401,7 +479,7 @@ export function ContactRfqClient({
                 <input
                   type="text"
                   required
-                  value={country}
+                  data-testid="rfq-country" value={country}
                   onChange={(e) => setCountry(e.target.value)}
                   className={inputClass('country')}
                 />
@@ -410,7 +488,7 @@ export function ContactRfqClient({
               <label className="space-y-1.5 text-sm">
                 <span className="font-semibold text-[#454955]">{dict.rfq.inquiryType} *</span>
                 <select
-                  value={inquiryType}
+                  data-testid="rfq-channel" value={inquiryType}
                   onChange={(e) => setInquiryType(e.target.value as InquiryType)}
                   className={inputClass('inquiryType')}
                 >
@@ -429,7 +507,7 @@ export function ContactRfqClient({
                 </span>
                 <input
                   type="text"
-                  value={estimatedVolume}
+                  data-testid="rfq-volume" value={estimatedVolume}
                   onChange={(e) => setEstimatedVolume(e.target.value)}
                   className={inputClass('estimatedVolume')}
                 />

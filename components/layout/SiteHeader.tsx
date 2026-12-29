@@ -27,10 +27,21 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const jobsHref = `/${locale}/contact#jobs`;
   const [jobsSelected, setJobsSelected] = useState(false);
   const viewingJobs = pathname === `/${locale}/contact` && jobsSelected;
-  const switchHref = localizePath(pathname, targetLocale) + (viewingJobs ? '#jobs' : '');
+  const [suffix, setSuffix] = useState('');
+  const switchHref = localizePath(pathname, targetLocale) + suffix;
+  function currentSuffix() {
+    const { search, hash } = window.location;
+    const params = new URLSearchParams(search);
+    const allowed = new URLSearchParams();
+    for (const key of ['country','channel','product','category','q','from']) {
+      const value = params.get(key);
+      if (value && value.length < 300) allowed.set(key,value);
+    }
+    return (allowed.size ? '?' + allowed.toString() : '') + hash;
+  }
 
   useEffect(() => {
-    const updateSection = () => setJobsSelected(window.location.hash === '#jobs');
+    const updateSection = () => { setJobsSelected(window.location.hash === '#jobs'); setSuffix(currentSuffix()); };
     updateSection();
     window.addEventListener('hashchange', updateSection);
     window.addEventListener('popstate', updateSection);
@@ -153,7 +164,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 aria-expanded={openDropdown === menu.id}
                 onClick={() => toggleDropdown(menu.id)}
                 className={`whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-2 text-sm font-medium transition-colors border-b-2 ${
-                  isActive(menu.prefix)
+                  isActive(menu.prefix) || (menu.id === 'products' && isActive('/'+locale+'/recipes'))
                     ? 'border-[#3F7D20] text-[#3F7D20]'
                     : 'border-transparent text-[#454955] hover:text-[#3F7D20]'
                 }`}
@@ -236,6 +247,13 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-2 max-[380px]:gap-1 shrink-0">
           <Link
             href={switchHref}
+            prefetch={false}
+            onClick={e => {
+              if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              window.dispatchEvent(new Event('tebara-language'));
+              window.location.assign(localizePath(pathname,targetLocale)+currentSuffix());
+            }}
             aria-label={`Switch language to ${dict.nav.languageSwitchLabel}`}
             className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-2.5 max-[380px]:px-1 py-2 rounded-[10px] text-xs sm:text-sm font-medium text-[#454955] hover:bg-[#F3EFF5] hover:text-[#3F7D20] transition-colors"
           >
@@ -286,7 +304,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             {[
               { href: `/${locale}`, label: dict.nav.home },
               { href: `/${locale}/about`, label: dict.nav.about },
-              { href: `/${locale}/products`, label: dict.nav.products },
+              ...dict.dropdowns.productsItems,
               { href: `/${locale}/work-with-us`, label: dict.nav.workWithUs },
               { href: `/${locale}/quality`, label: dict.nav.quality },
               { href: `/${locale}/resources`, label: dict.nav.resources },
@@ -309,13 +327,10 @@ export function SiteHeader({ locale }: { locale: Locale }) {
 
           <div className="border-t border-[#454955]/10 pt-3 space-y-2">
             <p className="px-3 text-xs font-semibold text-[#3F7D20]">
-              {dict.footer.categoriesTitle}
+              {dict.nav.workWithUs}
             </p>
             <div className="grid grid-cols-2 gap-2 px-1">
-              {[
-                { label: dict.categoryLabels.Fries, href: `/${locale}/products?category=Fries` },
-                { label: dict.categoryLabels.Wedges, href: `/${locale}/products?category=Wedges` },
-              ].map((cat) => (
+              {dict.dropdowns.workItems.map((cat) => (
                 <Link
                   key={cat.href}
                   href={cat.href}

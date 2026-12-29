@@ -1,10 +1,6 @@
 import { pageMetadata, jsonLd } from '@/lib/seo';
-import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductCatalogClient } from '@/components/catalog/ProductCatalogClient';
 import { getDictionary, isValidLocale } from '@/lib/i18n';
 import { catalogRepository } from '@/lib/repository';
@@ -28,12 +24,12 @@ export async function generateMetadata({
   const isStaging = settings.siteMode !== 'production';
   const title =
     locale === 'ar'
-      ? 'كتالوج تقطيعات البطاطس المجمّدة'
-      : 'Frozen Potato Catalogue';
+      ? 'بطاطس مجمّدة وويدجز مصرية'
+      : 'Egyptian Frozen Fries & Potato Wedges';
   const description =
     locale === 'ar'
-      ? 'قارن الأصابع الرفيعة والكلاسيكية والمموّجة والمغلّفة والودجز، واختر الصنف لطلب مواصفاته.'
-      : 'Compare thin, straight, crinkle and coated fries with classic and seasoned wedges. Choose a cut to request its specifications.';
+      ? 'قارن ست تقطيعات بطاطس مصرية مجمّدة، من الأصابع الرفيعة حتى الويدجز المتبّلة. اعرف شكل العبوة واطلب مواصفات الصنف.'
+      : 'Compare six frozen potato cuts, from shoestring fries to seasoned wedges. Match each cut to its pack and request a specification sheet.';
 
   return {
     ...pageMetadata(locale, '/products', title, description, '/images/tebara/products/p01-shoestring-fries.webp'),
@@ -46,17 +42,19 @@ export async function generateMetadata({
 }
 
 export default async function ProductsPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { locale: rawLocale } = await params;
   if (!isValidLocale(rawLocale)) notFound();
 
   const locale: Locale = rawLocale;
   const dict = getDictionary(locale);
-  const isRtl = locale === 'ar';
-  const SepIcon = isRtl ? ChevronLeft : ChevronRight;
+  const sp = await searchParams;
+  const query = typeof sp.q === 'string' ? sp.q.trim().slice(0,80) : '';
+  const category = ['Fries','Wedges'].find(c => c.toLowerCase() === String(sp.category).toLowerCase()) || 'all';
 
   const [products, settings] = await Promise.all([
     catalogRepository.listPublicProducts(),
@@ -79,38 +77,9 @@ export default async function ProductsPage({
   };
 
   return (
-    <div className="bg-[#F3EFF5] min-h-[70vh] py-12 lg:py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }}
-      />
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 space-y-8">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#454955]/75">
-          <Link href={`/${locale}`} className="hover:text-[#3F7D20] hover:underline">
-            {dict.nav.home}
-          </Link>
-          <SepIcon className="w-3.5 h-3.5" />
-          <span className="font-semibold text-[#3F7D20]">{dict.catalog.primaryCategoryLabel}</span>
-        </nav>
-
-        <EditorialIntro title={dict.catalog.title} body={dict.catalog.subtitle}
-          image="/images/tebara/w02-wide.webp" alt={locale === 'ar' ? 'اختيار عبوة من رف البطاطس المجمّدة' : 'Choosing a cut from the frozen potato shelf'}
-          href="#catalogue" action={locale === 'ar' ? 'قارن الأصناف الستة' : 'Compare the six cuts'} />
-        <div id="catalogue" className="scroll-mt-24" />
-        <Suspense
-          fallback={
-            <div className="bg-white border border-[#454955]/15 rounded-[10px] p-10 text-center text-sm text-[#454955]/70">
-              {locale === 'ar' ? 'جارٍ تحميل التقطيعات…' : 'Loading cuts…'}
-            </div>
-          }
-        >
-          <ProductCatalogClient
-            locale={locale}
-            initialProducts={products}
-            siteMode={settings.siteMode}
-          />
-        </Suspense>
-      </div>
+    <div className="tb-shop">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbLd) }} />
+      <ProductCatalogClient locale={locale} query={query} category={category} initialProducts={products} siteMode={settings.siteMode}/>
     </div>
   );
 }

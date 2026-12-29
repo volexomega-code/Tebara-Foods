@@ -66,6 +66,7 @@ export default async function ContactPage({
           image="/images/tebara/r02-wide.webp" alt={isRtl ? 'استلام عبوات البطاطس في المطبخ' : 'Receiving packs of frozen fries in a kitchen'}
           href="#rfq-form" action={isRtl ? 'جهّز استفسار التوريد' : 'Prepare your supply enquiry'} />
         <ContactRfqClient
+          key={[locale,initialCountry,initialInquiryType,initialProductSlug].join('|')}
           locale={locale}
           settings={settings}
           products={products}

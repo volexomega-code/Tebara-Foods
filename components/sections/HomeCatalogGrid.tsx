@@ -1,5 +1,6 @@
 'use client';
 
+import { recipeFor } from '@/lib/recipes';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -119,12 +120,13 @@ export function HomeCatalogGrid({ locale, products }: { locale: Locale; products
                 const label = i === 0 ? dish : name[locale];
                 const src = i === 2 ? product.imagePending ? '' : product.imageUrl :
                   `/images/tebara/home/${i === 0 ? 'dish' : 'cut'}-${meal[0]}.webp`;
-                const details = `/${locale}/products/${slug}`;
+                const recipe = recipeFor(slug);
+                const details = i===0 && recipe ? `/${locale}/recipes/${recipe.slug}` : `/${locale}/products/${slug}`;
                 const quote = `/${locale}/contact?product=${slug}#rfq-form`;
                 return (
                   <article key={ordered[0].slug + ':' + slug} data-slug={slug}>
                     <a className="selection-media" href={details} aria-label={label} onClick={e => {
-                      if (i === 2 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                      if (i !== 1 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                       e.preventDefault();
                       follow(i + 1, slug);
                     }}>
@@ -147,7 +149,7 @@ export function HomeCatalogGrid({ locale, products }: { locale: Locale; products
                   {paused ? (ar ? 'استئناف الحركة' : 'Resume motion') : (ar ? 'إيقاف الحركة' : 'Pause motion')}
                 </button>
               </div>
-              <Link href={`/${locale}/products`}>{ar ? 'كل المنتجات' : 'All products'} <Forward /></Link>
+              <Link href={i===0 ? '/'+locale+'/recipes' : '/'+locale+'/products#'+row.id}>{i===0 ? (ar?'كل الوصفات':'All recipes') : ar ? 'كل المنتجات' : 'All products'} <Forward /></Link>
             </div>
           </section>
         );
