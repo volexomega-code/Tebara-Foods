@@ -28,6 +28,7 @@
 }
 .story-panels button[aria-expanded=true] {flex:1.6}
 .story-panels img {object-fit:cover;z-index:-2}
+.story-panels button:last-child img {object-position:55% 40%}
 .story-panels button::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a10ed,transparent 61%);z-index:-1}
 .story-panels span {font-size:clamp(1.6rem,2.15vw,2.45rem);line-height:1.35}
 .story-panels small {display:block;max-height:0;opacity:0;overflow:hidden;font-size:1rem;line-height:1.6;transition:max-height .4s,opacity .4s}

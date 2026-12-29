@@ -124,9 +124,9 @@ export const SCENE_REGISTRY: Record<SceneCode, SceneDefinition> = {
   H06: {
     order: 5,
     code: 'H06',
-    masterFile: 'h06-master-4k.png',
-    webFile: 'h06-wide.webp',
-    webPath: '/images/tebara/h06-wide.webp',
+    masterFile: 'h06-steak-wedges.png',
+    webFile: 'h06-steak-wedges.webp',
+    webPath: '/images/tebara/h06-steak-wedges.webp',
     route: '/',
     placementNote: {
       en: 'Beside foodservice solutions copy after breakfast section.',

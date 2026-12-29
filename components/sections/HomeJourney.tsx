@@ -12,8 +12,8 @@ const story = [
     en: ['In the field', 'We start by choosing the right potato for each cut.'] },
   { file: 'h07', ar: ['في المصنع', 'بعد التقطيع، بنجمّد كل قطعة لوحدها علشان تاخد الكمية اللي محتاجها.'],
     en: ['At the factory', 'We freeze each piece separately so you can pour out just what you need.'] },
-  { file: 'h05', ar: ['على السفرة', 'أول رغيف سخن، وطبق ودجز بيتنقّل من إيد لإيد على سفرة الفطار.'],
-    en: ['At the table', 'The first loaf of warm bread arrives and a plate of wedges makes its way around the table.'] },
+  { file: 'breakfast-fries', ar: ['على السفرة', 'أول ما العيش السخن يوصل، طبق البطاطس المقرمشة بيلفّ على السفرة.'],
+    en: ['At the table', 'The bread is still warm when the first plate of golden fries goes around.'] },
 ];
 
 export function BrandStory({ locale }: { locale: Locale }) {
@@ -23,8 +23,8 @@ export function BrandStory({ locale }: { locale: Locale }) {
   return (
     <section className="journey" aria-labelledby="our-story">
       <h2 className="font-editorial" id="our-story">{ar ? 'حكاية Tebara Foods' : 'Our Brand Story'}</h2>
-      <p>{ar ? 'قبل ما الودجز توصل لسفرة الفطار، وقبل ما أصابع البطاطس تتحط جنب البرجر، حكايتنا بتبدأ في أرض مصر.'
-        : 'Before the wedges reach the breakfast table or the fries land beside a burger, our story starts in Egypt’s fields.'}</p>
+      <p>{ar ? 'من طبق البطاطس اللي بنشاركه على الفطار للأصابع الرفيعة جنب البرجر، حكايتنا بتبدأ في أرض مصر.'
+        : 'From the fries we share at breakfast to the thin cut beside a burger, our story starts in Egypt’s fields.'}</p>
       <div className="story-panels">
         {story.map((panel, i) => (
           <button key={panel.file} type="button" aria-expanded={active === i}

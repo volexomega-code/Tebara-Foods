@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import { EditorialIntro } from '@/components/sections/EditorialIntro';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { GreenWaveDivider } from '@/components/brand/GreenWaveDivider';
@@ -95,8 +96,8 @@ export default async function AboutPage({
         {
           step: '04',
           title: 'التعبئة',
-          body: 'يوضح اسم الصنف على الكيس ما سيصل إلى المطبخ.',
-          scene: null,
+          body: 'بعد التجميد، بنعبّي كل تقطيعة في أكياس محكمة الغلق علشان توصل لمطبخك جاهزة للتحضير.',
+          scene: 'packing' as const,
         },
       ]
     : [
@@ -121,8 +122,8 @@ export default async function AboutPage({
         {
           step: '04',
           title: 'Packing',
-          body: 'The name on the bag identifies the cut for the kitchen.',
-          scene: null,
+          body: 'After freezing, we seal each cut in its own bag, ready for your kitchen.',
+          scene: 'packing' as const,
         },
       ];
 
@@ -169,7 +170,7 @@ export default async function AboutPage({
               >
                 <div
                   className={`lg:col-span-1 space-y-3 ${
-                    idx % 2 === 1 && stage.scene ? 'lg:order-2' : ''
+                    idx % 2 === 1 ? 'lg:order-2' : ''
                   }`}
                 >
                   <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F3EFF5] text-xs font-bold text-[#3F7D20] tabular-nums">
@@ -183,17 +184,21 @@ export default async function AboutPage({
 
                 <div
                   className={`lg:col-span-1 ${
-                    idx % 2 === 1 && stage.scene ? 'lg:order-1' : ''
+                    idx % 2 === 1 ? 'lg:order-1' : ''
                   }`}
                 >
-                  {stage.scene ? (
-                    <SceneSlot code={stage.scene} locale={locale} siteMode={settings.siteMode} />
-                  ) : (
-                    <div className="rounded-[10px] border border-[#454955]/12 bg-[#F3EFF5] p-6 sm:p-8 text-sm text-[#454955]/85">
-                      {isRtl
-                        ? 'اسم التقطيعة على العبوة يوضح ما سيصل إلى المطبخ. تصفّح الكتالوج لمقارنة العبوات.'
-                        : 'The name on the pack identifies the cut for the kitchen. Browse the range to compare cuts.'}
+                  {stage.scene === 'packing' ? (
+                    <div className="relative aspect-video w-full overflow-hidden rounded-[10px]">
+                      <Image
+                        src="/images/tebara/packing-fries.webp"
+                        alt={isRtl ? 'فحص لحام كيس أصابع البطاطس المجمّدة على خط التعبئة' : 'Checking the seal on a bag of frozen fries at the packing line'}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 1023px) 100vw, (max-width: 1360px) 50vw, 624px"
+                      />
                     </div>
+                  ) : (
+                    <SceneSlot code={stage.scene} locale={locale} siteMode={settings.siteMode} />
                   )}
                 </div>
               </div>

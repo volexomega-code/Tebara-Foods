@@ -220,6 +220,7 @@ html:lang(ar) .font-editorial,
 .story-row h2 {grid-area:title;font-size:clamp(2.1rem,3.6vw,4rem);line-height:1.13;text-wrap:balance;}
 .story-row p {grid-area:body;align-self:start;margin-top:1rem;max-width:54ch;font-size:clamp(1rem,1.25vw,1.18rem);line-height:1.66;color:#455548;}
 .story-row a {grid-area:action;justify-self:start;align-self:end;margin-top:1rem;min-height:44px;display:inline-flex;align-items:center;color:#315e27;border-bottom:2px solid #81a65a;font-weight:500;}
+.story-image[data-scene-code="H06"] img {object-fit:cover;object-position:50% 55%;}
 .story-image {grid-area:image;align-self:stretch;min-width:0;min-height:clamp(15rem,21vw,21rem);aspect-ratio:auto;}
 @media(max-width:800px) {
   .field-hero::before {background:linear-gradient(0deg,#06180e 0%,rgba(6,21,12,.78) 27%,transparent 68%);}

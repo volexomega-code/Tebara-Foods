@@ -18,9 +18,9 @@ const slides = [
     en: 'A chef plates crinkle cut fries with crispy chicken',
   },
   {
-    file: 'fields-at-sunset', focus: '65% 50%',
-    ar: 'ري الحقول بجوار المصنع وقت الغروب',
-    en: 'Sprinklers watering the fields beside the factory at sunset',
+    file: 'farm-aerial-4k', focus: '45% 40%',
+    ar: 'مشهد جوي لحقول البطاطس المصرية وقناة الري وقت الشروق',
+    en: 'An aerial view of Egyptian potato fields and an irrigation canal at sunrise',
   },
   {
     file: 'fries-production-line', focus: '61% 59%',
@@ -160,6 +160,14 @@ export function FieldHero({ locale }: { locale: Locale }) {
                     onEnded={() => { if (current === 1) moveBy(1); }} />
                 )}
               </>
+            ) : slide.file === 'farm-aerial-4k' ? (
+              <picture>
+                <source media="(max-width: 767px)" srcSet="/images/tebara/farm-aerial-mobile.webp" />
+                <source srcSet="/images/tebara/farm-aerial-hd.webp 1920w, /images/tebara/farm-aerial-4k.webp 3840w" sizes="100vw" />
+                <Image src="/images/tebara/farm-aerial-4k.webp" alt={slide[locale]} fill unoptimized
+                  className="field-shot" loading="eager" fetchPriority="low"
+                  onLoad={() => setLoaded(items => items.includes(index) ? items : [...items, index])} />
+              </picture>
             ) : <Image
               className="field-shot"
               src={'/images/tebara/' + slide.file + '.webp'}
