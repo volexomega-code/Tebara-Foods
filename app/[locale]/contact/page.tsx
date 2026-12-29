@@ -75,13 +75,15 @@ export default async function ContactPage({
           initialInquiryType={initialInquiryType}
         />
 
-        {/* SEO/GEO concise Q&A */}
-        <section className="bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-8 space-y-2 max-w-3xl">
-          <h2 className="text-lg font-semibold text-[#454955]">{dict.rfq.faqQ}</h2>
-          <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">
-            {dict.rfq.faqA}
-          </p>
-        </section>
+        {/* Match the enquiry column and its inner text edges in both directions. */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <section aria-labelledby="quote-faq" className="min-w-0 lg:col-span-8 bg-white border border-[#454955]/12 rounded-[10px] p-6 sm:p-10 space-y-2">
+            <h2 id="quote-faq" className="text-lg font-semibold text-[#454955]">{dict.rfq.faqQ}</h2>
+            <p className="text-sm sm:text-base text-[#454955]/85 leading-relaxed">
+              {dict.rfq.faqA}
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   );
