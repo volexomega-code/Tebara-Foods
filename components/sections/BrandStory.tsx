@@ -73,13 +73,13 @@ const scenes = [
       'طبق بطاطس بيتنقّل من إيد لإيد على سفرة فطار مصرية.'],
   },
   {
-    file: 'thanks', focus: '52% 50%',
+    file: 'reply-fry', focus: '48% 50%',
     en: ['The reply', '“My compliments to the chef.”',
-      'I look down at my hand and smile. “I’ll pass it on.”',
-      'The chef looks down at his palm and smiles.'],
+      'I look at that one fry and smile. “I’ll pass it on.”',
+      'The chef smiles at a single golden fry held in his tongs.'],
     ar: ['الردّ', '«تسلم إيدك يا شيف.»',
-      'ببصّ لإيدي وأبتسم. «الله يسلّمك… هوصّلهالهم.»',
-      'الشيف بيبصّ لكف إيده وبيبتسم.'],
+      'ببصّ لصباع البطاطس وأبتسم. «الله يسلّمك… هوصّلهالهم.»',
+      'الشيف بيبتسم وهو بيبصّ لصباع بطاطس ذهبي ماسكه بالملقاط.'],
   },
 ] as const;
 
